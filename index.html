@@ -166,8 +166,8 @@
     </header>
 
     <main>
-      <!-- CONEXIÓN -->
-      <section class="card" id="conexion">
+      <!-- CONEXIÓN (oculta: la URL ya viene fija en CONFIG) -->
+      <section class="card" id="conexion" style="display:none">
         <h2>Conexión con Apps Script</h2>
         <p class="sub">Pega la URL de tu Apps Script, la que termina en <code>/exec</code>. La página le manda las fotos y el registro; el script los guarda en Drive y en la hoja. Sin claves de Google Cloud y sin iniciar sesión en Google desde la página.</p>
         <div class="grid">
@@ -356,8 +356,8 @@
         </div>
       </section>
 
-      <!-- PUBLICAR -->
-      <section class="card">
+      <!-- PUBLICAR (oculto: solo para quien despliega) -->
+      <section class="card" style="display:none">
         <h2>Publicar en GitHub y conectar tu Apps Script</h2>
         <p class="sub">Esta misma página es el <code>index.html</code> para GitHub Pages. El backend es tu Apps Script: la página solo le manda las fotos y el registro a su URL <code>/exec</code>.</p>
         <div class="row">
