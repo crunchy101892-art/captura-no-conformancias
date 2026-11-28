@@ -233,7 +233,7 @@
           </div>
 
           <h2 style="margin-top:20px">Fotos <span class="sub" id="fotoCount" style="margin:0">(0 de 5)</span></h2>
-          <p class="sub">Al guardar, cada foto se manda a tu Apps Script, que la guarda en Drive en la carpeta de su OC y devuelve el enlace que queda en Foto 1 a Foto 5 del registro.</p>
+          <p class="sub">Al guardar, cada foto se guarda en Drive en la carpeta de su OC y su enlace queda en Foto 1 a Foto 5 del registro.</p>
           <div class="thumbs" id="thumbs"></div>
           <div class="row">
             <button type="button" class="primary" id="btnFotoNativa">📷 Tomar foto</button>
@@ -477,8 +477,8 @@
       function scriptUrl() { return ($("cfgUrl").value || "").trim(); }
       function exigirUrl() {
         var url = scriptUrl();
-        if (!url) throw new Error("Primero pega la URL de tu Apps Script (la que termina en /exec) en «Conexión con Apps Script».");
-        if (!/\/exec(\?.*)?$/.test(url)) throw new Error("La URL debe terminar en /exec. Revisa que sea la de la implementación web de tu Apps Script.");
+        if (!url) throw new Error("Falta la dirección del servicio. Avísale a Carlos.");
+        if (!/\/exec(\?.*)?$/.test(url)) throw new Error("La dirección del servicio no es válida.");
         return url;
       }
       function postAppsScript(payload) {
@@ -491,9 +491,9 @@
           return r.text().then(function (t) {
             var datos = null;
             try { datos = t ? JSON.parse(t) : null; } catch (e) { /* respuesta sin JSON */ }
-            if (!r.ok) throw new Error("El Apps Script respondió HTTP " + r.status + (t ? ": " + t.slice(0, 200) : ""));
-            if (!datos) throw new Error("El Apps Script no respondió en JSON. Revisa que sea el Codigo.gs corregido y que la implementación sea la más reciente.");
-            if (datos.ok === false) throw new Error(datos.error || "El Apps Script devolvió un error.");
+            if (!r.ok) throw new Error("El servicio respondió HTTP " + r.status + (t ? ": " + t.slice(0, 200) : ""));
+            if (!datos) throw new Error("El servicio no respondió como se esperaba. Inténtalo de nuevo.");
+            if (datos.ok === false) throw new Error(datos.error || "El servicio devolvió un error.");
             return datos;
           });
         });
@@ -558,7 +558,7 @@
           agregadas++;
         });
         pintarFotos();
-        if (agregadas) msg($("msgFotos"), agregadas + " foto(s) listas. Se mandan a tu Apps Script al guardar el registro.", "info");
+        if (agregadas) msg($("msgFotos"), agregadas + " foto(s) listas para guardar.", "info");
         if (files.length && fotos.length >= 5) msg($("msgFotos"), "Ya tienes las 5 fotos. Las demás no se agregaron.", "info");
       }
       $("btnFotoNativa").addEventListener("click", function () { $("fileNativa").click(); });
@@ -634,7 +634,7 @@
             orden: orden
           }).then(function (r) {
             var enlace = r.enlace || r.url || r.enlaceDescarga || "";
-            if (!enlace) throw new Error("El Apps Script guardó la foto pero no devolvió su enlace.");
+            if (!enlace) throw new Error("La foto se guardó pero no devolvió su enlace.");
             return enlace;
           });
         });
