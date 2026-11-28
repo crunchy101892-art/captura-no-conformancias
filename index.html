@@ -1749,15 +1749,22 @@
         });
         dibujarTab("chAvance", barraVTab(["Captura", "Contención", "Cierre"], [m1, m2, m3]));
         $("notaAvance").textContent = analisis + " de " + todosRegistros.length + " registros tienen el análisis completo (5 porqués y causa raíz).";
+        /* Etiquetas de almacén: solo el NOMBRE (nunca código y nombre
+           mezclados). Se toma primero el nombre que trae el propio
+           registro y, si el registro no lo trae, el nombre del catálogo
+           para ese código; si tampoco está en el catálogo, queda el código. */
         var nombrePorAlm = {};
         todosRegistros.forEach(function (r) {
           var c = g(r.valores, "almacen origen"), n = g(r.valores, "nombre almacen");
           if (c && n && !nombrePorAlm[c]) nombrePorAlm[c] = n;
         });
+        CATALOGOS.almacenes.forEach(function (a) {
+          if (a.codigo && a.nombre && !nombrePorAlm[a.codigo]) nombrePorAlm[a.codigo] = a.nombre;
+        });
         var porAlmOrigen = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "almacen origen") || "Sin almacén"; }));
-        dibujarTab("chAlmOrigen", barraHTab(porAlmOrigen.map(function (p) { return nombrePorAlm[p[0]] ? p[0] + " — " + nombrePorAlm[p[0]] : p[0]; }), porAlmOrigen.map(function (p) { return p[1]; })));
+        dibujarTab("chAlmOrigen", barraHTab(porAlmOrigen.map(function (p) { return nombrePorAlm[p[0]] || p[0]; }), porAlmOrigen.map(function (p) { return p[1]; })));
         var porAlmDefecto = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Almacen que origina el defecto"); }));
-        dibujarTab("chAlmDefecto", barraHTab(porAlmDefecto.map(function (p) { return p[0]; }), porAlmDefecto.map(function (p) { return p[1]; })));
+        dibujarTab("chAlmDefecto", barraHTab(porAlmDefecto.map(function (p) { return nombrePorAlm[p[0]] || p[0]; }), porAlmDefecto.map(function (p) { return p[1]; })));
         $("vacioAlmDefecto").style.display = porAlmDefecto.length ? "none" : "block";
         if (typeof Chart === "undefined" && msg) msg.textContent = "No se pudo cargar la librería de gráficas. Revisa tu conexión e inténtalo de nuevo.";
       }
