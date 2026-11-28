@@ -275,6 +275,13 @@
         #etiqueta-impresion, #etiqueta-impresion * { visibility: visible; }
         #etiqueta-impresion { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
       }
+      /* Asistente IA (chat) */
+      .chat-q, .chat-a { border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: .92rem; white-space: pre-wrap; }
+      .chat-q { background: var(--primary-container); color: var(--on-primary-container); }
+      .chat-a { background: var(--card); border: 1px solid var(--line); }
+      .chip-pregunta { font-size: .82rem; padding: 6px 10px; border-radius: 999px; }
+      .ia-sug { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+      .ia-sug .fila-sug { margin-top: 6px; }
       /* Navegación inferior */
       .navinf {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
@@ -614,10 +621,42 @@
             <li>La página manda cada foto a tu Apps Script con la acción <code>guardarFoto</code>; el script la guarda en Drive, en la subcarpeta de su OC dentro de «No Conformancias - Fotos», y devuelve el enlace, que queda en Foto 1 a Foto 5.</li>
             <li>Después manda el registro con la acción <code>guardarRegistro</code> y las 41 columnas de tblRegistros, en orden y con <code>__PowerAppsId__</code> vacío; el script lo agrega como fila nueva y devuelve su número de fila.</li>
             <li>«Consultar registros» le pide al script la acción <code>leerRegistros</code> y muestra los registros de la hoja con su fila, con buscador y detalle completo con fotos.</li>
+            <li>El «Asistente» le pide al script la acción <code>preguntarIA</code>: con la clave de Gemini guardada en el script, sugiere la no conformancia y los 5 porqués para capturar, o responde preguntas sobre los registros guardados.</li>
             <li>La página no pide claves de Google Cloud ni sesión de Google: quien guarda en tu hoja y tu Drive es tu Apps Script, con tu cuenta.</li>
           </ol>
         </details>
       </section>
+
+      <!-- ASISTENTE IA -->
+      <div id="vista-asistente" class="vista">
+        <section class="card">
+          <h2>Asistente</h2>
+          <p class="sub">Te ayuda a capturar y responde preguntas sobre los registros guardados. Revisa siempre la sugerencia antes de aplicarla: la IA puede equivocarse.</p>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="primary" id="btnModoCaptura">Ayuda a capturar</button>
+            <button type="button" id="btnModoRegistros">Preguntas sobre registros</button>
+          </div>
+          <div id="iaCapturaBox" style="margin-top:14px">
+            <label for="iaDescripcion">Describe el defecto con tus palabras</label>
+            <textarea id="iaDescripcion" rows="3" placeholder="Ej.: la línea del drenaje viene pinchada por el montacargas y tiene fuga…"></textarea>
+            <p class="hint">Toma la orden y la parte de la pestaña Captura si ya las escribiste.</p>
+          </div>
+          <div id="iaRegistrosBox" style="margin-top:14px;display:none">
+            <label for="iaPregunta">Pregunta sobre los registros</label>
+            <textarea id="iaPregunta" rows="3" placeholder="Ej.: ¿cuántos registros abiertos hay? ¿qué defecto se repite más?"></textarea>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="chip-pregunta" data-q="¿Cuántos registros hay abiertos y cuántos cerrados?">Abiertos y cerrados</button>
+              <button type="button" class="chip-pregunta" data-q="¿Qué no conformancia se repite más y en qué partes?">Defecto más repetido</button>
+              <button type="button" class="chip-pregunta" data-q="¿Cuántos pendientes por sortear quedan en total?">Pendientes por sortear</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="primary" id="btnPreguntarIA" type="button">Preguntar al asistente</button>
+          </div>
+          <div class="msg" id="msgIA"></div>
+          <div id="iaHistorial" style="margin-top:14px"></div>
+        </section>
+      </div>
     </main>
 
     <nav class="navinf">
@@ -632,6 +671,10 @@
       <button type="button" data-vista="consultar">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
         Consultar
+      </button>
+      <button type="button" data-vista="asistente">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+        Asistente
       </button>
     </nav>
 
@@ -1364,7 +1407,7 @@
         document.querySelectorAll(".navinf button").forEach(function (b) {
           b.classList.toggle("activo", b.dataset.vista === nombre);
         });
-        var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar" };
+        var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar", asistente: "Asistente" };
         $("tituloVista").textContent = titulos[nombre] || "Captura de No Conformancias";
         window.scrollTo({ top: 0 });
       }
@@ -1373,6 +1416,102 @@
       });
       $("btnNuevaCaptura").addEventListener("click", function () { mostrarVista("captura"); });
       $("lnkVerTodos").addEventListener("click", function () { mostrarVista("consultar"); });
+
+      /* ---------- Asistente IA (Gemini, acción preguntarIA) ---------- */
+      /* Dos modos: "captura" sugiere la no conformancia del catálogo,
+         su categoría, los 5 porqués y la causa raíz; "registros"
+         responde preguntas sobre los registros guardados en la hoja.
+         La página manda { accion:"preguntarIA", modo, pregunta,
+         contexto:{orden, parte, qty, catalogo} } y lee
+         { ok, respuesta, sugerencia } del script. */
+      var iaModo = "captura";
+      function iaSetModo(modo) {
+        iaModo = modo;
+        $("btnModoCaptura").className = modo === "captura" ? "primary" : "";
+        $("btnModoRegistros").className = modo === "registros" ? "primary" : "";
+        $("iaCapturaBox").style.display = modo === "captura" ? "" : "none";
+        $("iaRegistrosBox").style.display = modo === "registros" ? "" : "none";
+      }
+      $("btnModoCaptura").addEventListener("click", function () { iaSetModo("captura"); });
+      $("btnModoRegistros").addEventListener("click", function () { iaSetModo("registros"); });
+      document.querySelectorAll(".chip-pregunta").forEach(function (c) {
+        c.addEventListener("click", function () { $("iaPregunta").value = c.dataset.q; });
+      });
+      function iaAplicarSugerencia(sug) {
+        if (!sug) return;
+        if (sug.noConformancia && CATALOGOS.noConformancias.indexOf(sug.noConformancia) !== -1) {
+          $("noConformancia").value = sug.noConformancia;
+        }
+        if (sug.categoria) {
+          var sel = $("categoriaDefecto");
+          for (var i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].value === sug.categoria || sel.options[i].text === sug.categoria) { sel.selectedIndex = i; break; }
+          }
+        }
+        if (sug.porques) {
+          for (var j = 0; j < 5; j++) {
+            var campo = $("porque" + (j + 1));
+            if (campo && sug.porques[j]) campo.value = sug.porques[j];
+          }
+        }
+        if (sug.causaRaiz) $("causaRaiz").value = sug.causaRaiz;
+        msg($("msgIA"), "Sugerencia aplicada al formulario. Revísala en Captura antes de guardar.", "ok");
+      }
+      function iaMostrarRespuesta(pregunta, r) {
+        var hist = $("iaHistorial");
+        var q = document.createElement("div"); q.className = "chat-q"; q.textContent = pregunta;
+        hist.appendChild(q);
+        var a = document.createElement("div"); a.className = "chat-a"; a.textContent = r.respuesta || "(sin respuesta)";
+        hist.appendChild(a);
+        if (r.sugerencia && (r.sugerencia.noConformancia || (r.sugerencia.porques && r.sugerencia.porques.length))) {
+          var sug = r.sugerencia;
+          var box = document.createElement("div"); box.className = "ia-sug";
+          var t = document.createElement("b"); t.textContent = "Sugerencia para capturar"; box.appendChild(t);
+          if (sug.noConformancia) {
+            var f1 = document.createElement("div"); f1.className = "fila-sug"; f1.textContent = "No conformancia: " + sug.noConformancia; box.appendChild(f1);
+          }
+          if (sug.categoria) {
+            var f2 = document.createElement("div"); f2.className = "fila-sug"; f2.textContent = "Categoría: " + sug.categoria; box.appendChild(f2);
+          }
+          if (sug.porques) {
+            sug.porques.forEach(function (p, i) {
+              var fp = document.createElement("div"); fp.className = "fila-sug"; fp.textContent = (i + 1) + "° por qué: " + p; box.appendChild(fp);
+            });
+          }
+          if (sug.causaRaiz) {
+            var f3 = document.createElement("div"); f3.className = "fila-sug"; f3.textContent = "Causa raíz: " + sug.causaRaiz; box.appendChild(f3);
+          }
+          var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "10px";
+          var bAplicar = document.createElement("button"); bAplicar.type = "button"; bAplicar.className = "primary"; bAplicar.textContent = "Aplicar al formulario";
+          bAplicar.addEventListener("click", function () { iaAplicarSugerencia(sug); });
+          var bVer = document.createElement("button"); bVer.type = "button"; bVer.textContent = "Ir a Captura";
+          bVer.addEventListener("click", function () { mostrarVista("captura"); });
+          row.appendChild(bAplicar); row.appendChild(bVer); box.appendChild(row);
+          hist.appendChild(box);
+        }
+        hist.lastChild.scrollIntoView({ block: "nearest" });
+      }
+      $("btnPreguntarIA").addEventListener("click", function () {
+        var btn = $("btnPreguntarIA");
+        var pregunta = (iaModo === "captura" ? $("iaDescripcion").value : $("iaPregunta").value).trim();
+        if (!pregunta) { msg($("msgIA"), "Escribe tu descripción o pregunta primero.", "bad"); return; }
+        btn.disabled = true; btn.textContent = "Pensando…";
+        limpiarMsg($("msgIA"));
+        var payload = { accion: "preguntarIA", modo: iaModo, pregunta: pregunta, contexto: {} };
+        if (iaModo === "captura") {
+          payload.contexto = {
+            orden: ($("orden") || {}).value || "",
+            parte: ($("numeroParte") || {}).value || "",
+            qty: ($("qty") || {}).value || "",
+            catalogo: CATALOGOS.noConformancias
+          };
+        }
+        postAppsScript(payload).then(function (r) {
+          iaMostrarRespuesta(pregunta, r);
+        }).catch(function (e) {
+          msg($("msgIA"), e.message, "bad");
+        }).finally(function () { btn.disabled = false; btn.textContent = "Preguntar al asistente"; });
+      });
 
       function pintarInicio() {
         var hoy = new Date();
