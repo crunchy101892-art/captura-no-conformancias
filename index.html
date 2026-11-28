@@ -156,8 +156,8 @@
     <header class="top">
       <div class="wrap">
         <h1>Captura de No Conformancias</h1>
-        <p>Versión web para GitHub Pages — un solo <strong>index.html</strong> que habla con tu Apps Script (la URL <strong>/exec</strong>). El script guarda el registro en la hoja y las fotos en Drive, y desde aquí también se consultan los registros de la hoja.</p>
-        <div class="chips">
+        <p>Captura y consulta de no conformancias.</p>
+        <div class="chips" style="display:none">
           <span class="chip">Backend: <strong>Apps Script · /exec</strong></span>
           <span class="chip">Hoja: <strong>tblRegistros</strong></span>
           <span class="chip">Fotos: <strong>Drive · carpeta por OC</strong></span>
@@ -327,8 +327,8 @@
         </div>
       </form>
 
-      <!-- REGISTROS DE ESTA SESIÓN -->
-      <section class="card">
+      <!-- REGISTROS DE ESTA SESIÓN (oculto) -->
+      <section class="card" style="display:none">
         <h2>Registros guardados en esta sesión</h2>
         <p class="sub">Los registros que guardes desde esta pestaña aparecen aquí con la fila que ocuparon en tblRegistros. Para ver todos los de la hoja, usa «Consultar registros» abajo.</p>
         <div id="listaRegistros" style="margin-top:8px">
