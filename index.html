@@ -286,6 +286,7 @@
       .editor-disposicion h4 { margin: 0 0 4px; font-size: 1rem; }
       .rec-cambio { margin-top: 6px; font-size: .82rem; color: var(--ink-soft); }
       .rec-momentos { margin-top: 6px; font-size: .82rem; font-weight: 600; color: var(--ink-soft); }
+      .rec-pendientes { margin-top: 6px; display: inline-block; font-size: .85rem; font-weight: 700; color: var(--amber-ink); background: var(--amber-soft); border-radius: 8px; padding: 4px 8px; }
       .det-momentos { margin: 6px 0 2px; font-size: .88rem; font-weight: 600; color: var(--ink-soft); }
 
     </style>
@@ -443,8 +444,9 @@
             <div><label for="qtyRack">Qty rack</label><input id="qtyRack" type="number" min="0" step="1" /></div>
             <div><label for="contBuenas">Buenas</label><input id="contBuenas" type="number" min="0" step="1" /></div>
             <div><label for="contMalas">Malas</label><input id="contMalas" type="number" min="0" step="1" /></div>
-            <div><label for="contPendientes">Pendientes</label><input id="contPendientes" type="number" min="0" step="1" /></div>
+            <div><label for="contPendientes">Pendientes (automático)</label><input id="contPendientes" type="number" min="0" step="1" readonly /></div>
           </div>
+          <div class="hint">Los pendientes se calculan solos: QTY − Buenas − Malas.</div>
         </section>
 
         <section class="card">
@@ -697,6 +699,14 @@
         var v = this.value.trim().toUpperCase();
         $("ordenErr").hidden = !v || /^OC\d{7}$/.test(v);
       });
+      // Pendientes de Contención automáticos en la captura: QTY − Buenas − Malas.
+      function actualizarPendientesCaptura() {
+        var q = parseInt(($("qty").value || "0"), 10) || 0;
+        var b = parseInt(($("contBuenas").value || "0"), 10) || 0;
+        var m = parseInt(($("contMalas").value || "0"), 10) || 0;
+        $("contPendientes").value = q > 0 ? String(Math.max(0, q - b - m)) : "";
+      }
+      ["qty", "contBuenas", "contMalas"].forEach(function (id) { $(id).addEventListener("input", actualizarPendientesCaptura); });
 
       /* ---------- Conexión con Apps Script ---------- */
       function scriptUrl() { return ($("cfgUrl").value || "").trim(); }
@@ -1027,6 +1037,24 @@
           " · Contención " + (momentoHecho(v, 2) ? "✓" : "○") +
           " · Cierre " + (momentoHecho(v, 3) ? "✓" : "○");
       }
+      // Pendientes por sortear: el valor guardado (índice 18) si existe; si no,
+      // se calculan solos como QTY − Buenas − Malas, igual que en el editor.
+      function pendientesRestantes(v) {
+        var qty = parseInt((v[indiceCol("QTY")] || "0"), 10) || 0;
+        var p = v[18];
+        if (p !== "" && p !== null && p !== undefined) return Math.max(0, parseInt(p, 10) || 0);
+        var b = parseInt((v[16] || "0"), 10) || 0;
+        var m = parseInt((v[indiceCol("malas")] || "0"), 10) || 0;
+        return Math.max(0, qty - b - m);
+      }
+      function chipPendientes(v) {
+        var qty = parseInt((v[indiceCol("QTY")] || "0"), 10) || 0;
+        var n = pendientesRestantes(v);
+        if (n <= 0) return null;
+        var el = document.createElement("div"); el.className = "rec-pendientes";
+        el.textContent = "Pendientes por sortear: " + n + " de " + qty;
+        return el;
+      }
       function pintarTodosRegistros() {
         var lista = $("listaTodosRegistros");
         lista.innerHTML = "";
@@ -1106,7 +1134,9 @@
             d.appendChild(cam);
           }
           var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn); if (btnCont) acc.appendChild(btnCont); acc.appendChild(btnEditar);
-          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(mom); d.appendChild(acc); d.appendChild(detalle);
+          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(mom);
+          if (!cerrada) { var chP = chipPendientes(v); if (chP) d.appendChild(chP); }
+          d.appendChild(acc); d.appendChild(detalle);
           lista.appendChild(d);
         });
         if (filtrados.length > 100) {
@@ -1150,6 +1180,7 @@
         detalle.appendChild(fol); detalle.appendChild(tit); detalle.appendChild(fec);
         var momDet = document.createElement("div"); momDet.className = "det-momentos"; momDet.textContent = textoMomentos(v);
         detalle.appendChild(momDet);
+        if (!cerrada) { var chPD = chipPendientes(v); if (chPD) detalle.appendChild(chPD); }
         var s1 = sec("Captura");
         var g1 = grid(s1);
         campo(g1, "Tipo de orden", g("Tipo de orden"));
@@ -1308,6 +1339,7 @@
           var meta = document.createElement("div"); meta.className = "rec-meta";
           meta.textContent = (v[indiceCol("numero de parte")] || "—") + " · " + (v[indiceCol("Inspector")] || "—") + " · fila " + r.fila;
           d.appendChild(top); d.appendChild(def); d.appendChild(meta);
+          if (!cerrada) { var chPI = chipPendientes(v); if (chPI) d.appendChild(chPI); }
           lista.appendChild(d);
         });
       }
@@ -1521,20 +1553,26 @@
         var camposGuardar = null;
         if (sig === 2) {
           h.textContent = "Continuar: Sorteo y contención";
-          sub.textContent = "Revisa el material y anota cuántas piezas van a buenas, malas y pendientes. Se guarda en la misma fila, sin duplicar el registro. Lo firma " + sesionIdentidad() + ".";
+          sub.textContent = "Revisa el material y anota cuántas piezas van a buenas y malas. Los pendientes se calculan solos (QTY − Buenas − Malas) y se guardan en la misma fila, sin duplicar el registro. Lo firma " + sesionIdentidad() + ".";
           campoNum("Qty rack", "m2QtyRack", g("qty rack"));
           var inB = campoNum("Buenas", "m2Buenas", v[16]);
           var inM = campoNum("Malas", "m2Malas", g("malas"));
-          var inP = campoNum("Pendientes", "m2Pendientes", g("pendientes"));
+          var inP = campoNum("Pendientes (automático)", "m2Pendientes", g("pendientes"));
+          inP.readOnly = true;
+          inP.title = "Se calcula solo: QTY − Buenas − Malas";
           var sumLine = document.createElement("div"); sumLine.className = "hint"; sumLine.style.gridColumn = "1 / -1";
           grid.appendChild(sumLine);
           var qtyTotal = parseInt((g("QTY") || "0"), 10) || 0;
           function actualizarSuma() {
-            var s = (parseInt(inB.value || "0", 10) || 0) + (parseInt(inM.value || "0", 10) || 0) + (parseInt(inP.value || "0", 10) || 0);
-            sumLine.textContent = "Buenas + Malas + Pendientes = " + s + " de QTY " + qtyTotal + (s === qtyTotal ? " ✓" : " — deben sumar el QTY");
+            var b = parseInt(inB.value || "0", 10) || 0;
+            var m = parseInt(inM.value || "0", 10) || 0;
+            var p = qtyTotal > 0 ? Math.max(0, qtyTotal - b - m) : "";
+            inP.value = p === "" ? "" : String(p);
+            var s = b + m + (p === "" ? 0 : p);
+            sumLine.textContent = "Buenas + Malas + Pendientes = " + s + " de QTY " + qtyTotal + (s === qtyTotal ? " ✓" : (b + m > qtyTotal ? " — sobran " + (b + m - qtyTotal) + " piezas" : " — deben sumar el QTY"));
             sumLine.style.color = s === qtyTotal ? "var(--ok)" : "var(--bad)";
           }
-          [inB, inM, inP].forEach(function (inp) { inp.addEventListener("input", actualizarSuma); });
+          [inB, inM].forEach(function (inp) { inp.addEventListener("input", actualizarSuma); });
           actualizarSuma();
           btnTexto = "Guardar contención";
           camposGuardar = function () {
