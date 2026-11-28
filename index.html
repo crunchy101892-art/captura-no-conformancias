@@ -272,6 +272,19 @@
       .intro h2 { margin: 0; }
       .intro .sub { margin: 2px 0 0; }
       .intro .pill { margin-left: auto; flex: none; }
+      /* Sesión e inicio de sesión */
+      .sesion-row { display: flex; align-items: center; gap: 6px; margin: 10px 0 16px; font-size: .92rem; color: var(--ink-soft); }
+      .sesion-row a { color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: none; }
+      .login-overlay {
+        position: fixed; inset: 0; z-index: 60; padding: 16px;
+        background: rgba(16, 28, 43, .55); display: flex; align-items: center; justify-content: center;
+      }
+      .login-card { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 380px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
+      .login-card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+      /* Editor de disposición */
+      .editor-disposicion { border-top: 2px solid var(--primary); margin-top: 14px; padding-top: 12px; }
+      .editor-disposicion h4 { margin: 0 0 4px; font-size: 1rem; }
+      .rec-cambio { margin-top: 6px; font-size: .82rem; color: var(--ink-soft); }
 
     </style>
   </head>
@@ -280,7 +293,7 @@
       <div class="wrap">
         <span class="shield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
         <h1 id="tituloVista">Inicio</h1>
-        <span class="avatar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>
+        <span class="avatar" id="avatarSesion" title="Cambiar usuario"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>
       </div>
     </header>
 
@@ -291,6 +304,7 @@
           <div class="turno">Captura de No Conformancias</div>
           <h2>Hola, Inspector</h2>
           <span class="enlinea"><i></i> En línea</span>
+          <div class="sesion-row">Sesión: <b id="sesionNombreTxt">Sin sesión</b> · <a id="lnkCambiarSesion">Cambiar</a></div>
         </div>
         <div class="stats">
           <div class="stat">
@@ -592,6 +606,20 @@
       </button>
     </nav>
 
+    <div id="loginOverlay" class="login-overlay" style="display:none">
+      <div class="login-card">
+        <h2>¿Quién eres?</h2>
+        <p class="sub">Tu nombre queda registrado en cada cambio que hagas, para saber quién lo hizo.</p>
+        <label for="loginNombre">Tu nombre</label>
+        <select id="loginNombre"><option value="">Seleccionar…</option></select>
+        <input id="loginOtro" placeholder="Escribe tu nombre…" style="margin-top:8px;display:none" />
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="primary" id="btnEntrar">Entrar</button>
+          <button type="button" id="btnLoginCancelar">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
     <script>
       "use strict";
       /* ============================================================
@@ -599,7 +627,8 @@
          este index.html a GitHub y ya no tendrás que pegarla.
          ============================================================ */
       var CONFIG = {
-        APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwp_DuIPXPjicrhpBImxjytFq754gSYHTDBn9--POCc84jH5ShRdup8_5zUnR2kwmWmRQ/exec" // <-- URL de Apps Script, la que termina en /exec
+        APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwp_DuIPXPjicrhpBImxjytFq754gSYHTDBn9--POCc84jH5ShRdup8_5zUnR2kwmWmRQ/exec", // <-- URL de Apps Script, la que termina en /exec
+        ACCESS_EQUIPO: "captura-nc" // <-- Equipo de Cloudflare Access (sin .cloudflareaccess.com). Vacío = identificar por nombre.
       };
 
       var CATALOGOS = {"inspectores": [{"nombre": "Rene Rodriguez", "locacion": "EORWK"}, {"nombre": "Elsa Helmes", "locacion": "HORWK"}, {"nombre": "Angel Cruz", "locacion": "ABS"}, {"nombre": "Angel Esteban", "locacion": "JORWK"}, {"nombre": "Rene Rodriguez", "locacion": "IORWK"}, {"nombre": "Carlos Hdz", "locacion": "F4RWK"}, {"nombre": "Julia Garcia", "locacion": "F4RWK"}, {"nombre": "Adan Vargas", "locacion": "F4RWK"}, {"nombre": "Angel Bocanegra", "locacion": "F4RWK"}], "almacenes": [{"codigo": "204121", "nombre": "Coil Pack  Fabrication"}, {"codigo": "204122", "nombre": "Foundry"}, {"codigo": "204123", "nombre": "Cold Plate Finishing"}, {"codigo": "204124", "nombre": "Pickle/Passivate for Machines"}, {"codigo": "204141", "nombre": "Cold Plate Foaming"}, {"codigo": "204401", "nombre": "Tanks Fabrication"}, {"codigo": "204421", "nombre": "Agitator Fabrication"}, {"codigo": "204441", "nombre": "Sheet Metal Fabrication"}, {"codigo": "205101", "nombre": "Ice Cool Assy High runners"}, {"codigo": "205121", "nombre": "Ice Drink Work Center ED1XX"}, {"codigo": "205122", "nombre": "Ice Drink Assy  ED300"}, {"codigo": "205123", "nombre": "Ice Drink Assembly FF/CF"}, {"codigo": "205124", "nombre": "Ice Drink Kits Assembly"}, {"codigo": "205126", "nombre": "Ice Drink Work Center ED2XX"}, {"codigo": "205127", "nombre": "Ice Drink Work Center IDC2XX"}, {"codigo": "205141", "nombre": "IDC PRO Assembly"}, {"codigo": "205161", "nombre": "ABS 2.0 Assembly"}, {"codigo": "RE1CP1", "nombre": "Reynosa PL1 Cold Plate"}, {"codigo": "RE1CPR", "nombre": "Reynosa PL1 Cold Plate Rack"}, {"codigo": "RE1Q01", "nombre": "Reynosa PL1 Disposition Area"}], "partes": ["29311", "41269", "41285", "41309", "41310", "560001816", "620049561", "620057007", "620057007R", "620063285", "620063286", "620064214", "620064215", "620074373", "620074639", "620401501", "620401601", "620407015", "620407016", "620407044", "620407057", "620407058", "620407062", "620407082", "620407083", "620407084", "620407085", "620407098", "620407099", "620518327", "620709065", "630001124", "630001125", "630901401", "630901402", "630990006", "720000069", "740000268", "740000792", "740002163", "740002227", "740002228", "741000135", "741000136", "741000150", "741000201", "741000202", "741000244", "741000327", "741000344", "741000345", "741000379", "741000380", "741000382", "741000392", "741000393", "741000394", "741000412", "741000544", "741200011", "741200156", "742000007", "742000069", "742000070", "99312X020", "99375X020", "PP41269", "PP620064214", "PP620407057", "PP620407062", "PP630990006", "PP741000327", "PP741000345", "PP741000379", "PP741000393"], "noConformancias": ["Agitador doblado", "Bin con fuga", "cara de hielo fuera de espec", "certificacion ausente", "codigo de rastreabilidad ausente", "Coils Contaminados", "Contaminado con pegamento de cinta", "dañado en proceso", "Dañado por manipulacion", "Daño en cara de hielo", "Daño en transporte", "descontinuado", "Drenaje con mal acabado", "Drenaje con rebaba de aluminio", "Drenaje con rebaba de soldadura", "Drenaje desalineado", "Drenaje obstruido", "Drenaje obstruido por pasta", "DRENAJE POR POROS", "Etiqueta ausente", "Exceso de pasta en drenaje", "Falta de pasta en drenaje", "Falta de pasta en el raiser", "Falta de rebabeo en drenaje", "Fitting  sin soldar", "Fitting dañado", "Fitting desvastado", "fitting quebrado por manipulacion", "Foam encogido", "Foam fuera de espec", "foam inflado", "fomeado incorrecto", "Fuera de especificacion", "fuga en carbonatador", "Fuga en fitting", "Fuga en linea", "Fuga en valvula relief", "Fuga interna", "Golpe en cara de hielo", "Golpe en rizer", "Golpeado", "Grieta", "Hundimiento en cara de hielo", "Insulacion fuera de especificacion", "Linea con agua", "Linea corta", "Linea dañada", "Linea Dañada en Hass", "Linea dañada por herramienta", "Linea danada por manipulacion", "Linea desalineada", "Linea expuesta en drenaje", "linea expuesta en foam", "Linea golpeada", "Linea larga", "Linea mal doblada", "Linea pinchada", "Linea pinchada por inserto", "Linea pinchada por manejo en foam", "Linea pinchada por manejo en Ice Cool", "linea pinchada por montacargas", "Linea pinchada por retrabajo", "Linea quebrada por manipulación", "Lineas contaminadas por químicos", "lineas cruzadas", "Lineas sucias", "Liner fuera de spec", "Manchas en cara de hielo", "maquinado fuera de espec", "No entra en la flecha del motor", "no entran los tornillos en la placa", "Panel fuera de espec", "Pared del plato dañado", "Pasivado faltante", "Pasivado incorrecto", "pasta mal aplicada", "Plato fuera de espec", "Plato no entra en el molde de foam", "Plato sin pasivar", "plato sin prueba de fugas", "plato sucio", "Poro en drenaje", "Poro en rizer", "Poros en cara de hielo", "Raizer Grueso", "Rayon en cara de hielo", "Rebaba", "rebaba de aliminio externa en linea", "Rebaba de aluminio en linea", "Rebaba en bushing", "Rebaba en drenaje", "Rebaba en rizer", "Rebaba en solera", "Rebaba externa en drenaje", "Rebaba interna en drenaje", "Rizer dañado", "Rizer delgado", "rizer fuera de espec", "Rizer grueso", "Rosca ausente", "Rosca del drenaje con pasta", "Rosca del drenaje dañada", "Sin analisis por calidad", "Sin electropulido", "Sin estampa", "Sin texto en transfer", "Tiro corto", "Tiro corto foam", "Unidades desmanteladas para hard plumb"], "estampas": ["5CHICA", "A3CHICA", "C3CHICA", "C4MED", "F2MED", "HMED", "NMED", "N1MED", "N4MED", "PMED", "RMED", "RCHICA", "TMED", "UMED", "XCHICA", "Z", "VCHICA", "4MED", "6MED", "7MED", "A1MED", "B5MED", "C5MED", "LMED", "N2MED", "WMED", "XSIMBOLOMED", "2MED", "6RAYADAMED", "A4MED", "DMED", "KMED", "N3MED", "#VALUE!CHICA", "MED", "1CHICA", "7CHICA", "8CHICA", "&CHICA", "B1CHICA", "B3CHICA", "C4CHICA", "DCHICA", "HCHICA", "KCHICA", "NCHICA", "OCHICA", "PCHICA", "QCHICA", "UCHICA", "ZCHICA", "2CHICA", "3CHICA", "4CHICA", "6CHICA", "A1CHICA", "CCHICA", "D1CHICA", "E2CHICA", "FCHICA", "GCHICA", "LCHICA", "WCHICA", "CHICA", "11MED", "BMED", "E1MED", "CMED", "D1MED", "GMED", "G4MED", "JMED", "M5MED", "N/AMED", "ZMED", "2GRANDE", "3GRANDE", "4GRANDE", "5GRANDE", "6GRANDE", "7GRANDE", "8GRANDE", "&GRANDE", "AGRANDE", "AUXN.A", "CGRANDE", "DGRANDE", "EGRANDE", "MGRANDE", "NGRANDE", "N/AN/A", "SGRANDE", "XGRANDE", "YGRANDE", "ZGRANDE", "GRANDE"]};
@@ -639,7 +668,11 @@
           if (vistos[i.nombre]) return; vistos[i.nombre] = 1;
           var o = document.createElement("option"); o.value = i.nombre; o.textContent = i.nombre;
           selIns.appendChild(o);
+          var o2 = document.createElement("option"); o2.value = i.nombre; o2.textContent = i.nombre;
+          $("loginNombre").appendChild(o2);
         });
+        var opOtro = document.createElement("option"); opOtro.value = "__otro"; opOtro.textContent = "Otro…";
+        $("loginNombre").appendChild(opOtro);
         [$("almacenOrigen"), $("almacenDefecto")].forEach(function (sel) {
           CATALOGOS.almacenes.forEach(function (a) {
             var o = document.createElement("option");
@@ -1021,7 +1054,25 @@
             detalle.style.display = abierto ? "none" : "block";
             btn.textContent = abierto ? "Ver" : "Ocultar";
           });
-          var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn);
+          var btnEditar = document.createElement("button");
+          btnEditar.type = "button"; btnEditar.textContent = "Editar disposición";
+          btnEditar.addEventListener("click", function () {
+            pedirSesion(function () {
+              if (!detalle.hasChildNodes()) construirDetalle(detalle, r);
+              detalle.style.display = "block";
+              btn.textContent = "Ocultar";
+              abrirEditorDisposicion(detalle, r);
+            });
+          });
+          var hist = (v[indiceCol("historial cambios")] || "").trim();
+          if (hist) {
+            var lineas = hist.split("\n").filter(function (t) { return t.trim(); });
+            var ultima = lineas[lineas.length - 1];
+            if (ultima.length > 90) ultima = ultima.slice(0, 90) + "…";
+            var cam = document.createElement("div"); cam.className = "rec-cambio"; cam.textContent = "Último cambio: " + ultima;
+            d.appendChild(cam);
+          }
+          var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn); acc.appendChild(btnEditar);
           d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(acc); d.appendChild(detalle);
           lista.appendChild(d);
         });
@@ -1226,6 +1277,155 @@
         });
       }
 
+      /* ---------- Sesión: quién eres (Cloudflare Access o nombre) ---------- */
+      var identidad = { email: "", nombre: "" };
+      var despuesDeLogin = null;
+      function marcaFecha() {
+        var a = new Date();
+        return ("0" + a.getDate()).slice(-2) + "/" + ("0" + (a.getMonth() + 1)).slice(-2) + "/" + a.getFullYear() + " " + ("0" + a.getHours()).slice(-2) + ":" + ("0" + a.getMinutes()).slice(-2);
+      }
+      function sesionIdentidad() { return identidad.email || identidad.nombre || ""; }
+      function actualizarSesionUI() {
+        var id = sesionIdentidad();
+        $("sesionNombreTxt").textContent = id || "Sin sesión";
+        $("lnkCambiarSesion").style.display = identidad.email ? "none" : "";
+      }
+      function usarNombreGuardado() {
+        try { identidad.nombre = localStorage.getItem("nc_sesion_nombre") || ""; } catch (e) { identidad.nombre = ""; }
+        actualizarSesionUI();
+      }
+      function resolverIdentidad() {
+        var equipo = (CONFIG.ACCESS_EQUIPO || "").trim();
+        if (equipo) {
+          fetch("https://" + equipo + ".cloudflareaccess.com/cdn-cgi/access/get-identity", { credentials: "include" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+              if (j && j.email) { identidad.email = j.email; actualizarSesionUI(); }
+              else { usarNombreGuardado(); }
+            })
+            .catch(function () { usarNombreGuardado(); });
+        } else {
+          usarNombreGuardado();
+        }
+      }
+      function mostrarLogin() { $("loginOverlay").style.display = "flex"; }
+      function ocultarLogin() { $("loginOverlay").style.display = "none"; }
+      function pedirSesion(callback) {
+        if (sesionIdentidad()) { callback(); return; }
+        despuesDeLogin = callback;
+        mostrarLogin();
+      }
+      $("loginNombre").addEventListener("change", function () {
+        $("loginOtro").style.display = this.value === "__otro" ? "" : "none";
+      });
+      $("btnEntrar").addEventListener("click", function () {
+        var v = $("loginNombre").value;
+        var nombre = v === "__otro" ? ($("loginOtro").value || "").trim() : v;
+        if (!nombre) return;
+        identidad.nombre = nombre;
+        try { localStorage.setItem("nc_sesion_nombre", nombre); } catch (e) {}
+        var cb = despuesDeLogin; despuesDeLogin = null;
+        ocultarLogin();
+        actualizarSesionUI();
+        if (cb) cb();
+      });
+      $("btnLoginCancelar").addEventListener("click", function () { despuesDeLogin = null; ocultarLogin(); });
+      $("lnkCambiarSesion").addEventListener("click", mostrarLogin);
+      $("avatarSesion").addEventListener("click", function () { if (!identidad.email) mostrarLogin(); });
+
+      /* ---------- Editar disposición ---------- */
+      function abrirEditorDisposicion(detalle, r) {
+        document.querySelectorAll(".editor-disposicion").forEach(function (e) { e.remove(); });
+        var v = r.valores;
+        var g = function (n) { return v[indiceCol(n)] || ""; };
+        var ed = document.createElement("div"); ed.className = "editor-disposicion";
+        var h = document.createElement("h4"); h.textContent = "Editar disposición";
+        var sub = document.createElement("p"); sub.className = "sub";
+        sub.textContent = "El cambio quedará firmado por " + sesionIdentidad() + " y se guardará en la misma fila, sin duplicar el registro.";
+        ed.appendChild(h); ed.appendChild(sub);
+        var grid = document.createElement("div"); grid.className = "grid";
+        function campoNum(etiqueta, id, valor) {
+          var w = document.createElement("div");
+          var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
+          var inp = document.createElement("input"); inp.id = id; inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.value = valor || "";
+          w.appendChild(lab); w.appendChild(inp); grid.appendChild(w);
+        }
+        var wDis = document.createElement("div");
+        var labDis = document.createElement("label"); labDis.htmlFor = "edDisposicion"; labDis.textContent = "Disposición";
+        var selDis = document.createElement("select"); selDis.id = "edDisposicion";
+        ["", "Retrabajo", "Scrap", "Usar así", "Retornar"].forEach(function (o) {
+          var op = document.createElement("option"); op.value = o; op.textContent = o || "Seleccionar…"; selDis.appendChild(op);
+        });
+        var dispActual = g("Disposicion");
+        if (dispActual && ["Retrabajo", "Scrap", "Usar así", "Retornar"].indexOf(dispActual) < 0) {
+          var opX = document.createElement("option"); opX.value = dispActual; opX.textContent = dispActual; selDis.appendChild(opX);
+        }
+        selDis.value = dispActual || "";
+        wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
+        campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
+        campoNum("Buenas", "edDispBuenas", v[33]);
+        campoNum("Malas", "edDispMalas", g("malas 2"));
+        campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
+        campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
+        campoNum("Scrap", "edScrap", g("scrap"));
+        campoNum("Usar así", "edUsarAsi", g("usar asi"));
+        var wF = document.createElement("div");
+        var labF = document.createElement("label"); labF.htmlFor = "edFechaRetrabajo"; labF.textContent = "Fecha retrabajo terminado";
+        var inpF = document.createElement("input"); inpF.id = "edFechaRetrabajo"; inpF.type = "date";
+        var fAct = g("Fecha retrabajo terminado"); if (fAct) inpF.value = fAct.slice(0, 10);
+        wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF);
+        ed.appendChild(grid);
+        var filaBtns = document.createElement("div"); filaBtns.className = "row"; filaBtns.style.marginTop = "12px";
+        var btnG = document.createElement("button"); btnG.type = "button"; btnG.className = "primary"; btnG.textContent = "Guardar disposición";
+        var btnC = document.createElement("button"); btnC.type = "button"; btnC.textContent = "Cancelar";
+        btnC.addEventListener("click", function () { ed.remove(); });
+        btnG.addEventListener("click", function () { guardarDisposicion(r, ed, btnG); });
+        filaBtns.appendChild(btnG); filaBtns.appendChild(btnC);
+        ed.appendChild(filaBtns);
+        var m = document.createElement("div"); m.className = "msg"; m.id = "edMsg"; m.setAttribute("role", "status");
+        ed.appendChild(m);
+        var qr = detalle.querySelector(".qrbox");
+        if (qr) detalle.insertBefore(ed, qr); else detalle.appendChild(ed);
+      }
+      function guardarDisposicion(r, ed, btn) {
+        var nuevos = r.valores.slice();
+        var cambios = [];
+        var campos = [
+          { idx: 31, nombre: "Disposición", val: valor("edDisposicion") },
+          { idx: 32, nombre: "Qty recibida", val: valor("edQtyRecibida") },
+          { idx: 33, nombre: "Buenas", val: valor("edDispBuenas") },
+          { idx: 34, nombre: "Malas", val: valor("edDispMalas") },
+          { idx: 35, nombre: "Pendientes", val: valor("edDispPendientes") },
+          { idx: 36, nombre: "Retrabajos", val: valor("edRetrabajos") },
+          { idx: 37, nombre: "Scrap", val: valor("edScrap") },
+          { idx: 38, nombre: "Usar así", val: valor("edUsarAsi") },
+          { idx: 39, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
+        ];
+        campos.forEach(function (c) {
+          var antes = (r.valores[c.idx] || "").trim();
+          var despues = (c.val || "").trim();
+          if (antes !== despues) {
+            cambios.push(c.nombre + ": " + (antes || "(vacío)") + " → " + (despues || "(vacío)"));
+            nuevos[c.idx] = despues;
+          }
+        });
+        if (!cambios.length) { msg($("edMsg"), "No cambiaste nada.", "info"); return; }
+        var linea = marcaFecha() + " — " + sesionIdentidad() + ": " + cambios.join("; ");
+        var hist = (r.valores[19] || "").trim();
+        nuevos[19] = hist ? hist + "\n" + linea : linea;
+        btn.disabled = true; btn.textContent = "Guardando…";
+        postAppsScript({ accion: "actualizarRegistro", fila: r.fila, registro: nuevos })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.error || "No se pudo guardar");
+            msg($("msgRegistros"), "Disposición guardada en la fila " + r.fila + " por " + sesionIdentidad() + ".", "ok");
+            cargarRegistros(true);
+          })
+          .catch(function (e) {
+            msg($("edMsg"), "No se pudo guardar: " + e.message, "bad");
+          })
+          .finally(function () { btn.disabled = false; btn.textContent = "Guardar disposición"; });
+      }
+
       $("form").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var orden = valor("orden").toUpperCase();
@@ -1240,12 +1440,19 @@
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
+        if (!sesionIdentidad()) {
+          pedirSesion(function () { $("form").requestSubmit(); });
+          return;
+        }
         var btn = $("btnGuardar");
         btn.disabled = true; btn.textContent = "Guardando…";
         $("qrGuardado").innerHTML = "";
         subirFotosPendientes()
           .then(function () {
             var registro = construirRegistro();
+            var hist0 = (registro[19] || "").trim();
+            var lineaCreacion = marcaFecha() + " — " + sesionIdentidad() + ": Registro creado";
+            registro[19] = hist0 ? hist0 + "\n" + lineaCreacion : lineaCreacion;
             return postAppsScript({ accion: "guardarRegistro", registro: registro })
               .then(function (r) { return { registro: registro, respuesta: r }; });
           })
@@ -1300,6 +1507,7 @@
       $("cfgUrl").value = CONFIG.APPS_SCRIPT_URL;
       llenarCatalogos();
       pintarFotos();
+      resolverIdentidad();
       cargarRegistros(true);
     </script>
   </body>
