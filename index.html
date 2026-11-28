@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Captura de No Conformancias – GitHub</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
     </style>
@@ -319,6 +320,7 @@
         </section>
 
         <div class="msg" id="msgGuardar" role="status"></div>
+        <div id="qrGuardado"></div>
         <div class="actions">
           <button class="primary big" id="btnGuardar" type="submit">Guardar registro</button>
           <div class="row" style="margin-top:10px">
@@ -736,6 +738,48 @@
           lista.appendChild(d);
         });
       }
+      /* ---------- QR de seguimiento ---------- */
+      function textoQR(valores, fila) {
+        var g = function (n) { return valores[COLUMNAS.indexOf(n)] || ""; };
+        return ["No Conformancia",
+          "Fila: " + (fila || ""),
+          "Orden: " + (g("Orden") || "(sin orden)"),
+          "Parte: " + g("numero de parte"),
+          "QTY: " + g("QTY"),
+          "No conformancia: " + g("No conformancia"),
+          "Fecha etiqueta: " + g("Fecha etiqueta"),
+          "Inspector: " + g("Inspector")
+        ].join(" | ");
+      }
+      function dibujarQR(canvas, texto) {
+        if (!window.QRious) return false;
+        new QRious({ element: canvas, value: texto, size: 200, level: "M" });
+        return true;
+      }
+      function bloqueQR(valores, fila) {
+        var texto = textoQR(valores, fila);
+        var box = document.createElement("div");
+        box.style.cssText = "margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;text-align:center";
+        var titulo = document.createElement("b"); titulo.textContent = "QR de seguimiento";
+        var canvas = document.createElement("canvas");
+        canvas.style.cssText = "display:block;margin:8px auto;width:200px;height:200px;background:#fff";
+        var cap = document.createElement("div"); cap.className = "sub"; cap.textContent = texto;
+        var dl = document.createElement("a");
+        dl.href = "#"; dl.textContent = "Descargar QR (PNG)";
+        dl.style.cssText = "display:inline-block;margin-top:6px";
+        dl.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          var a = document.createElement("a");
+          a.href = canvas.toDataURL("image/png");
+          a.download = "QR-" + (valores[COLUMNAS.indexOf("Orden")] || "registro") + "-fila-" + (fila || "") + ".png";
+          a.click();
+        });
+        box.appendChild(titulo); box.appendChild(canvas); box.appendChild(cap); box.appendChild(dl);
+        if (!dibujarQR(canvas, texto)) {
+          cap.textContent = "No se pudo dibujar el QR (revisa tu conexión). " + texto;
+        }
+        return box;
+      }
       /* ---------- Consultar registros de la hoja (leerRegistros) ---------- */
       var todosRegistros = []; // [{fila, valores:[41 en orden de COLUMNAS]}]
       var registrosCargados = false;
@@ -806,6 +850,7 @@
           }
           detalle.appendChild(linea);
         });
+        detalle.appendChild(bloqueQR(v, r.fila));
       }
       function cargarRegistros(silencioso) {
         var btn = $("btnCargarRegistros");
@@ -844,6 +889,7 @@
         }
         var btn = $("btnGuardar");
         btn.disabled = true; btn.textContent = "Guardando…";
+        $("qrGuardado").innerHTML = "";
         subirFotosPendientes()
           .then(function () {
             var registro = construirRegistro();
@@ -859,6 +905,7 @@
             pintarGuardados();
             if (registrosCargados) cargarRegistros(true);
             msg($("msgGuardar"), "Registro guardado en tblRegistros" + (fila ? " (fila " + fila + ")" : "") + ". Las fotos quedaron en Drive, en la carpeta de la OC.", "ok");
+            var qrBox = $("qrGuardado"); qrBox.innerHTML = ""; qrBox.appendChild(bloqueQR(res.registro, fila));
             $("form").reset();
             $("nombreAlmacen").value = "";
             fotos = []; pintarFotos(); detenerCamara();
@@ -876,6 +923,7 @@
         $("nombreAlmacen").value = "";
         fotos = []; pintarFotos(); detenerCamara();
         limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos"));
+        $("qrGuardado").innerHTML = "";
       });
 
       /* ---------- Descargar este index.html ---------- */
