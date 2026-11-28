@@ -3,139 +3,148 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Captura de No Conformancias – GitHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
     </style>
     <style>
       :root {
-        --bg: #eef1f5;
+        --primary: #2563eb;
+        --primary-dark: #004ac6;
+        --primary-container: #dbe1ff;
+        --on-primary-container: #00174b;
+        --bg: #f4f6f9;
+        --surface: #f7f9fc;
         --card: #ffffff;
-        --ink: #16202e;
-        --ink-soft: #4a5a6d;
-        --line: #d5dce4;
-        --accent: #0b5cad;
-        --accent-ink: #ffffff;
-        --accent-soft: #e3eefb;
+        --ink: #191c1e;
+        --ink-soft: #434655;
+        --ink-mute: #737686;
+        --line: #e0e3e6;
+        --line-soft: #eceef1;
+        --field-bg: #f2f4f7;
+        --amber: #d97706;
+        --amber-soft: #ffede1;
+        --amber-ink: #824500;
+        --rose-soft: #fdecea;
+        --rose-ink: #7a1f1f;
         --ok: #157347;
         --ok-soft: #e2f3ea;
-        --warn: #9a6a00;
-        --warn-soft: #fdf0d3;
-        --bad: #b02a2a;
-        --bad-soft: #fbe4e4;
-        --header: #101c2b;
-        --header-ink: #eef3f9;
-        --header-soft: #9db2c8;
-        --field-bg: #ffffff;
-        --shadow: 0 1px 3px rgba(16, 28, 43, .10);
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0d141d;
-          --card: #16202d;
-          --ink: #e8eef5;
-          --ink-soft: #9db0c4;
-          --line: #2c3c4f;
-          --accent: #4d9be6;
-          --accent-ink: #0a1624;
-          --accent-soft: #1b3049;
-          --ok: #4cc38a;
-          --ok-soft: #14352a;
-          --warn: #e5b95c;
-          --warn-soft: #3d3011;
-          --bad: #ff8585;
-          --bad-soft: #422020;
-          --header: #0a1119;
-          --header-ink: #eef3f9;
-          --header-soft: #8ba1b9;
-          --field-bg: #0f1925;
-          --shadow: 0 1px 3px rgba(0, 0, 0, .45);
-        }
+        --bad: #ba1a1a;
+        --bad-soft: #ffdad6;
+        --radius: 16px;
+        --shadow: 0 1px 2px rgba(16, 28, 43, .06), 0 2px 6px rgba(16, 28, 43, .06);
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+        font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
         font-size: 16px;
         line-height: 1.45;
+        padding-bottom: 88px;
       }
       header.top {
-        background: var(--header);
-        color: var(--header-ink);
-        padding: 18px 16px 14px;
+        background: var(--primary);
+        color: #fff;
+        padding: 14px 16px;
+        position: sticky;
+        top: 0;
+        z-index: 30;
       }
-      header.top .wrap { max-width: 980px; margin: 0 auto; }
-      header.top h1 { margin: 0; font-size: 1.35rem; letter-spacing: .2px; }
-      header.top p { margin: 4px 0 0; color: var(--header-soft); font-size: .92rem; }
+      header.top .wrap { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+      header.top h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+      header.top .shield { flex: none; display: flex; }
+      header.top .avatar {
+        margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 50%;
+        background: rgba(255, 255, 255, .22); display: flex; align-items: center; justify-content: center;
+      }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
       .chip {
         font-size: .8rem; padding: 4px 10px; border-radius: 999px;
-        border: 1px solid rgba(255,255,255,.25); color: var(--header-ink);
+        border: 1px solid rgba(255,255,255,.25); color: #fff;
       }
       .chip strong { font-weight: 700; }
-      main { max-width: 980px; margin: 0 auto; padding: 16px 12px 40px; }
+      main { max-width: 980px; margin: 0 auto; padding: 16px 12px 24px; }
+      .vista { display: none; }
+      .vista.activa { display: block; }
       .card {
-        background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+        background: var(--card); border-radius: var(--radius);
         box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
       }
-      .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
-      .card h2 .num { color: var(--accent); }
+      .card h2 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 700; }
+      .card h2 .num {
+        display: inline-flex; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--primary); color: #fff; font-size: .8rem; font-weight: 700;
+        align-items: center; justify-content: center; margin-right: 6px; vertical-align: 2px;
+      }
       .sub { color: var(--ink-soft); font-size: .9rem; margin: 0 0 12px; }
       .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
       .grid .full { grid-column: 1 / -1; }
       @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
       label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 4px; }
       input, select, textarea {
-        width: 100%; padding: 8px 10px; font: inherit; font-size: .95rem;
+        width: 100%; padding: 10px 12px; font: inherit; font-size: .95rem;
         color: var(--ink); background: var(--field-bg);
-        border: 1px solid var(--line); border-radius: 8px;
+        border: 1px solid transparent; border-radius: 10px;
       }
-      input[readonly] { background: var(--accent-soft); }
+      input:focus, select:focus, textarea:focus {
+        outline: none; border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); background: #fff;
+      }
+      input[readonly] { background: var(--primary-container); color: var(--on-primary-container); }
       textarea { resize: vertical; }
       .hint { font-size: .8rem; color: var(--ink-soft); margin-top: 4px; }
       .err { font-size: .82rem; color: var(--bad); margin-top: 4px; font-weight: 600; }
       .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
       button {
         font: inherit; font-weight: 600; cursor: pointer;
-        border-radius: 8px; border: 1px solid var(--line);
-        background: var(--card); color: var(--ink); padding: 8px 14px;
+        border-radius: 12px; border: 1px solid var(--line);
+        background: var(--card); color: var(--ink); padding: 10px 14px;
       }
-      button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-      button.big { width: 100%; padding: 13px; font-size: 1.05rem; }
+      button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+      button.big { width: 100%; padding: 14px; font-size: 1.05rem; border-radius: 12px; }
       button:disabled { opacity: .55; cursor: not-allowed; }
       .badge {
         display: inline-block; font-size: .8rem; font-weight: 700;
-        padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn);
+        padding: 3px 10px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink);
       }
       .badge.ok { background: var(--ok-soft); color: var(--ok); }
       .badge.bad { background: var(--bad-soft); color: var(--bad); }
-      .msg { border-radius: 8px; padding: 10px 12px; font-size: .92rem; margin-top: 12px; display: none; }
+      .pill {
+        display: inline-block; font-size: .78rem; font-weight: 700;
+        padding: 4px 12px; border-radius: 999px; background: var(--amber-soft); color: var(--amber-ink);
+      }
+      .pill.cerrada { background: var(--primary-container); color: var(--on-primary-container); }
+      .pill.borrador { background: var(--amber-soft); color: var(--amber-ink); }
+      .msg { border-radius: 12px; padding: 10px 12px; font-size: .92rem; margin-top: 12px; display: none; }
       .msg.show { display: block; }
       .msg.ok { background: var(--ok-soft); color: var(--ok); }
       .msg.bad { background: var(--bad-soft); color: var(--bad); }
-      .msg.info { background: var(--accent-soft); color: var(--ink); }
+      .msg.info { background: var(--primary-container); color: var(--on-primary-container); }
       .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
       .thumb {
         position: relative; width: 96px; border: 1px solid var(--line);
-        border-radius: 8px; overflow: hidden; background: var(--field-bg);
+        border-radius: 12px; overflow: hidden; background: var(--field-bg);
       }
       .thumb img { width: 100%; height: 72px; object-fit: cover; display: block; }
       .thumb .cap { font-size: .68rem; padding: 3px 5px; color: var(--ink-soft); word-break: break-all; }
-      .thumb .cap a { color: var(--accent); }
+      .thumb .cap a { color: var(--primary); }
       .thumb button.x {
         position: absolute; top: 2px; right: 2px; min-height: 28px; width: 28px;
         padding: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; border: none;
         font-size: .9rem; line-height: 1;
       }
       .thumb .st { font-size: .68rem; font-weight: 700; padding: 0 5px 4px; }
-      .st.ok { color: var(--ok); } .st.pend { color: var(--warn); } .st.bad { color: var(--bad); }
+      .st.ok { color: var(--ok); } .st.pend { color: var(--amber); } .st.bad { color: var(--bad); }
       video.cam {
-        width: 100%; max-height: 320px; background: #000; border-radius: 8px; display: none;
+        width: 100%; max-height: 320px; background: #000; border-radius: 12px; display: none;
       }
       video.cam.on { display: block; }
       details.steps { margin-top: 4px; }
@@ -144,29 +153,176 @@
       details.steps li { margin-bottom: 7px; font-size: .93rem; }
       code {
         font-family: ui-monospace, Consolas, monospace; font-size: .85em;
-        background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; word-break: break-all;
+        background: var(--primary-container); padding: 1px 5px; border-radius: 5px; word-break: break-all;
       }
-      .rec { border-top: 1px solid var(--line); padding: 9px 2px; font-size: .9rem; }
-      .rec:first-of-type { border-top: none; }
-      .rec b { font-weight: 700; }
-      .rec span { color: var(--ink-soft); }
-      .actions { padding: 10px 0 4px; }
+      /* Consultar: buscador, filtros y tarjetas */
+      .searchbox { position: relative; margin-bottom: 12px; }
+      .searchbox svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-mute); }
+      .searchbox input {
+        background: var(--card); border-radius: 999px; padding-left: 42px;
+        box-shadow: var(--shadow);
+      }
+      .filtros { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+      .fpill {
+        border-radius: 999px; padding: 8px 16px; font-size: .92rem; font-weight: 600;
+        background: var(--card); border: 1px solid var(--line); color: var(--ink);
+      }
+      .fpill.activo { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .rec {
+        background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 14px 16px; margin-bottom: 12px; font-size: .92rem;
+      }
+      .rec-top { display: flex; align-items: center; gap: 8px; }
+      .rec-num {
+        font-size: .78rem; font-weight: 700; color: var(--ink-soft);
+        background: var(--field-bg); border-radius: 8px; padding: 3px 8px;
+      }
+      .rec-orden { font-weight: 700; font-size: 1.02rem; }
+      .rec-estado { margin-left: auto; }
+      .rec-defecto { margin: 8px 0 6px; font-weight: 500; }
+      .rec-meta { display: flex; gap: 16px; color: var(--ink-soft); font-size: .86rem; flex-wrap: wrap; }
+      .rec-meta span { display: inline-flex; align-items: center; gap: 5px; }
+      .rec .actions { padding: 10px 0 0; }
+      .rec .actions button { padding: 7px 14px; font-size: .9rem; border-radius: 10px; }
+      /* Inicio */
+      .saludo { margin: 4px 0 16px; }
+      .saludo .turno { color: var(--ink-soft); font-size: .92rem; }
+      .saludo h2 { margin: 2px 0 8px; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+      .enlinea {
+        display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600;
+        background: var(--card); border-radius: 999px; padding: 5px 12px; box-shadow: var(--shadow);
+      }
+      .enlinea i { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: inline-block; }
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+      .stat {
+        background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 16px;
+      }
+      .stat .stat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+      .stat .stat-label { font-weight: 600; font-size: .95rem; }
+      .stat .stat-ico {
+        flex: none; width: 40px; height: 40px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .stat .stat-ico.amb { background: var(--amber-soft); color: var(--amber-ink); }
+      .stat .stat-ico.ros { background: var(--rose-soft); color: var(--rose-ink); }
+      .stat .stat-ico.blu { background: var(--primary-container); color: var(--on-primary-container); }
+      .stat .stat-num { font-size: 1.9rem; font-weight: 700; margin-top: 8px; line-height: 1.1; }
+      .stat .stat-num small { font-size: .95rem; font-weight: 500; color: var(--ink-soft); }
+      .stat .stat-num small.amb { color: var(--amber); font-weight: 600; }
+      .stat.ancha { grid-column: 1 / -1; }
+      .sec-titulo { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 10px; }
+      .sec-titulo h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+      .sec-titulo a { color: var(--primary); font-weight: 600; font-size: .92rem; text-decoration: none; cursor: pointer; }
+      /* Detalle */
+      .det-folio { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--ink-mute); }
+      .det-titulo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .det-titulo b { font-size: 1.1rem; }
+      .det-fecha { color: var(--ink-soft); font-size: .88rem; margin: 2px 0 0; }
+      .det-sec { margin-top: 14px; }
+      .det-sec h4 { margin: 0 0 8px; font-size: .98rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+      .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+      .fgrid .full { grid-column: 1 / -1; }
+      .fitem label { font-size: .78rem; font-weight: 600; color: var(--ink-mute); margin: 0 0 1px; }
+      .fitem div { font-size: .95rem; font-weight: 500; }
+      .defect-box {
+        background: var(--rose-soft); color: var(--rose-ink);
+        border-radius: 10px; padding: 10px 12px; font-size: .95rem; font-weight: 500; margin-top: 10px;
+      }
+      .pq { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line-soft); }
+      .pq:first-of-type { border-top: none; }
+      .pq .pq-num {
+        flex: none; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--primary); color: #fff; font-size: .8rem; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; margin-top: 1px;
+      }
+      .fotolinks { display: flex; flex-wrap: wrap; gap: 8px; }
+      .fotolinks a {
+        display: inline-block; padding: 7px 14px; border-radius: 999px; font-size: .88rem; font-weight: 600;
+        background: var(--field-bg); color: var(--primary); text-decoration: none;
+      }
+      .qrbox { text-align: center; padding: 6px 0 2px; }
+      .qrbox .qr-kicker { font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: var(--ink-mute); }
+      .qrbox h4 { margin: 2px 0 4px; font-size: 1.05rem; }
+      .qrbox p { margin: 0 0 10px; color: var(--ink-soft); font-size: .88rem; }
+      .qrbox canvas { max-width: 220px; width: 100%; height: auto; border-radius: 12px; }
+      .qrbox .qr-fallback { text-align: left; word-break: break-all; font-size: .85rem; }
+      .qrbox a.btnqr {
+        display: block; margin-top: 12px; background: var(--primary); color: #fff;
+        border-radius: 12px; padding: 12px; font-weight: 700; text-decoration: none;
+      }
+      /* Navegación inferior */
+      .navinf {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: var(--card); border-top: 1px solid var(--line);
+        display: flex; padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+      }
+      .navinf button {
+        flex: 1; border: none; background: none; padding: 4px 0 2px;
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        font-size: .78rem; font-weight: 600; color: var(--ink-mute); border-radius: 0;
+      }
+      .navinf button.activo { color: var(--primary); }
+      .intro { display: flex; align-items: flex-start; gap: 12px; }
+      .intro .intro-ico {
+        flex: none; width: 40px; height: 40px; border-radius: 12px;
+        background: var(--primary-container); color: var(--on-primary-container);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .intro h2 { margin: 0; }
+      .intro .sub { margin: 2px 0 0; }
+      .intro .pill { margin-left: auto; flex: none; }
+
     </style>
   </head>
   <body>
     <header class="top">
       <div class="wrap">
-        <h1>Captura de No Conformancias</h1>
-        <p>Captura y consulta de no conformancias.</p>
-        <div class="chips" style="display:none">
-          <span class="chip">Backend: <strong>Apps Script · /exec</strong></span>
-          <span class="chip">Hoja: <strong>tblRegistros</strong></span>
-          <span class="chip">Fotos: <strong>Drive · carpeta por OC</strong></span>
-        </div>
+        <span class="shield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <h1 id="tituloVista">Inicio</h1>
+        <span class="avatar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>
       </div>
     </header>
 
     <main>
+      <!-- INICIO -->
+      <div id="vista-inicio" class="vista activa">
+        <div class="saludo">
+          <div class="turno">Captura de No Conformancias</div>
+          <h2>Hola, Inspector</h2>
+          <span class="enlinea"><i></i> En línea</span>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-head">
+              <div class="stat-label">Registros abiertos</div>
+              <span class="stat-ico amb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg></span>
+            </div>
+            <div class="stat-num"><span id="statAbiertos">0</span> <small>activos</small></div>
+          </div>
+          <div class="stat">
+            <div class="stat-head">
+              <div class="stat-label">Pendientes</div>
+              <span class="stat-ico ros"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 016 0"/><path d="M9 11h6M9 15h4"/></svg></span>
+            </div>
+            <div class="stat-num"><span id="statPendientes">0</span> <small class="amb">por revisar</small></div>
+          </div>
+          <div class="stat ancha">
+            <div class="stat-head">
+              <div class="stat-label">Capturados hoy</div>
+              <span class="stat-ico blu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            </div>
+            <div class="stat-num"><span id="statHoy">0</span> <small>incidencias</small></div>
+          </div>
+        </div>
+        <button class="primary big" type="button" id="btnNuevaCaptura">Nueva captura</button>
+        <div class="sec-titulo"><h3>Últimos registros</h3><a id="lnkVerTodos">Ver todos ›</a></div>
+        <div id="listaInicio"></div>
+        <p class="sub" id="msgInicio">Cargando registros…</p>
+      </div>
+
+      <!-- CAPTURA -->
+      <div id="vista-captura" class="vista">
       <!-- CONEXIÓN (oculta: la URL ya viene fija en CONFIG) -->
       <section class="card" id="conexion" style="display:none">
         <h2>Conexión con Apps Script</h2>
@@ -186,9 +342,17 @@
       </section>
 
       <!-- FORMULARIO -->
+      <div class="card intro">
+        <span class="intro-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 016 0"/><path d="M9 11h6M9 15h4"/></svg></span>
+        <div>
+          <h2>Registro de No Conformancia</h2>
+          <p class="sub">Completa las 5 secciones operativas.</p>
+        </div>
+        <span class="pill borrador">Borrador</span>
+      </div>
       <form id="form" autocomplete="off">
         <section class="card">
-          <h2><span class="num">1 ·</span> Captura</h2>
+          <h2><span class="num">1</span> Captura</h2>
           <div class="grid">
             <div>
               <label for="tipoOrden">Tipo de orden</label>
@@ -233,7 +397,10 @@
             </div>
           </div>
 
-          <h2 style="margin-top:20px">Fotos <span class="sub" id="fotoCount" style="margin:0">(0 de 5)</span></h2>
+        </section>
+
+        <section class="card">
+          <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M4 8h3l2-2h6l2 2h3v11H4V8z"/><circle cx="12" cy="13" r="3.5"/></svg> Evidencia fotográfica <span class="pill" id="fotoCount">(0 de 5)</span></h2>
           <p class="sub">Al guardar, cada foto se guarda en Drive en la carpeta de su OC y su enlace queda en Foto 1 a Foto 5 del registro.</p>
           <div class="thumbs" id="thumbs"></div>
           <div class="row">
@@ -255,7 +422,7 @@
         </section>
 
         <section class="card">
-          <h2><span class="num">2 ·</span> Contención</h2>
+          <h2><span class="num">2</span> Contención</h2>
           <div class="grid">
             <div><label for="qtyRack">Qty rack</label><input id="qtyRack" type="number" min="0" step="1" /></div>
             <div><label for="contBuenas">Buenas</label><input id="contBuenas" type="number" min="0" step="1" /></div>
@@ -265,7 +432,7 @@
         </section>
 
         <section class="card">
-          <h2><span class="num">3 ·</span> 5 Porqués</h2>
+          <h2><span class="num">3</span> 5 Porqués</h2>
           <div class="grid">
             <div class="full"><label for="historialCambios">Historial de cambios</label><textarea id="historialCambios" rows="2"></textarea></div>
             <div class="full"><label for="porque1">1° por qué</label><input id="porque1" /></div>
@@ -277,7 +444,7 @@
         </section>
 
         <section class="card">
-          <h2><span class="num">4 ·</span> Análisis</h2>
+          <h2><span class="num">4</span> Análisis</h2>
           <div class="grid">
             <div>
               <label for="categoriaDefecto">Categoría del defecto</label>
@@ -302,7 +469,7 @@
         </section>
 
         <section class="card">
-          <h2><span class="num">5 ·</span> Disposición</h2>
+          <h2><span class="num">5</span> Disposición</h2>
           <div class="grid">
             <div>
               <label for="disposicion">Disposición</label>
@@ -328,6 +495,7 @@
           </div>
         </div>
       </form>
+      </div>
 
       <!-- REGISTROS DE ESTA SESIÓN (oculto) -->
       <section class="card" style="display:none">
@@ -339,14 +507,18 @@
       </section>
 
       <!-- CONSULTAR REGISTROS -->
+      <div id="vista-consultar" class="vista">
       <section class="card" id="consultar">
         <h2>Consultar registros</h2>
         <p class="sub">Lee los registros de tblRegistros tal como están en la hoja, con su fila. Toca «Ver» en un registro para ver sus 41 campos y sus fotos.</p>
-        <div class="grid">
-          <div class="full">
-            <label for="buscarRegistros">Buscar</label>
-            <input id="buscarRegistros" placeholder="Orden, parte, no conformancia, inspector, estampa…" autocomplete="off" />
-          </div>
+        <div class="searchbox">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="buscarRegistros" placeholder="Buscar por orden, parte o inspector…" autocomplete="off" />
+        </div>
+        <div class="filtros">
+          <button type="button" class="fpill activo" data-filtro="todos">Todos (<span id="cntTodos">0</span>)</button>
+          <button type="button" class="fpill" data-filtro="abiertas">Abiertas (<span id="cntAbiertas">0</span>)</button>
+          <button type="button" class="fpill" data-filtro="cerradas">Cerradas (<span id="cntCerradas">0</span>)</button>
         </div>
         <div class="row" style="margin-top:14px">
           <button class="primary" id="btnCargarRegistros" type="button">Cargar registros</button>
@@ -357,6 +529,7 @@
           <p class="sub" style="margin:0">Todavía no cargas los registros de la hoja.</p>
         </div>
       </section>
+      </div>
 
       <!-- PUBLICAR (oculto: solo para quien despliega) -->
       <section class="card" style="display:none">
@@ -403,6 +576,21 @@
         </details>
       </section>
     </main>
+
+    <nav class="navinf">
+      <button type="button" data-vista="inicio" class="activo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+        Inicio
+      </button>
+      <button type="button" data-vista="captura">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2h6l2 2h3v11H4V8z"/><circle cx="12" cy="13" r="3.5"/><path d="M18.5 3.5v3M17 5h3"/></svg>
+        Captura
+      </button>
+      <button type="button" data-vista="consultar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        Consultar
+      </button>
+    </nav>
 
     <script>
       "use strict";
@@ -759,14 +947,14 @@
       function bloqueQR(valores, fila) {
         var texto = textoQR(valores, fila);
         var box = document.createElement("div");
-        box.style.cssText = "margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;text-align:center";
-        var titulo = document.createElement("b"); titulo.textContent = "QR de seguimiento";
+        box.className = "qrbox";
+        var kicker = document.createElement("div"); kicker.className = "qr-kicker"; kicker.textContent = "TRAZABILIDAD DIGITAL";
+        var titulo = document.createElement("h4"); titulo.textContent = "QR de seguimiento";
+        var sub = document.createElement("p"); sub.textContent = "Escanea para consultar el historial en planta";
         var canvas = document.createElement("canvas");
-        canvas.style.cssText = "display:block;margin:8px auto;width:200px;height:200px;background:#fff";
-        var cap = document.createElement("div"); cap.className = "sub"; cap.textContent = texto;
+        var cap = document.createElement("div"); cap.className = "sub qr-fallback"; cap.textContent = texto;
         var dl = document.createElement("a");
-        dl.href = "#"; dl.textContent = "Descargar QR (PNG)";
-        dl.style.cssText = "display:inline-block;margin-top:6px";
+        dl.href = "#"; dl.textContent = "Descargar QR"; dl.className = "btnqr";
         dl.addEventListener("click", function (ev) {
           ev.preventDefault();
           var a = document.createElement("a");
@@ -774,7 +962,7 @@
           a.download = "QR-" + (valores[COLUMNAS.indexOf("Orden")] || "registro") + "-fila-" + (fila || "") + ".png";
           a.click();
         });
-        box.appendChild(titulo); box.appendChild(canvas); box.appendChild(cap); box.appendChild(dl);
+        box.appendChild(kicker); box.appendChild(titulo); box.appendChild(sub); box.appendChild(canvas); box.appendChild(cap); box.appendChild(dl);
         if (!dibujarQR(canvas, texto)) {
           cap.textContent = "No se pudo dibujar el QR (revisa tu conexión). " + texto;
         }
@@ -785,32 +973,45 @@
       var registrosCargados = false;
       function indiceCol(nombre) { return COLUMNAS.indexOf(nombre); }
       function textoRegistro(r) { return r.valores.join(" ").toLowerCase(); }
+      var filtroEstado = "todos";
+      function estaCerrada(v) { return !!(v[indiceCol("Fecha retrabajo terminado")] || ""); }
       function pintarTodosRegistros() {
         var lista = $("listaTodosRegistros");
         lista.innerHTML = "";
+        var nAbiertas = todosRegistros.filter(function (r) { return !estaCerrada(r.valores); }).length;
+        $("cntTodos").textContent = todosRegistros.length;
+        $("cntAbiertas").textContent = nAbiertas;
+        $("cntCerradas").textContent = todosRegistros.length - nAbiertas;
         if (!registrosCargados) {
           lista.innerHTML = "<p class='sub' style='margin:0'>Todavía no cargas los registros de la hoja.</p>";
           return;
         }
         var q = ($("buscarRegistros").value || "").trim().toLowerCase();
         var filtrados = todosRegistros.filter(function (r) {
-          return !q || textoRegistro(r).indexOf(q) >= 0;
+          if (q && textoRegistro(r).indexOf(q) < 0) return false;
+          if (filtroEstado === "abiertas" && estaCerrada(r.valores)) return false;
+          if (filtroEstado === "cerradas" && !estaCerrada(r.valores)) return false;
+          return true;
         });
         $("totalRegistros").textContent = filtrados.length + " de " + todosRegistros.length + " registros";
         if (!filtrados.length) {
           lista.innerHTML = "<p class='sub' style='margin:0'>No hay registros que coincidan con la búsqueda.</p>";
           return;
         }
-        filtrados.slice(0, 100).forEach(function (r) {
+        filtrados.slice(0, 100).forEach(function (r, i) {
           var v = r.valores;
+          var cerrada = estaCerrada(v);
           var d = document.createElement("div"); d.className = "rec";
-          var b = document.createElement("b"); b.textContent = v[indiceCol("Orden")] || "(sin orden)";
-          var s = document.createElement("span");
-          var cerrada = v[indiceCol("Fecha retrabajo terminado")] ? " · cerrada " + v[indiceCol("Fecha retrabajo terminado")] : " · abierta";
-          s.textContent = " · " + (v[indiceCol("numero de parte")] || "") + " · " + (v[indiceCol("No conformancia")] || "") + " · " + (v[indiceCol("Fecha etiqueta")] || "") + " · " + (v[indiceCol("Inspector")] || "") + cerrada + " · fila " + r.fila;
+          var top = document.createElement("div"); top.className = "rec-top";
+          var num = document.createElement("span"); num.className = "rec-num"; num.textContent = "#" + ("0" + (i + 1)).slice(-2);
+          var ord = document.createElement("span"); ord.className = "rec-orden"; ord.textContent = v[indiceCol("Orden")] || "(sin orden)";
+          var est = document.createElement("span"); est.className = "pill rec-estado" + (cerrada ? " cerrada" : ""); est.textContent = cerrada ? "Cerrada" : "Abierta";
+          top.appendChild(num); top.appendChild(ord); top.appendChild(est);
+          var def = document.createElement("div"); def.className = "rec-defecto"; def.textContent = v[indiceCol("No conformancia")] || "Sin no conformancia";
+          var meta = document.createElement("div"); meta.className = "rec-meta";
+          meta.textContent = (v[indiceCol("numero de parte")] || "—") + " · " + (v[indiceCol("Inspector")] || "—") + (v[indiceCol("Fecha etiqueta")] ? " · " + v[indiceCol("Fecha etiqueta")] : "") + " · fila " + r.fila;
           var btn = document.createElement("button");
           btn.type = "button"; btn.textContent = "Ver";
-          btn.style.marginLeft = "8px";
           var detalle = document.createElement("div");
           detalle.style.display = "none";
           detalle.style.marginTop = "8px";
@@ -820,7 +1021,8 @@
             detalle.style.display = abierto ? "none" : "block";
             btn.textContent = abierto ? "Ver" : "Ocultar";
           });
-          d.appendChild(b); d.appendChild(s); d.appendChild(btn); d.appendChild(detalle);
+          var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn);
+          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(acc); d.appendChild(detalle);
           lista.appendChild(d);
         });
         if (filtrados.length > 100) {
@@ -832,24 +1034,107 @@
       }
       function construirDetalle(detalle, r) {
         var v = r.valores;
-        COLUMNAS.forEach(function (c, i) {
-          var valor = v[i] || "";
+        var g = function (n) { return v[indiceCol(n)] || ""; };
+        var cerrada = estaCerrada(v);
+        function campo(contenedor, etiqueta, valor) {
           if (!valor) return;
-          var linea = document.createElement("div");
-          linea.style.cssText = "font-size:.88rem;padding:3px 0;border-top:1px solid var(--line)";
-          if (/^foto[1-5]$/.test(c)) {
-            var a = document.createElement("a");
-            a.href = valor; a.target = "_blank"; a.rel = "noopener";
-            a.textContent = "Foto " + c.slice(4);
-            var lab = document.createElement("b"); lab.textContent = c + ": ";
-            linea.appendChild(lab); linea.appendChild(a);
-          } else {
-            var b = document.createElement("b"); b.textContent = c + ": ";
-            var t = document.createTextNode(valor);
-            linea.appendChild(b); linea.appendChild(t);
-          }
-          detalle.appendChild(linea);
+          var it = document.createElement("div"); it.className = "fitem";
+          var lab = document.createElement("label"); lab.textContent = etiqueta;
+          var val = document.createElement("div"); val.textContent = valor;
+          it.appendChild(lab); it.appendChild(val);
+          contenedor.appendChild(it);
+        }
+        function sec(titulo) {
+          var s = document.createElement("div"); s.className = "det-sec";
+          var h = document.createElement("h4"); h.textContent = titulo;
+          s.appendChild(h);
+          detalle.appendChild(s);
+          return s;
+        }
+        function grid(secEl) {
+          var gr = document.createElement("div"); gr.className = "fgrid";
+          secEl.appendChild(gr);
+          return gr;
+        }
+        var fol = document.createElement("div"); fol.className = "det-folio"; fol.textContent = "REGISTRO · FILA " + r.fila;
+        var tit = document.createElement("div"); tit.className = "det-titulo";
+        var ord = document.createElement("b"); ord.textContent = g("Orden") || "(sin orden)";
+        var est = document.createElement("span"); est.className = "pill" + (cerrada ? " cerrada" : ""); est.textContent = cerrada ? "Cerrada" : "Abierta";
+        tit.appendChild(ord); tit.appendChild(est);
+        var fec = document.createElement("p"); fec.className = "det-fecha";
+        fec.textContent = "Registrado el " + (g("captura") || g("Fecha etiqueta") || "");
+        detalle.appendChild(fol); detalle.appendChild(tit); detalle.appendChild(fec);
+        var s1 = sec("Captura");
+        var g1 = grid(s1);
+        campo(g1, "Tipo de orden", g("Tipo de orden"));
+        campo(g1, "Orden", g("Orden"));
+        campo(g1, "Número de parte", g("numero de parte"));
+        campo(g1, "QTY", g("QTY"));
+        campo(g1, "Fecha etiqueta", g("Fecha etiqueta"));
+        campo(g1, "Inspector", g("Inspector"));
+        campo(g1, "Almacén origen", g("almacen origen"));
+        campo(g1, "Nombre almacén", g("nombre almacen"));
+        if (g("No conformancia")) {
+          var db = document.createElement("div"); db.className = "defect-box";
+          db.textContent = g("No conformancia");
+          s1.appendChild(db);
+        }
+        var s2 = sec("Contención");
+        var g2 = grid(s2);
+        campo(g2, "Qty rack", g("qty rack"));
+        campo(g2, "Buenas", v[16]);
+        campo(g2, "Malas", g("malas"));
+        campo(g2, "Pendientes", g("pendientes"));
+        campo(g2, "Historial de cambios", g("historial cambios"));
+        if (!g2.hasChildNodes()) s2.remove();
+        var pqs = [g("1 por que"), g("2 por que"), g("3 por que"), g("4 por que"), g("5 por que")].filter(function (t) { return !!t; });
+        if (pqs.length) {
+          var s3 = sec("5 Porqués");
+          pqs.forEach(function (t, i) {
+            var row = document.createElement("div"); row.className = "pq";
+            var n = document.createElement("span"); n.className = "pq-num"; n.textContent = (i + 1);
+            var tx = document.createElement("div"); tx.textContent = t;
+            row.appendChild(n); row.appendChild(tx);
+            s3.appendChild(row);
+          });
+        }
+        var s4 = sec("Análisis");
+        var g4 = grid(s4);
+        campo(g4, "Categoría del defecto", g("categoria del defecto"));
+        campo(g4, "Almacén que origina el defecto", g("Almacen que origina el defecto"));
+        campo(g4, "Estampa", g("Estampa"));
+        campo(g4, "Operador", g("Operador"));
+        campo(g4, "Comentarios", g("comentarios"));
+        campo(g4, "Causa raíz", g("Causa raiz"));
+        if (!g4.hasChildNodes()) s4.remove();
+        var s5 = sec("Disposición");
+        var g5 = grid(s5);
+        campo(g5, "Disposición", g("Disposicion"));
+        campo(g5, "Qty recibida", g("qty recibida"));
+        campo(g5, "Buenas", v[33]);
+        campo(g5, "Malas", g("malas 2"));
+        campo(g5, "Pendientes", g("pendientes3"));
+        campo(g5, "Retrabajos", g("retrabajos"));
+        campo(g5, "Scrap", g("scrap"));
+        campo(g5, "Usar así", g("usar asi"));
+        campo(g5, "Fecha retrabajo terminado", g("Fecha retrabajo terminado"));
+        if (!g5.hasChildNodes()) s5.remove();
+        var fotos = [];
+        ["foto1", "foto2", "foto3", "foto4", "foto5"].forEach(function (f, i) {
+          var u = g(f);
+          if (u) fotos.push({ n: i + 1, url: u });
         });
+        if (fotos.length) {
+          var s6 = sec("Evidencia del defecto");
+          var fl = document.createElement("div"); fl.className = "fotolinks";
+          fotos.forEach(function (f) {
+            var a = document.createElement("a");
+            a.href = f.url; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "Foto " + f.n;
+            fl.appendChild(a);
+          });
+          s6.appendChild(fl);
+        }
         detalle.appendChild(bloqueQR(v, r.fila));
       }
       function cargarRegistros(silencioso) {
@@ -863,15 +1148,83 @@
             });
             registrosCargados = true;
             pintarTodosRegistros();
+            pintarInicio();
             if (!silencioso) msg($("msgRegistros"), "Se cargaron " + todosRegistros.length + " registros de tblRegistros.", "ok");
           })
           .catch(function (e) {
+            pintarInicio();
             if (!silencioso) msg($("msgRegistros"), "No se pudieron cargar los registros: " + e.message, "bad");
           })
           .finally(function () { btn.disabled = false; btn.textContent = "Cargar registros"; });
       }
       $("btnCargarRegistros").addEventListener("click", function () { cargarRegistros(false); });
       $("buscarRegistros").addEventListener("input", function () { if (registrosCargados) pintarTodosRegistros(); });
+      document.querySelectorAll(".fpill").forEach(function (p) {
+        p.addEventListener("click", function () {
+          filtroEstado = p.dataset.filtro;
+          document.querySelectorAll(".fpill").forEach(function (x) { x.classList.toggle("activo", x === p); });
+          pintarTodosRegistros();
+        });
+      });
+
+      /* ---------- Vistas (Inicio / Captura / Consultar) ---------- */
+      function mostrarVista(nombre) {
+        document.querySelectorAll(".vista").forEach(function (v) {
+          v.classList.toggle("activa", v.id === "vista-" + nombre);
+        });
+        document.querySelectorAll(".navinf button").forEach(function (b) {
+          b.classList.toggle("activo", b.dataset.vista === nombre);
+        });
+        var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar" };
+        $("tituloVista").textContent = titulos[nombre] || "Captura de No Conformancias";
+        window.scrollTo({ top: 0 });
+      }
+      document.querySelectorAll(".navinf button").forEach(function (b) {
+        b.addEventListener("click", function () { mostrarVista(b.dataset.vista); });
+      });
+      $("btnNuevaCaptura").addEventListener("click", function () { mostrarVista("captura"); });
+      $("lnkVerTodos").addEventListener("click", function () { mostrarVista("consultar"); });
+
+      function pintarInicio() {
+        var hoy = new Date();
+        var hoyTxt = hoy.getFullYear() + "-" + ("0" + (hoy.getMonth() + 1)).slice(-2) + "-" + ("0" + hoy.getDate()).slice(-2);
+        var abiertos = 0, pendientes = 0, hoyN = 0;
+        todosRegistros.forEach(function (r) {
+          var v = r.valores;
+          if (!estaCerrada(v)) {
+            abiertos++;
+            if (!v[indiceCol("foto1")]) pendientes++;
+          }
+          if ((v[indiceCol("captura")] || "").slice(0, 10) === hoyTxt) hoyN++;
+        });
+        $("statAbiertos").textContent = abiertos;
+        $("statPendientes").textContent = pendientes;
+        $("statHoy").textContent = hoyN;
+        var lista = $("listaInicio");
+        lista.innerHTML = "";
+        if (!registrosCargados) {
+          $("msgInicio").textContent = "No se pudieron cargar los registros todavía.";
+          return;
+        }
+        $("msgInicio").textContent = todosRegistros.length ? "" : "Todavía no hay registros en la hoja.";
+        todosRegistros.slice(0, 3).forEach(function (r) {
+          var v = r.valores;
+          var cerrada = estaCerrada(v);
+          var d = document.createElement("div"); d.className = "rec";
+          var top = document.createElement("div"); top.className = "rec-top";
+          var ord = document.createElement("span"); ord.className = "rec-orden";
+          ord.textContent = v[indiceCol("Orden")] || "(sin orden)";
+          var est = document.createElement("span"); est.className = "pill rec-estado" + (cerrada ? " cerrada" : "");
+          est.textContent = cerrada ? "Cerrada" : "Abierta";
+          top.appendChild(ord); top.appendChild(est);
+          var def = document.createElement("div"); def.className = "rec-defecto";
+          def.textContent = v[indiceCol("No conformancia")] || "Sin no conformancia";
+          var meta = document.createElement("div"); meta.className = "rec-meta";
+          meta.textContent = (v[indiceCol("numero de parte")] || "—") + " · " + (v[indiceCol("Inspector")] || "—") + " · fila " + r.fila;
+          d.appendChild(top); d.appendChild(def); d.appendChild(meta);
+          lista.appendChild(d);
+        });
+      }
 
       $("form").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -903,7 +1256,7 @@
               nc: res.registro[5], captura: res.registro[0], fila: fila
             });
             pintarGuardados();
-            if (registrosCargados) cargarRegistros(true);
+            cargarRegistros(true);
             msg($("msgGuardar"), "Registro guardado en tblRegistros" + (fila ? " (fila " + fila + ")" : "") + ". Las fotos quedaron en Drive, en la carpeta de la OC.", "ok");
             var qrBox = $("qrGuardado"); qrBox.innerHTML = ""; qrBox.appendChild(bloqueQR(res.registro, fila));
             $("form").reset();
@@ -947,6 +1300,7 @@
       $("cfgUrl").value = CONFIG.APPS_SCRIPT_URL;
       llenarCatalogos();
       pintarFotos();
+      cargarRegistros(true);
     </script>
   </body>
 </html>
