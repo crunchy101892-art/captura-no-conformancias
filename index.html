@@ -723,6 +723,18 @@
           <div class="chart-box"><canvas id="chCategoria"></canvas></div>
           <div class="sec-titulo"><h3>Por inspector</h3></div>
           <div class="chart-box alta"><canvas id="chInspector"></canvas></div>
+          <div class="sec-titulo"><h3>Por disposición final (registros)</h3></div>
+          <div class="chart-box"><canvas id="chPorDisposicion"></canvas></div>
+          <div class="sec-titulo"><h3>Estado de cierre</h3></div>
+          <div class="chart-box"><canvas id="chCierre"></canvas></div>
+          <div class="sec-titulo"><h3>Avance y completitud</h3></div>
+          <div class="chart-box"><canvas id="chAvance"></canvas></div>
+          <p class="sub" id="notaAvance"></p>
+          <div class="sec-titulo"><h3>Por almacén origen</h3></div>
+          <div class="chart-box alta"><canvas id="chAlmOrigen"></canvas></div>
+          <div class="sec-titulo"><h3>Por almacén que origina el defecto</h3></div>
+          <div class="chart-box alta"><canvas id="chAlmDefecto"></canvas></div>
+          <p class="chart-vacio" id="vacioAlmDefecto" style="display:none">Todavía no hay registros con almacén que origina el defecto.</p>
         </section>
       </div>
     </main>
@@ -1244,7 +1256,10 @@
       function momentoHecho(v, m) {
         var t = function (n) { return (v[indiceCol(n)] || "").trim(); };
         if (m === 1) return !!(t("Orden") || t("numero de parte"));
-        if (m === 2) return t("buenas") !== "" && t("malas") !== "" && t("pendientes") !== "";
+        // Contención: índices numéricos (16 buenas, 17 malas, 18 pendientes).
+        // No usar indiceCol("buenas") ni ("malas"): "buenas" existe dos veces
+        // (16 con espacio al final y 33 sin espacio) y "malas" no existe exacto.
+        if (m === 2) return (v[16] || "").trim() !== "" && (v[17] || "").trim() !== "" && (v[18] || "").trim() !== "";
         return !!t("Fecha retrabajo terminado");
       }
       function siguienteMomento(v) {
@@ -1716,6 +1731,34 @@
         dibujarTab("chCategoria", barraVTab(porCat.map(function (p) { return p[0]; }), porCat.map(function (p) { return p[1]; })));
         var porInsp = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Inspector"); }));
         dibujarTab("chInspector", barraHTab(porInsp.map(function (p) { return p[0]; }), porInsp.map(function (p) { return p[1]; })));
+        var porDisp = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Disposicion") || "Sin disposición"; }));
+        dibujarTab("chPorDisposicion", barraHTab(porDisp.map(function (p) { return p[0]; }), porDisp.map(function (p) { return p[1]; })));
+        dibujarTab("chCierre", {
+          type: "doughnut",
+          data: { labels: ["Abiertas", "Cerradas"], datasets: [{ data: [abiertas, todosRegistros.length - abiertas], backgroundColor: ["#D97706", "#059669"] }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+        });
+        var m1 = 0, m2 = 0, m3 = 0, analisis = 0;
+        todosRegistros.forEach(function (r) {
+          if (momentoHecho(r.valores, 1)) m1 += 1;
+          if (momentoHecho(r.valores, 2)) m2 += 1;
+          if (momentoHecho(r.valores, 3)) m3 += 1;
+          var v = r.valores, pq = true;
+          for (var i = 20; i <= 24; i++) { if (!(v[i] || "").trim()) { pq = false; break; } }
+          if (pq && (v[indiceCol("Causa raiz")] || "").trim()) analisis += 1;
+        });
+        dibujarTab("chAvance", barraVTab(["Captura", "Contención", "Cierre"], [m1, m2, m3]));
+        $("notaAvance").textContent = analisis + " de " + todosRegistros.length + " registros tienen el análisis completo (5 porqués y causa raíz).";
+        var nombrePorAlm = {};
+        todosRegistros.forEach(function (r) {
+          var c = g(r.valores, "almacen origen"), n = g(r.valores, "nombre almacen");
+          if (c && n && !nombrePorAlm[c]) nombrePorAlm[c] = n;
+        });
+        var porAlmOrigen = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "almacen origen") || "Sin almacén"; }));
+        dibujarTab("chAlmOrigen", barraHTab(porAlmOrigen.map(function (p) { return nombrePorAlm[p[0]] ? p[0] + " — " + nombrePorAlm[p[0]] : p[0]; }), porAlmOrigen.map(function (p) { return p[1]; })));
+        var porAlmDefecto = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Almacen que origina el defecto"); }));
+        dibujarTab("chAlmDefecto", barraHTab(porAlmDefecto.map(function (p) { return p[0]; }), porAlmDefecto.map(function (p) { return p[1]; })));
+        $("vacioAlmDefecto").style.display = porAlmDefecto.length ? "none" : "block";
         if (typeof Chart === "undefined" && msg) msg.textContent = "No se pudo cargar la librería de gráficas. Revisa tu conexión e inténtalo de nuevo.";
       }
       document.querySelectorAll(".tpill").forEach(function (p) {
