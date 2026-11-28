@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Captura de No Conformancias – GitHub</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+    </style>
+    <style>
+      :root {
+        --bg: #eef1f5;
+        --card: #ffffff;
+        --ink: #16202e;
+        --ink-soft: #4a5a6d;
+        --line: #d5dce4;
+        --accent: #0b5cad;
+        --accent-ink: #ffffff;
+        --accent-soft: #e3eefb;
+        --ok: #157347;
+        --ok-soft: #e2f3ea;
+        --warn: #9a6a00;
+        --warn-soft: #fdf0d3;
+        --bad: #b02a2a;
+        --bad-soft: #fbe4e4;
+        --header: #101c2b;
+        --header-ink: #eef3f9;
+        --header-soft: #9db2c8;
+        --field-bg: #ffffff;
+        --shadow: 0 1px 3px rgba(16, 28, 43, .10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d141d;
+          --card: #16202d;
+          --ink: #e8eef5;
+          --ink-soft: #9db0c4;
+          --line: #2c3c4f;
+          --accent: #4d9be6;
+          --accent-ink: #0a1624;
+          --accent-soft: #1b3049;
+          --ok: #4cc38a;
+          --ok-soft: #14352a;
+          --warn: #e5b95c;
+          --warn-soft: #3d3011;
+          --bad: #ff8585;
+          --bad-soft: #422020;
+          --header: #0a1119;
+          --header-ink: #eef3f9;
+          --header-soft: #8ba1b9;
+          --field-bg: #0f1925;
+          --shadow: 0 1px 3px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      header.top {
+        background: var(--header);
+        color: var(--header-ink);
+        padding: 18px 16px 14px;
+      }
+      header.top .wrap { max-width: 980px; margin: 0 auto; }
+      header.top h1 { margin: 0; font-size: 1.35rem; letter-spacing: .2px; }
+      header.top p { margin: 4px 0 0; color: var(--header-soft); font-size: .92rem; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .chip {
+        font-size: .8rem; padding: 4px 10px; border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.25); color: var(--header-ink);
+      }
+      .chip strong { font-weight: 700; }
+      main { max-width: 980px; margin: 0 auto; padding: 16px 12px 40px; }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+        box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px;
+      }
+      .card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+      .card h2 .num { color: var(--accent); }
+      .sub { color: var(--ink-soft); font-size: .9rem; margin: 0 0 12px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .grid .full { grid-column: 1 / -1; }
+      @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+      label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: 4px; }
+      input, select, textarea {
+        width: 100%; padding: 8px 10px; font: inherit; font-size: .95rem;
+        color: var(--ink); background: var(--field-bg);
+        border: 1px solid var(--line); border-radius: 8px;
+      }
+      input[readonly] { background: var(--accent-soft); }
+      textarea { resize: vertical; }
+      .hint { font-size: .8rem; color: var(--ink-soft); margin-top: 4px; }
+      .err { font-size: .82rem; color: var(--bad); margin-top: 4px; font-weight: 600; }
+      .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      button {
+        font: inherit; font-weight: 600; cursor: pointer;
+        border-radius: 8px; border: 1px solid var(--line);
+        background: var(--card); color: var(--ink); padding: 8px 14px;
+      }
+      button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      button.big { width: 100%; padding: 13px; font-size: 1.05rem; }
+      button:disabled { opacity: .55; cursor: not-allowed; }
+      .badge {
+        display: inline-block; font-size: .8rem; font-weight: 700;
+        padding: 3px 10px; border-radius: 999px; background: var(--warn-soft); color: var(--warn);
+      }
+      .badge.ok { background: var(--ok-soft); color: var(--ok); }
+      .badge.bad { background: var(--bad-soft); color: var(--bad); }
+      .msg { border-radius: 8px; padding: 10px 12px; font-size: .92rem; margin-top: 12px; display: none; }
+      .msg.show { display: block; }
+      .msg.ok { background: var(--ok-soft); color: var(--ok); }
+      .msg.bad { background: var(--bad-soft); color: var(--bad); }
+      .msg.info { background: var(--accent-soft); color: var(--ink); }
+      .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+      .thumb {
+        position: relative; width: 96px; border: 1px solid var(--line);
+        border-radius: 8px; overflow: hidden; background: var(--field-bg);
+      }
+      .thumb img { width: 100%; height: 72px; object-fit: cover; display: block; }
+      .thumb .cap { font-size: .68rem; padding: 3px 5px; color: var(--ink-soft); word-break: break-all; }
+      .thumb .cap a { color: var(--accent); }
+      .thumb button.x {
+        position: absolute; top: 2px; right: 2px; min-height: 28px; width: 28px;
+        padding: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; border: none;
+        font-size: .9rem; line-height: 1;
+      }
+      .thumb .st { font-size: .68rem; font-weight: 700; padding: 0 5px 4px; }
+      .st.ok { color: var(--ok); } .st.pend { color: var(--warn); } .st.bad { color: var(--bad); }
+      video.cam {
+        width: 100%; max-height: 320px; background: #000; border-radius: 8px; display: none;
+      }
+      video.cam.on { display: block; }
+      details.steps { margin-top: 4px; }
+      details.steps summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 36px; }
+      details.steps ol { margin: 6px 0 10px; padding-left: 22px; }
+      details.steps li { margin-bottom: 7px; font-size: .93rem; }
+      code {
+        font-family: ui-monospace, Consolas, monospace; font-size: .85em;
+        background: var(--accent-soft); padding: 1px 5px; border-radius: 5px; word-break: break-all;
+      }
+      .rec { border-top: 1px solid var(--line); padding: 9px 2px; font-size: .9rem; }
+      .rec:first-of-type { border-top: none; }
+      .rec b { font-weight: 700; }
+      .rec span { color: var(--ink-soft); }
+      .actions { padding: 10px 0 4px; }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <h1>Captura de No Conformancias</h1>
+        <p>Versión web para GitHub Pages — un solo <strong>index.html</strong> que habla con tu Apps Script (la URL <strong>/exec</strong>). El script guarda el registro en la hoja y las fotos en Drive, y desde aquí también se consultan los registros de la hoja.</p>
+        <div class="chips">
+          <span class="chip">Backend: <strong>Apps Script · /exec</strong></span>
+          <span class="chip">Hoja: <strong>tblRegistros</strong></span>
+          <span class="chip">Fotos: <strong>Drive · carpeta por OC</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- CONEXIÓN -->
+      <section class="card" id="conexion">
+        <h2>Conexión con Apps Script</h2>
+        <p class="sub">Pega la URL de tu Apps Script, la que termina en <code>/exec</code>. La página le manda las fotos y el registro; el script los guarda en Drive y en la hoja. Sin claves de Google Cloud y sin iniciar sesión en Google desde la página.</p>
+        <div class="grid">
+          <div class="full">
+            <label for="cfgUrl">URL de tu Apps Script (/exec)</label>
+            <input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false" />
+            <div class="hint">Se guarda solo en esta pestaña. Si la escribes fija en el bloque CONFIG de este archivo, ya no tienes que pegarla en cada visita. Abajo, en «Publicar», están los pasos para obtenerla.</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="primary" id="btnProbar" type="button">Probar conexión</button>
+          <span class="badge" id="estadoConexion">Sin probar</span>
+        </div>
+        <div class="msg" id="msgConexion" role="status"></div>
+      </section>
+
+      <!-- FORMULARIO -->
+      <form id="form" autocomplete="off">
+        <section class="card">
+          <h2><span class="num">1 ·</span> Captura</h2>
+          <div class="grid">
+            <div>
+              <label for="tipoOrden">Tipo de orden</label>
+              <select id="tipoOrden"><option value="">Seleccionar…</option><option>Cliente interno</option><option>Proceso</option></select>
+            </div>
+            <div>
+              <label for="orden">Orden</label>
+              <input id="orden" placeholder="OC0000000" />
+              <div class="hint">Formato: OC + 7 números</div>
+              <div class="err" id="ordenErr" hidden>La orden debe ser OC seguida de 7 números (ej. OC1234567).</div>
+            </div>
+            <div>
+              <label for="numeroParte">Número de parte</label>
+              <input id="numeroParte" list="dl-partes" placeholder="Buscar número de parte…" />
+              <datalist id="dl-partes"></datalist>
+            </div>
+            <div>
+              <label for="qty">QTY</label>
+              <input id="qty" type="number" min="0" step="1" />
+            </div>
+            <div class="full">
+              <label for="noConformancia">No conformancia</label>
+              <input id="noConformancia" list="dl-nc" placeholder="Buscar la no conformancia…" />
+              <datalist id="dl-nc"></datalist>
+            </div>
+            <div>
+              <label for="fechaEtiqueta">Fecha etiqueta</label>
+              <input id="fechaEtiqueta" type="date" />
+            </div>
+            <div>
+              <label for="inspector">Inspector</label>
+              <select id="inspector"><option value="">Seleccionar…</option></select>
+            </div>
+            <div>
+              <label for="almacenOrigen">Almacén origen</label>
+              <select id="almacenOrigen"><option value="">Seleccionar almacén…</option></select>
+            </div>
+            <div>
+              <label for="nombreAlmacen">Nombre almacén</label>
+              <input id="nombreAlmacen" readonly />
+              <div class="hint">Se llena solo según el almacén elegido</div>
+            </div>
+          </div>
+
+          <h2 style="margin-top:20px">Fotos <span class="sub" id="fotoCount" style="margin:0">(0 de 5)</span></h2>
+          <p class="sub">Al guardar, cada foto se manda a tu Apps Script, que la guarda en Drive en la carpeta de su OC y devuelve el enlace que queda en Foto 1 a Foto 5 del registro.</p>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="row">
+            <button type="button" class="primary" id="btnFotoNativa">📷 Tomar foto</button>
+            <button type="button" id="btnElegirFotos">Elegir fotos</button>
+            <button type="button" id="btnCamara">Cámara aquí</button>
+          </div>
+          <input type="file" id="fileNativa" accept="image/*" capture="environment" multiple hidden />
+          <input type="file" id="fileGaleria" accept="image/*" multiple hidden />
+          <div id="camBox" style="margin-top:12px" hidden>
+            <video class="cam" id="camVideo" autoplay playsinline muted></video>
+            <div class="row" style="margin-top:10px">
+              <button type="button" class="primary" id="btnCapturar">Capturar</button>
+              <button type="button" id="btnCambiarCam">Cambiar cámara</button>
+              <button type="button" id="btnCerrarCam">Cerrar cámara</button>
+            </div>
+          </div>
+          <div class="msg" id="msgFotos" role="status"></div>
+        </section>
+
+        <section class="card">
+          <h2><span class="num">2 ·</span> Contención</h2>
+          <div class="grid">
+            <div><label for="qtyRack">Qty rack</label><input id="qtyRack" type="number" min="0" step="1" /></div>
+            <div><label for="contBuenas">Buenas</label><input id="contBuenas" type="number" min="0" step="1" /></div>
+            <div><label for="contMalas">Malas</label><input id="contMalas" type="number" min="0" step="1" /></div>
+            <div><label for="contPendientes">Pendientes</label><input id="contPendientes" type="number" min="0" step="1" /></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="num">3 ·</span> 5 Porqués</h2>
+          <div class="grid">
+            <div class="full"><label for="historialCambios">Historial de cambios</label><textarea id="historialCambios" rows="2"></textarea></div>
+            <div class="full"><label for="porque1">1° por qué</label><input id="porque1" /></div>
+            <div class="full"><label for="porque2">2° por qué</label><input id="porque2" /></div>
+            <div class="full"><label for="porque3">3° por qué</label><input id="porque3" /></div>
+            <div class="full"><label for="porque4">4° por qué</label><input id="porque4" /></div>
+            <div class="full"><label for="porque5">5° por qué</label><input id="porque5" /></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="num">4 ·</span> Análisis</h2>
+          <div class="grid">
+            <div>
+              <label for="categoriaDefecto">Categoría del defecto</label>
+              <select id="categoriaDefecto"><option value="">Seleccionar…</option><option>Mano de obra</option><option>Método</option><option>Máquina</option><option>Material</option><option>Medición</option><option>Medio ambiente</option></select>
+            </div>
+            <div>
+              <label for="almacenDefecto">Almacén que origina el defecto</label>
+              <select id="almacenDefecto"><option value="">Seleccionar almacén…</option></select>
+            </div>
+            <div>
+              <label for="estampa">Estampa</label>
+              <select id="estampa"><option value="">Seleccionar estampa…</option></select>
+            </div>
+            <div>
+              <label for="operador">Operador</label>
+              <input id="operador" />
+              <div class="hint">Se escribe a mano: en esta versión pública la estampa no llena el operador solo.</div>
+            </div>
+            <div class="full"><label for="comentarios">Comentarios</label><textarea id="comentarios" rows="3"></textarea></div>
+            <div class="full"><label for="causaRaiz">Causa raíz</label><textarea id="causaRaiz" rows="3"></textarea></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="num">5 ·</span> Disposición</h2>
+          <div class="grid">
+            <div>
+              <label for="disposicion">Disposición</label>
+              <select id="disposicion"><option value="">Seleccionar…</option><option>Retrabajo</option><option>Scrap</option><option>Usar así</option><option>Retornar</option></select>
+            </div>
+            <div><label for="qtyRecibida">Qty recibida</label><input id="qtyRecibida" type="number" min="0" step="1" /></div>
+            <div><label for="dispBuenas">Buenas</label><input id="dispBuenas" type="number" min="0" step="1" /></div>
+            <div><label for="dispMalas">Malas</label><input id="dispMalas" type="number" min="0" step="1" /></div>
+            <div><label for="dispPendientes">Pendientes</label><input id="dispPendientes" type="number" min="0" step="1" /></div>
+            <div><label for="retrabajos">Retrabajos</label><input id="retrabajos" type="number" min="0" step="1" /></div>
+            <div><label for="scrap">Scrap</label><input id="scrap" type="number" min="0" step="1" /></div>
+            <div><label for="usarAsi">Usar así</label><input id="usarAsi" type="number" min="0" step="1" /></div>
+            <div><label for="fechaRetrabajoTerminado">Fecha retrabajo terminado</label><input id="fechaRetrabajoTerminado" type="date" /></div>
+          </div>
+        </section>
+
+        <div class="msg" id="msgGuardar" role="status"></div>
+        <div class="actions">
+          <button class="primary big" id="btnGuardar" type="submit">Guardar registro</button>
+          <div class="row" style="margin-top:10px">
+            <button type="button" id="btnLimpiar">Limpiar formulario</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- REGISTROS DE ESTA SESIÓN -->
+      <section class="card">
+        <h2>Registros guardados en esta sesión</h2>
+        <p class="sub">Los registros que guardes desde esta pestaña aparecen aquí con la fila que ocuparon en tblRegistros. Para ver todos los de la hoja, usa «Consultar registros» abajo.</p>
+        <div id="listaRegistros" style="margin-top:8px">
+          <p class="sub" style="margin:0">Todavía no guardas ninguno en esta sesión.</p>
+        </div>
+      </section>
+
+      <!-- CONSULTAR REGISTROS -->
+      <section class="card" id="consultar">
+        <h2>Consultar registros</h2>
+        <p class="sub">Lee los registros de tblRegistros tal como están en la hoja, con su fila. Toca «Ver» en un registro para ver sus 41 campos y sus fotos.</p>
+        <div class="grid">
+          <div class="full">
+            <label for="buscarRegistros">Buscar</label>
+            <input id="buscarRegistros" placeholder="Orden, parte, no conformancia, inspector, estampa…" autocomplete="off" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="primary" id="btnCargarRegistros" type="button">Cargar registros</button>
+          <span class="badge" id="totalRegistros">Sin cargar</span>
+        </div>
+        <div class="msg" id="msgRegistros" role="status"></div>
+        <div id="listaTodosRegistros" style="margin-top:8px">
+          <p class="sub" style="margin:0">Todavía no cargas los registros de la hoja.</p>
+        </div>
+      </section>
+
+      <!-- PUBLICAR -->
+      <section class="card">
+        <h2>Publicar en GitHub y conectar tu Apps Script</h2>
+        <p class="sub">Esta misma página es el <code>index.html</code> para GitHub Pages. El backend es tu Apps Script: la página solo le manda las fotos y el registro a su URL <code>/exec</code>.</p>
+        <div class="row">
+          <button type="button" class="primary" id="btnDescargar">Descargar este index.html</button>
+        </div>
+        <details class="steps">
+          <summary>1 · Subirlo a GitHub Pages</summary>
+          <ol>
+            <li>Descarga este <code>index.html</code> con el botón de arriba.</li>
+            <li>En <strong>github.com</strong> crea un repositorio nuevo, por ejemplo <code>captura-no-conformancias</code> (público).</li>
+            <li>Sube el archivo con <strong>Add file → Upload files</strong> y confirma (Commit).</li>
+            <li>En el repositorio: <strong>Settings → Pages → Source: Deploy from a branch → main / (root) → Save</strong>.</li>
+            <li>En un minuto tu página queda en <code>https://TU-USUARIO.github.io/captura-no-conformancias/</code> y abre desde cualquier navegador.</li>
+          </ol>
+        </details>
+        <details class="steps">
+          <summary>2 · Implementar el Codigo.gs corregido (backend)</summary>
+          <ol>
+            <li>En <strong>script.google.com</strong> abre tu proyecto y pega completo el <strong>Codigo.gs corregido</strong> (el que trae <code>guardarFoto</code> con <code>imagenBase64</code>, <code>guardarRegistro</code> con las 41 columnas de tblRegistros y <code>leerRegistros</code> para consultar). Si pegas una versión nueva, reemplaza todo el anterior.</li>
+            <li>Toca <strong>Implementar → Nueva implementación → Tipo: Aplicación web</strong>.</li>
+            <li>Elige <strong>Ejecutar como: Yo</strong> y <strong>Quién tiene acceso: Cualquier usuario</strong>, y toca Implementar.</li>
+            <li>Copia la URL que termina en <code>/exec</code>. Cada vez que cambies el Codigo.gs, haz una <strong>Nueva implementación</strong> para que la URL use la versión nueva.</li>
+          </ol>
+        </details>
+        <details class="steps">
+          <summary>3 · Pegar la URL /exec en la página</summary>
+          <ol>
+            <li>Pega la URL en «Conexión con Apps Script», arriba, y toca <strong>Probar conexión</strong>: debe responder que la conexión está OK.</li>
+            <li>La URL se guarda solo en esta pestaña. Si prefieres no pegarla en cada visita, escríbela fija en el bloque <code>CONFIG</code> de este archivo (donde dice <code>APPS_SCRIPT_URL</code>) antes de subirlo a GitHub.</li>
+            <li>Ya puedes capturar: al guardar, las fotos suben primero y el registro cae como fila nueva en tblRegistros.</li>
+          </ol>
+        </details>
+        <details class="steps">
+          <summary>Cómo funciona, en corto</summary>
+          <ol>
+            <li>La página manda cada foto a tu Apps Script con la acción <code>guardarFoto</code>; el script la guarda en Drive, en la subcarpeta de su OC dentro de «No Conformancias - Fotos», y devuelve el enlace, que queda en Foto 1 a Foto 5.</li>
+            <li>Después manda el registro con la acción <code>guardarRegistro</code> y las 41 columnas de tblRegistros, en orden y con <code>__PowerAppsId__</code> vacío; el script lo agrega como fila nueva y devuelve su número de fila.</li>
+            <li>«Consultar registros» le pide al script la acción <code>leerRegistros</code> y muestra los registros de la hoja con su fila, con buscador y detalle completo con fotos.</li>
+            <li>La página no pide claves de Google Cloud ni sesión de Google: quien guarda en tu hoja y tu Drive es tu Apps Script, con tu cuenta.</li>
+          </ol>
+        </details>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+      /* ============================================================
+         CONFIG — pega aquí tu URL /exec una sola vez antes de subir
+         este index.html a GitHub y ya no tendrás que pegarla.
+         ============================================================ */
+      var CONFIG = {
+        APPS_SCRIPT_URL: "" // <-- pega tu URL de Apps Script, la que termina en /exec
+      };
+
+      var CATALOGOS = {"inspectores": [{"nombre": "Rene Rodriguez", "locacion": "EORWK"}, {"nombre": "Elsa Helmes", "locacion": "HORWK"}, {"nombre": "Angel Cruz", "locacion": "ABS"}, {"nombre": "Angel Esteban", "locacion": "JORWK"}, {"nombre": "Rene Rodriguez", "locacion": "IORWK"}, {"nombre": "Carlos Hdz", "locacion": "F4RWK"}, {"nombre": "Julia Garcia", "locacion": "F4RWK"}, {"nombre": "Adan Vargas", "locacion": "F4RWK"}, {"nombre": "Angel Bocanegra", "locacion": "F4RWK"}], "almacenes": [{"codigo": "204121", "nombre": "Coil Pack  Fabrication"}, {"codigo": "204122", "nombre": "Foundry"}, {"codigo": "204123", "nombre": "Cold Plate Finishing"}, {"codigo": "204124", "nombre": "Pickle/Passivate for Machines"}, {"codigo": "204141", "nombre": "Cold Plate Foaming"}, {"codigo": "204401", "nombre": "Tanks Fabrication"}, {"codigo": "204421", "nombre": "Agitator Fabrication"}, {"codigo": "204441", "nombre": "Sheet Metal Fabrication"}, {"codigo": "205101", "nombre": "Ice Cool Assy High runners"}, {"codigo": "205121", "nombre": "Ice Drink Work Center ED1XX"}, {"codigo": "205122", "nombre": "Ice Drink Assy  ED300"}, {"codigo": "205123", "nombre": "Ice Drink Assembly FF/CF"}, {"codigo": "205124", "nombre": "Ice Drink Kits Assembly"}, {"codigo": "205126", "nombre": "Ice Drink Work Center ED2XX"}, {"codigo": "205127", "nombre": "Ice Drink Work Center IDC2XX"}, {"codigo": "205141", "nombre": "IDC PRO Assembly"}, {"codigo": "205161", "nombre": "ABS 2.0 Assembly"}, {"codigo": "RE1CP1", "nombre": "Reynosa PL1 Cold Plate"}, {"codigo": "RE1CPR", "nombre": "Reynosa PL1 Cold Plate Rack"}, {"codigo": "RE1Q01", "nombre": "Reynosa PL1 Disposition Area"}], "partes": ["29311", "41269", "41285", "41309", "41310", "560001816", "620049561", "620057007", "620057007R", "620063285", "620063286", "620064214", "620064215", "620074373", "620074639", "620401501", "620401601", "620407015", "620407016", "620407044", "620407057", "620407058", "620407062", "620407082", "620407083", "620407084", "620407085", "620407098", "620407099", "620518327", "620709065", "630001124", "630001125", "630901401", "630901402", "630990006", "720000069", "740000268", "740000792", "740002163", "740002227", "740002228", "741000135", "741000136", "741000150", "741000201", "741000202", "741000244", "741000327", "741000344", "741000345", "741000379", "741000380", "741000382", "741000392", "741000393", "741000394", "741000412", "741000544", "741200011", "741200156", "742000007", "742000069", "742000070", "99312X020", "99375X020", "PP41269", "PP620064214", "PP620407057", "PP620407062", "PP630990006", "PP741000327", "PP741000345", "PP741000379", "PP741000393"], "noConformancias": ["Agitador doblado", "Bin con fuga", "cara de hielo fuera de espec", "certificacion ausente", "codigo de rastreabilidad ausente", "Coils Contaminados", "Contaminado con pegamento de cinta", "dañado en proceso", "Dañado por manipulacion", "Daño en cara de hielo", "Daño en transporte", "descontinuado", "Drenaje con mal acabado", "Drenaje con rebaba de aluminio", "Drenaje con rebaba de soldadura", "Drenaje desalineado", "Drenaje obstruido", "Drenaje obstruido por pasta", "DRENAJE POR POROS", "Etiqueta ausente", "Exceso de pasta en drenaje", "Falta de pasta en drenaje", "Falta de pasta en el raiser", "Falta de rebabeo en drenaje", "Fitting  sin soldar", "Fitting dañado", "Fitting desvastado", "fitting quebrado por manipulacion", "Foam encogido", "Foam fuera de espec", "foam inflado", "fomeado incorrecto", "Fuera de especificacion", "fuga en carbonatador", "Fuga en fitting", "Fuga en linea", "Fuga en valvula relief", "Fuga interna", "Golpe en cara de hielo", "Golpe en rizer", "Golpeado", "Grieta", "Hundimiento en cara de hielo", "Insulacion fuera de especificacion", "Linea con agua", "Linea corta", "Linea dañada", "Linea Dañada en Hass", "Linea dañada por herramienta", "Linea danada por manipulacion", "Linea desalineada", "Linea expuesta en drenaje", "linea expuesta en foam", "Linea golpeada", "Linea larga", "Linea mal doblada", "Linea pinchada", "Linea pinchada por inserto", "Linea pinchada por manejo en foam", "Linea pinchada por manejo en Ice Cool", "linea pinchada por montacargas", "Linea pinchada por retrabajo", "Linea quebrada por manipulación", "Lineas contaminadas por químicos", "lineas cruzadas", "Lineas sucias", "Liner fuera de spec", "Manchas en cara de hielo", "maquinado fuera de espec", "No entra en la flecha del motor", "no entran los tornillos en la placa", "Panel fuera de espec", "Pared del plato dañado", "Pasivado faltante", "Pasivado incorrecto", "pasta mal aplicada", "Plato fuera de espec", "Plato no entra en el molde de foam", "Plato sin pasivar", "plato sin prueba de fugas", "plato sucio", "Poro en drenaje", "Poro en rizer", "Poros en cara de hielo", "Raizer Grueso", "Rayon en cara de hielo", "Rebaba", "rebaba de aliminio externa en linea", "Rebaba de aluminio en linea", "Rebaba en bushing", "Rebaba en drenaje", "Rebaba en rizer", "Rebaba en solera", "Rebaba externa en drenaje", "Rebaba interna en drenaje", "Rizer dañado", "Rizer delgado", "rizer fuera de espec", "Rizer grueso", "Rosca ausente", "Rosca del drenaje con pasta", "Rosca del drenaje dañada", "Sin analisis por calidad", "Sin electropulido", "Sin estampa", "Sin texto en transfer", "Tiro corto", "Tiro corto foam", "Unidades desmanteladas para hard plumb"], "estampas": ["5CHICA", "A3CHICA", "C3CHICA", "C4MED", "F2MED", "HMED", "NMED", "N1MED", "N4MED", "PMED", "RMED", "RCHICA", "TMED", "UMED", "XCHICA", "Z", "VCHICA", "4MED", "6MED", "7MED", "A1MED", "B5MED", "C5MED", "LMED", "N2MED", "WMED", "XSIMBOLOMED", "2MED", "6RAYADAMED", "A4MED", "DMED", "KMED", "N3MED", "#VALUE!CHICA", "MED", "1CHICA", "7CHICA", "8CHICA", "&CHICA", "B1CHICA", "B3CHICA", "C4CHICA", "DCHICA", "HCHICA", "KCHICA", "NCHICA", "OCHICA", "PCHICA", "QCHICA", "UCHICA", "ZCHICA", "2CHICA", "3CHICA", "4CHICA", "6CHICA", "A1CHICA", "CCHICA", "D1CHICA", "E2CHICA", "FCHICA", "GCHICA", "LCHICA", "WCHICA", "CHICA", "11MED", "BMED", "E1MED", "CMED", "D1MED", "GMED", "G4MED", "JMED", "M5MED", "N/AMED", "ZMED", "2GRANDE", "3GRANDE", "4GRANDE", "5GRANDE", "6GRANDE", "7GRANDE", "8GRANDE", "&GRANDE", "AGRANDE", "AUXN.A", "CGRANDE", "DGRANDE", "EGRANDE", "MGRANDE", "NGRANDE", "N/AN/A", "SGRANDE", "XGRANDE", "YGRANDE", "ZGRANDE", "GRANDE"]};
+
+      // 41 columnas de tblRegistros, en orden (la última, __PowerAppsId__, va vacía)
+      var COLUMNAS = ["captura","Tipo de orden","Orden","numero de parte","QTY",
+        "No conformancia","Fecha etiqueta","Inspector","almacen origen","nombre almacen",
+        "foto1","foto2","foto3","foto4","foto5","qty rack","buenas","malas","pendientes",
+        "historial cambios","1 por que","2 por que","3 por que","4 por que","5 por que",
+        "categoria del defecto","Almacen que origina el defecto","Estampa","comentarios",
+        "Operador","Causa raiz","Disposicion","qty recibida","buenas","malas 2",
+        "pendientes3","retrabajos","scrap","usar asi","Fecha retrabajo terminado","__PowerAppsId__"];
+
+      var $ = function (id) { return document.getElementById(id); };
+      var fotos = []; // {blob, url, estado: 'pendiente'|'subiendo'|'ok'|'error', nombre}
+      var camStream = null, camFacing = "environment";
+      var guardadosSesion = []; // {orden, parte, nc, fila, captura}
+
+      function msg(el, texto, tipo) {
+        el.textContent = texto;
+        el.className = "msg show " + (tipo || "info");
+      }
+      function limpiarMsg(el) { el.className = "msg"; el.textContent = ""; }
+
+      /* ---------- Catálogos ---------- */
+      function llenarCatalogos() {
+        var dlP = $("dl-partes");
+        CATALOGOS.partes.forEach(function (p) {
+          var o = document.createElement("option"); o.value = p; dlP.appendChild(o);
+        });
+        var dlN = $("dl-nc");
+        CATALOGOS.noConformancias.forEach(function (n) {
+          var o = document.createElement("option"); o.value = n; dlN.appendChild(o);
+        });
+        var selIns = $("inspector"), vistos = {};
+        CATALOGOS.inspectores.forEach(function (i) {
+          if (vistos[i.nombre]) return; vistos[i.nombre] = 1;
+          var o = document.createElement("option"); o.value = i.nombre; o.textContent = i.nombre;
+          selIns.appendChild(o);
+        });
+        [$("almacenOrigen"), $("almacenDefecto")].forEach(function (sel) {
+          CATALOGOS.almacenes.forEach(function (a) {
+            var o = document.createElement("option");
+            o.value = a.codigo; o.textContent = a.codigo + " — " + a.nombre;
+            sel.appendChild(o);
+          });
+        });
+        var selEst = $("estampa");
+        CATALOGOS.estampas.forEach(function (codigo) {
+          var o = document.createElement("option");
+          o.value = codigo; o.textContent = codigo;
+          selEst.appendChild(o);
+        });
+      }
+      $("almacenOrigen").addEventListener("change", function () {
+        var a = CATALOGOS.almacenes.find(function (x) { return x.codigo === this.value; });
+        $("nombreAlmacen").value = a ? a.nombre : "";
+      });
+      $("orden").addEventListener("input", function () {
+        var v = this.value.trim().toUpperCase();
+        $("ordenErr").hidden = !v || /^OC\d{7}$/.test(v);
+      });
+
+      /* ---------- Conexión con Apps Script ---------- */
+      function scriptUrl() { return ($("cfgUrl").value || "").trim(); }
+      function exigirUrl() {
+        var url = scriptUrl();
+        if (!url) throw new Error("Primero pega la URL de tu Apps Script (la que termina en /exec) en «Conexión con Apps Script».");
+        if (!/\/exec(\?.*)?$/.test(url)) throw new Error("La URL debe terminar en /exec. Revisa que sea la de la implementación web de tu Apps Script.");
+        return url;
+      }
+      function postAppsScript(payload) {
+        var url = exigirUrl();
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).then(function (r) {
+          return r.text().then(function (t) {
+            var datos = null;
+            try { datos = t ? JSON.parse(t) : null; } catch (e) { /* respuesta sin JSON */ }
+            if (!r.ok) throw new Error("El Apps Script respondió HTTP " + r.status + (t ? ": " + t.slice(0, 200) : ""));
+            if (!datos) throw new Error("El Apps Script no respondió en JSON. Revisa que sea el Codigo.gs corregido y que la implementación sea la más reciente.");
+            if (datos.ok === false) throw new Error(datos.error || "El Apps Script devolvió un error.");
+            return datos;
+          });
+        });
+      }
+      function setConexion(estado, texto) {
+        var b = $("estadoConexion");
+        b.textContent = texto;
+        b.className = "badge" + (estado === "ok" ? " ok" : estado === "bad" ? " bad" : "");
+      }
+      $("cfgUrl").addEventListener("input", function () { setConexion("", "Sin probar"); });
+      $("btnProbar").addEventListener("click", function () {
+        var btn = $("btnProbar");
+        btn.disabled = true; btn.textContent = "Probando…";
+        setConexion("", "Probando…");
+        postAppsScript({ accion: "ping" })
+          .then(function (r) {
+            setConexion("ok", "Conectado");
+            msg($("msgConexion"), (r.mensaje || "Conexión OK") + " — tu Apps Script respondió. Ya puedes guardar registros y subir fotos.", "ok");
+          })
+          .catch(function (e) {
+            setConexion("bad", "Sin conexión");
+            msg($("msgConexion"), "No se pudo conectar: " + e.message, "bad");
+          })
+          .finally(function () { btn.disabled = false; btn.textContent = "Probar conexión"; });
+      });
+
+      /* ---------- Fotos: selección y cámara ---------- */
+      function fotoCount() { $("fotoCount").textContent = "(" + fotos.length + " de 5)"; }
+      function pintarFotos() {
+        var box = $("thumbs"); box.innerHTML = "";
+        fotos.forEach(function (f, i) {
+          var d = document.createElement("div"); d.className = "thumb";
+          var img = document.createElement("img");
+          img.src = URL.createObjectURL(f.blob);
+          img.alt = "Foto " + (i + 1);
+          d.appendChild(img);
+          var x = document.createElement("button");
+          x.type = "button"; x.className = "x"; x.textContent = "✕";
+          x.setAttribute("aria-label", "Quitar foto " + (i + 1));
+          x.addEventListener("click", function () { fotos.splice(i, 1); pintarFotos(); });
+          d.appendChild(x);
+          var st = document.createElement("div");
+          st.className = "st " + (f.estado === "ok" ? "ok" : f.estado === "error" ? "bad" : "pend");
+          st.textContent = "Foto " + (i + 1) + " · " + (f.estado === "ok" ? "En Drive" : f.estado === "subiendo" ? "Subiendo…" : f.estado === "error" ? "Error al subir" : "Pendiente");
+          d.appendChild(st);
+          if (f.estado === "ok" && f.url) {
+            var cap = document.createElement("div"); cap.className = "cap";
+            var a = document.createElement("a");
+            a.href = f.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ver en Drive";
+            cap.appendChild(a); d.appendChild(cap);
+          }
+          box.appendChild(d);
+        });
+        fotoCount();
+      }
+      function agregarFotos(files) {
+        var agregadas = 0;
+        Array.prototype.forEach.call(files, function (file) {
+          if (fotos.length >= 5) return;
+          if (!/^image\//.test(file.type)) return;
+          fotos.push({ blob: file, url: "", estado: "pendiente", nombre: file.name || "" });
+          agregadas++;
+        });
+        pintarFotos();
+        if (agregadas) msg($("msgFotos"), agregadas + " foto(s) listas. Se mandan a tu Apps Script al guardar el registro.", "info");
+        if (files.length && fotos.length >= 5) msg($("msgFotos"), "Ya tienes las 5 fotos. Las demás no se agregaron.", "info");
+      }
+      $("btnFotoNativa").addEventListener("click", function () { $("fileNativa").click(); });
+      $("btnElegirFotos").addEventListener("click", function () { $("fileGaleria").click(); });
+      $("fileNativa").addEventListener("change", function () { agregarFotos(this.files); this.value = ""; });
+      $("fileGaleria").addEventListener("change", function () { agregarFotos(this.files); this.value = ""; });
+
+      function detenerCamara() {
+        if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
+        $("camVideo").classList.remove("on");
+        $("camBox").hidden = true;
+      }
+      function iniciarCamara() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          msg($("msgFotos"), "Este navegador no deja usar la cámara aquí. Usa «Tomar foto» o «Elegir fotos».", "bad");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false })
+          .then(function (stream) {
+            camStream = stream;
+            var v = $("camVideo");
+            v.srcObject = stream; v.classList.add("on");
+            $("camBox").hidden = false;
+            limpiarMsg($("msgFotos"));
+          })
+          .catch(function () {
+            msg($("msgFotos"), "No se pudo abrir la cámara. Revisa el permiso del navegador o usa «Tomar foto».", "bad");
+          });
+      }
+      $("btnCamara").addEventListener("click", function () {
+        if (camStream) detenerCamara(); else iniciarCamara();
+      });
+      $("btnCambiarCam").addEventListener("click", function () {
+        camFacing = camFacing === "environment" ? "user" : "environment";
+        detenerCamara(); iniciarCamara();
+      });
+      $("btnCerrarCam").addEventListener("click", detenerCamara);
+      $("btnCapturar").addEventListener("click", function () {
+        var v = $("camVideo");
+        if (!camStream || !v.videoWidth) return;
+        if (fotos.length >= 5) { msg($("msgFotos"), "Ya tienes las 5 fotos.", "bad"); return; }
+        var canvas = document.createElement("canvas");
+        canvas.width = v.videoWidth; canvas.height = v.videoHeight;
+        canvas.getContext("2d").drawImage(v, 0, 0);
+        canvas.toBlob(function (blob) {
+          if (blob) {
+            fotos.push({ blob: blob, url: "", estado: "pendiente", nombre: "camara-" + Date.now() + ".jpg" });
+            pintarFotos();
+          }
+        }, "image/jpeg", 0.85);
+      });
+
+      /* ---------- Fotos: subida vía Apps Script (guardarFoto) ---------- */
+      function blobABase64(blob) {
+        return new Promise(function (resolve, reject) {
+          var lector = new FileReader();
+          lector.onload = function () {
+            var resultado = String(lector.result || "");
+            resolve(resultado.indexOf(",") >= 0 ? resultado.split(",").pop() : resultado);
+          };
+          lector.onerror = function () { reject(new Error("No se pudo leer una foto.")); };
+          lector.readAsDataURL(blob);
+        });
+      }
+      function subirFoto(f, orden, indice) {
+        return blobABase64(f.blob).then(function (b64) {
+          var nombre = orden + "_foto" + (indice + 1) + ".jpg";
+          return postAppsScript({
+            accion: "guardarFoto",
+            imagenBase64: b64,
+            mimeType: f.blob.type || "image/jpeg",
+            nombre: nombre,
+            orden: orden
+          }).then(function (r) {
+            var enlace = r.enlace || r.url || r.enlaceDescarga || "";
+            if (!enlace) throw new Error("El Apps Script guardó la foto pero no devolvió su enlace.");
+            return enlace;
+          });
+        });
+      }
+      function subirFotosPendientes() {
+        var orden = $("orden").value.trim().toUpperCase();
+        if (!/^OC\d{7}$/.test(orden)) throw new Error("Escribe primero la orden (OC + 7 números): las fotos van a la carpeta de su OC.");
+        exigirUrl();
+        var cadena = Promise.resolve();
+        fotos.forEach(function (f, i) {
+          if (f.estado === "ok" && f.url) return;
+          cadena = cadena.then(function () {
+            f.estado = "subiendo"; pintarFotos();
+            return subirFoto(f, orden, i).then(function (url) {
+              f.url = url; f.estado = "ok"; pintarFotos();
+            }).catch(function (e) {
+              f.estado = "error"; pintarFotos();
+              throw e;
+            });
+          });
+        });
+        return cadena;
+      }
+
+      /* ---------- Guardar vía Apps Script (guardarRegistro) ---------- */
+      function valor(id) { return ($(id).value || "").trim(); }
+      function construirRegistro() {
+        var captura = new Date().toLocaleString("es-MX", { hour12: false });
+        var links = fotos.map(function (f) { return f.url || ""; });
+        while (links.length < 5) links.push("");
+        // El registro se manda como arreglo en el orden de COLUMNAS.
+        // "buenas" se repite en Contención y Disposición dentro de
+        // COLUMNAS, así que un objeto no sirve: una sola clave "buenas"
+        // pisaría el valor de Disposición con el de Contención.
+        // Por posición, la primera "buenas" es Contención y la segunda
+        // es Disposición (valor de dispBuenas). Las demás cantidades de
+        // Disposición van en "malas 2" y "pendientes3".
+        var valores = {
+          "captura": captura,
+          "Tipo de orden": valor("tipoOrden"),
+          "Orden": valor("orden").toUpperCase(),
+          "numero de parte": valor("numeroParte"),
+          "QTY": valor("qty"),
+          "No conformancia": valor("noConformancia"),
+          "Fecha etiqueta": valor("fechaEtiqueta"),
+          "Inspector": valor("inspector"),
+          "almacen origen": valor("almacenOrigen"),
+          "nombre almacen": valor("nombreAlmacen"),
+          "foto1": links[0], "foto2": links[1], "foto3": links[2], "foto4": links[3], "foto5": links[4],
+          "qty rack": valor("qtyRack"),
+          "buenas": valor("contBuenas"),
+          "buenas_disp": valor("dispBuenas"),
+          "malas": valor("contMalas"),
+          "pendientes": valor("contPendientes"),
+          "historial cambios": valor("historialCambios"),
+          "1 por que": valor("porque1"), "2 por que": valor("porque2"), "3 por que": valor("porque3"),
+          "4 por que": valor("porque4"), "5 por que": valor("porque5"),
+          "categoria del defecto": valor("categoriaDefecto"),
+          "Almacen que origina el defecto": valor("almacenDefecto"),
+          "Estampa": valor("estampa"),
+          "comentarios": valor("comentarios"),
+          "Operador": valor("operador"),
+          "Causa raiz": valor("causaRaiz"),
+          "Disposicion": valor("disposicion"),
+          "qty recibida": valor("qtyRecibida"),
+          "malas 2": valor("dispMalas"),
+          "pendientes3": valor("dispPendientes"),
+          "retrabajos": valor("retrabajos"),
+          "scrap": valor("scrap"),
+          "usar asi": valor("usarAsi"),
+          "Fecha retrabajo terminado": valor("fechaRetrabajoTerminado"),
+          "__PowerAppsId__": ""
+        };
+        var registro = [];
+        var buenasVistas = 0;
+        COLUMNAS.forEach(function (c) {
+          if (c === "buenas") {
+            buenasVistas++;
+            registro.push(buenasVistas === 1 ? valores["buenas"] : valores["buenas_disp"]);
+            return;
+          }
+          registro.push(valores[c] != null ? valores[c] : "");
+        });
+        return registro;
+      }
+      function pintarGuardados() {
+        var lista = $("listaRegistros");
+        lista.innerHTML = "";
+        if (!guardadosSesion.length) {
+          lista.innerHTML = "<p class='sub' style='margin:0'>Todavía no guardas ninguno en esta sesión.</p>";
+          return;
+        }
+        guardadosSesion.slice().reverse().forEach(function (g) {
+          var d = document.createElement("div"); d.className = "rec";
+          var b = document.createElement("b"); b.textContent = g.orden || "(sin orden)";
+          var s = document.createElement("span");
+          s.textContent = " · " + (g.parte || "") + " · " + (g.nc || "") + " · " + g.captura + (g.fila ? " · fila " + g.fila + " en tblRegistros" : "");
+          d.appendChild(b); d.appendChild(s);
+          lista.appendChild(d);
+        });
+      }
+      /* ---------- Consultar registros de la hoja (leerRegistros) ---------- */
+      var todosRegistros = []; // [{fila, valores:[41 en orden de COLUMNAS]}]
+      var registrosCargados = false;
+      function indiceCol(nombre) { return COLUMNAS.indexOf(nombre); }
+      function textoRegistro(r) { return r.valores.join(" ").toLowerCase(); }
+      function pintarTodosRegistros() {
+        var lista = $("listaTodosRegistros");
+        lista.innerHTML = "";
+        if (!registrosCargados) {
+          lista.innerHTML = "<p class='sub' style='margin:0'>Todavía no cargas los registros de la hoja.</p>";
+          return;
+        }
+        var q = ($("buscarRegistros").value || "").trim().toLowerCase();
+        var filtrados = todosRegistros.filter(function (r) {
+          return !q || textoRegistro(r).indexOf(q) >= 0;
+        });
+        $("totalRegistros").textContent = filtrados.length + " de " + todosRegistros.length + " registros";
+        if (!filtrados.length) {
+          lista.innerHTML = "<p class='sub' style='margin:0'>No hay registros que coincidan con la búsqueda.</p>";
+          return;
+        }
+        filtrados.slice(0, 100).forEach(function (r) {
+          var v = r.valores;
+          var d = document.createElement("div"); d.className = "rec";
+          var b = document.createElement("b"); b.textContent = v[indiceCol("Orden")] || "(sin orden)";
+          var s = document.createElement("span");
+          var cerrada = v[indiceCol("Fecha retrabajo terminado")] ? " · cerrada " + v[indiceCol("Fecha retrabajo terminado")] : " · abierta";
+          s.textContent = " · " + (v[indiceCol("numero de parte")] || "") + " · " + (v[indiceCol("No conformancia")] || "") + " · " + (v[indiceCol("Fecha etiqueta")] || "") + " · " + (v[indiceCol("Inspector")] || "") + cerrada + " · fila " + r.fila;
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.textContent = "Ver";
+          btn.style.marginLeft = "8px";
+          var detalle = document.createElement("div");
+          detalle.style.display = "none";
+          detalle.style.marginTop = "8px";
+          btn.addEventListener("click", function () {
+            var abierto = detalle.style.display !== "none";
+            if (!abierto && !detalle.hasChildNodes()) construirDetalle(detalle, r);
+            detalle.style.display = abierto ? "none" : "block";
+            btn.textContent = abierto ? "Ver" : "Ocultar";
+          });
+          d.appendChild(b); d.appendChild(s); d.appendChild(btn); d.appendChild(detalle);
+          lista.appendChild(d);
+        });
+        if (filtrados.length > 100) {
+          var mas = document.createElement("p");
+          mas.className = "sub";
+          mas.textContent = "Mostrando los primeros 100. Afina la búsqueda para ver los demás.";
+          lista.appendChild(mas);
+        }
+      }
+      function construirDetalle(detalle, r) {
+        var v = r.valores;
+        COLUMNAS.forEach(function (c, i) {
+          var valor = v[i] || "";
+          if (!valor) return;
+          var linea = document.createElement("div");
+          linea.style.cssText = "font-size:.88rem;padding:3px 0;border-top:1px solid var(--line)";
+          if (/^foto[1-5]$/.test(c)) {
+            var a = document.createElement("a");
+            a.href = valor; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "Foto " + c.slice(4);
+            var lab = document.createElement("b"); lab.textContent = c + ": ";
+            linea.appendChild(lab); linea.appendChild(a);
+          } else {
+            var b = document.createElement("b"); b.textContent = c + ": ";
+            var t = document.createTextNode(valor);
+            linea.appendChild(b); linea.appendChild(t);
+          }
+          detalle.appendChild(linea);
+        });
+      }
+      function cargarRegistros(silencioso) {
+        var btn = $("btnCargarRegistros");
+        btn.disabled = true; btn.textContent = "Cargando…";
+        if (!silencioso) limpiarMsg($("msgRegistros"));
+        postAppsScript({ accion: "leerRegistros" })
+          .then(function (r) {
+            todosRegistros = (r.registros || []).map(function (x) {
+              return { fila: x.fila, valores: x.valores || [] };
+            });
+            registrosCargados = true;
+            pintarTodosRegistros();
+            if (!silencioso) msg($("msgRegistros"), "Se cargaron " + todosRegistros.length + " registros de tblRegistros.", "ok");
+          })
+          .catch(function (e) {
+            if (!silencioso) msg($("msgRegistros"), "No se pudieron cargar los registros: " + e.message, "bad");
+          })
+          .finally(function () { btn.disabled = false; btn.textContent = "Cargar registros"; });
+      }
+      $("btnCargarRegistros").addEventListener("click", function () { cargarRegistros(false); });
+      $("buscarRegistros").addEventListener("input", function () { if (registrosCargados) pintarTodosRegistros(); });
+
+      $("form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var orden = valor("orden").toUpperCase();
+        if (!/^OC\d{7}$/.test(orden)) {
+          $("ordenErr").hidden = false;
+          msg($("msgGuardar"), "Revisa la orden: debe ser OC + 7 números.", "bad");
+          $("orden").focus();
+          return;
+        }
+        try { exigirUrl(); } catch (e) {
+          msg($("msgGuardar"), e.message, "bad");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        var btn = $("btnGuardar");
+        btn.disabled = true; btn.textContent = "Guardando…";
+        subirFotosPendientes()
+          .then(function () {
+            var registro = construirRegistro();
+            return postAppsScript({ accion: "guardarRegistro", registro: registro })
+              .then(function (r) { return { registro: registro, respuesta: r }; });
+          })
+          .then(function (res) {
+            var fila = res.respuesta && res.respuesta.fila ? res.respuesta.fila : "";
+            guardadosSesion.push({
+              orden: res.registro[2], parte: res.registro[3],
+              nc: res.registro[5], captura: res.registro[0], fila: fila
+            });
+            pintarGuardados();
+            if (registrosCargados) cargarRegistros(true);
+            msg($("msgGuardar"), "Registro guardado en tblRegistros" + (fila ? " (fila " + fila + ")" : "") + ". Las fotos quedaron en Drive, en la carpeta de la OC.", "ok");
+            $("form").reset();
+            $("nombreAlmacen").value = "";
+            fotos = []; pintarFotos(); detenerCamara();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          })
+          .catch(function (e) {
+            msg($("msgGuardar"), "No se pudo guardar: " + e.message, "bad");
+          })
+          .finally(function () {
+            btn.disabled = false; btn.textContent = "Guardar registro";
+          });
+      });
+      $("btnLimpiar").addEventListener("click", function () {
+        $("form").reset();
+        $("nombreAlmacen").value = "";
+        fotos = []; pintarFotos(); detenerCamara();
+        limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos"));
+      });
+
+      /* ---------- Descargar este index.html ---------- */
+      $("btnDescargar").addEventListener("click", function () {
+        fetch("index.html").then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.blob();
+        }).then(function (blob) {
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "index.html";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        }).catch(function () {
+          msg($("msgConexion"), "Desde esta vista no se pudo descargar el archivo. Ábrelo en la página publicada en GitHub Pages y toca de nuevo «Descargar este index.html».", "bad");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      /* ---------- Arranque ---------- */
+      $("cfgUrl").value = CONFIG.APPS_SCRIPT_URL;
+      llenarCatalogos();
+      pintarFotos();
+    </script>
+  </body>
+</html>
