@@ -247,9 +247,33 @@
       .qrbox p { margin: 0 0 10px; color: var(--ink-soft); font-size: .88rem; }
       .qrbox canvas { max-width: 220px; width: 100%; height: auto; border-radius: 12px; }
       .qrbox .qr-fallback { text-align: left; word-break: break-all; font-size: .85rem; }
-      .qrbox a.btnqr {
-        display: block; margin-top: 12px; background: var(--primary); color: #fff;
-        border-radius: 12px; padding: 12px; font-weight: 700; text-decoration: none;
+      .qrbox .btnqr {
+        display: block; width: 100%; margin-top: 12px; background: var(--primary); color: #fff;
+        border: none; border-radius: 12px; padding: 12px; font: inherit; font-weight: 700;
+        text-decoration: none; cursor: pointer;
+      }
+      .qrbox .btnimp {
+        background: var(--card); color: var(--primary);
+        border: 2px solid var(--primary); margin-top: 8px;
+      }
+      a.btn-excel {
+        display: inline-block; font: inherit; font-weight: 600; cursor: pointer;
+        border-radius: 12px; border: 1px solid var(--primary);
+        background: var(--primary); color: #fff; padding: 10px 14px; text-decoration: none;
+      }
+      /* Etiqueta QR 5x7 para imprimir (solo se ve al imprimir) */
+      #etiqueta-impresion { display: none; }
+      .etq-titulo { font-size: 22pt; font-weight: 700; text-align: center; margin-bottom: 10pt; }
+      .etq-qr { display: block; width: 2.4in; height: 2.4in; margin: 0 auto 12pt; }
+      .etq-detalle { width: 100%; border-collapse: collapse; font-size: 12pt; }
+      .etq-detalle th, .etq-detalle td { border: 1px solid #999; padding: 5pt 7pt; text-align: left; vertical-align: top; }
+      .etq-detalle th { width: 32%; background: #eee; }
+      .etq-texto { margin-top: 10pt; font-size: 9pt; word-break: break-all; color: #555; }
+      @page { size: 5in 7in; margin: 0.4in; }
+      @media print {
+        body * { visibility: hidden; }
+        #etiqueta-impresion, #etiqueta-impresion * { visibility: visible; }
+        #etiqueta-impresion { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
       }
       /* Navegación inferior */
       .navinf {
@@ -540,6 +564,7 @@
         </div>
         <div class="row" style="margin-top:14px">
           <button class="primary" id="btnCargarRegistros" type="button">Cargar registros</button>
+          <a class="btn-excel" href="https://docs.google.com/spreadsheets/d/1JIfS81ZkPZcasPiAKO8PEqloNngY_gPda4gWlTVvCYo/edit?usp=drivesdk" target="_blank" rel="noopener">Ver Excel</a>
           <span class="badge" id="totalRegistros">Sin cargar</span>
         </div>
         <div class="msg" id="msgRegistros" role="status"></div>
@@ -609,6 +634,9 @@
         Consultar
       </button>
     </nav>
+
+    <!-- Etiqueta QR 5x7 para imprimir: se llena al tocar «Imprimir PDF del QR» y solo se ve al imprimir -->
+    <div id="etiqueta-impresion" aria-hidden="true"></div>
 
     <div id="loginOverlay" class="login-overlay" style="display:none">
       <div class="login-card">
@@ -1007,11 +1035,55 @@
           a.download = "QR-" + (valores[COLUMNAS.indexOf("Orden")] || "registro") + "-fila-" + (fila || "") + ".png";
           a.click();
         });
-        box.appendChild(kicker); box.appendChild(titulo); box.appendChild(sub); box.appendChild(canvas); box.appendChild(cap); box.appendChild(dl);
+        var imp = document.createElement("button");
+        imp.type = "button"; imp.textContent = "Imprimir PDF del QR (5×7)"; imp.className = "btnqr btnimp";
+        imp.addEventListener("click", function () { imprimirEtiquetaQR(valores, fila, texto); });
+        box.appendChild(kicker); box.appendChild(titulo); box.appendChild(sub); box.appendChild(canvas); box.appendChild(cap); box.appendChild(dl); box.appendChild(imp);
         if (!dibujarQR(canvas, texto)) {
           cap.textContent = "No se pudo dibujar el QR (revisa tu conexión). " + texto;
         }
         return box;
+      }
+      function escapeHtml(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      /* Imprime la etiqueta del QR en PDF de 5x7 in con los detalles del registro.
+         Llena la sección oculta #etiqueta-impresion y abre el diálogo de
+         impresión: ahí se elige «Guardar como PDF» y la hoja sale en 5x7 in. */
+      function imprimirEtiquetaQR(valores, fila, texto) {
+        var g = function (n) { return valores[COLUMNAS.indexOf(n)] || ""; };
+        var almacen = g("almacen origen")
+          ? (g("almacen origen") + (g("nombre almacen") ? " — " + g("nombre almacen") : ""))
+          : g("nombre almacen");
+        var detalle = [
+          ["Orden", g("Orden") || "(sin orden)"],
+          ["Número de parte", g("numero de parte")],
+          ["QTY", g("QTY")],
+          ["No conformancia", g("No conformancia")],
+          ["Fecha etiqueta", g("Fecha etiqueta")],
+          ["Inspector", g("Inspector")],
+          ["Almacén origen", almacen],
+          ["Disposición", g("Disposicion")],
+          ["Fecha captura", g("captura")],
+          ["Fila en tblRegistros", fila || ""]
+        ];
+        var qrImg = "";
+        if (window.QRious) {
+          var c2 = document.createElement("canvas");
+          new QRious({ element: c2, value: texto, size: 400, level: "M" });
+          qrImg = c2.toDataURL("image/png");
+        }
+        var html = "<div class='etq-titulo'>No Conformancia — QR de seguimiento</div>";
+        if (qrImg) html += "<img class='etq-qr' src='" + qrImg + "' alt='QR de seguimiento' />";
+        html += "<table class='etq-detalle'>";
+        detalle.forEach(function (f) {
+          if (f[1] !== "") html += "<tr><th>" + escapeHtml(f[0]) + "</th><td>" + escapeHtml(f[1]) + "</td></tr>";
+        });
+        html += "</table><div class='etq-texto'>" + escapeHtml(texto) + "</div>";
+        $("etiqueta-impresion").innerHTML = html;
+        window.print();
       }
       /* ---------- Consultar registros de la hoja (leerRegistros) ---------- */
       var todosRegistros = []; // [{fila, valores:[41 en orden de COLUMNAS]}]
