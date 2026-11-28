@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
     </style>
@@ -168,6 +169,9 @@
         background: var(--card); border: 1px solid var(--line); color: var(--ink);
       }
       .fpill.activo { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .chart-box { position: relative; height: 260px; margin: 6px 0 20px; }
+      .chart-box.alta { height: 320px; }
+      .chart-vacio { color: var(--ink-mute); font-size: .92rem; padding: 4px 4px 18px; }
       .rec {
         background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
         padding: 14px 16px; margin-bottom: 12px; font-size: .92rem;
@@ -657,6 +661,55 @@
           <div id="iaHistorial" style="margin-top:14px"></div>
         </section>
       </div>
+      <!-- TABLEROS -->
+      <div id="vista-tableros" class="vista">
+        <section class="card">
+          <h2>Tableros</h2>
+          <p class="sub">Gráficas de los registros guardados en la hoja. Se calculan al abrir la página con los datos cargados.</p>
+          <div class="stats">
+            <div class="stat"><div class="stat-head"><div class="stat-label">Reportes</div></div><div class="stat-num"><span id="kpiReportes">0</span></div></div>
+            <div class="stat"><div class="stat-head"><div class="stat-label">QTY total</div></div><div class="stat-num"><span id="kpiQty">0</span></div></div>
+            <div class="stat"><div class="stat-head"><div class="stat-label">Abiertas</div></div><div class="stat-num"><span id="kpiAbiertas">0</span></div></div>
+            <div class="stat"><div class="stat-head"><div class="stat-label">Cerradas</div></div><div class="stat-num"><span id="kpiCerradas">0</span></div></div>
+            <div class="stat"><div class="stat-head"><div class="stat-label">Buenas (disp.)</div></div><div class="stat-num"><span id="kpiBuenas">0</span></div></div>
+            <div class="stat"><div class="stat-head"><div class="stat-label">Malas (disp.)</div></div><div class="stat-num"><span id="kpiMalas">0</span></div></div>
+            <div class="stat"><div class="stat-head"><div class="stat-label">Scrap</div></div><div class="stat-num"><span id="kpiScrap">0</span></div></div>
+            <div class="stat"><div class="stat-head"><div class="stat-label">Pendientes</div></div><div class="stat-num"><span id="kpiPendientes">0</span></div></div>
+          </div>
+          <p class="sub" id="msgTableros">Cargando registros…</p>
+          <div class="sec-titulo"><h3>Defectos en el tiempo</h3></div>
+          <div class="filtros">
+            <button type="button" class="fpill tpill activo" data-periodo="dia">Día</button>
+            <button type="button" class="fpill tpill" data-periodo="semana">Semana</button>
+            <button type="button" class="fpill tpill" data-periodo="mes">Mes</button>
+            <button type="button" class="fpill tpill" data-periodo="anio">Año</button>
+          </div>
+          <div class="chart-box"><canvas id="chTiempo"></canvas></div>
+          <div class="sec-titulo"><h3>Por número de parte</h3></div>
+          <div class="chart-box alta"><canvas id="chParte"></canvas></div>
+          <div class="sec-titulo"><h3>Por no conformancia</h3></div>
+          <div class="chart-box alta"><canvas id="chDefecto"></canvas></div>
+          <div class="sec-titulo"><h3>Por causa raíz</h3></div>
+          <div class="chart-box alta"><canvas id="chCausa"></canvas></div>
+          <p class="chart-vacio" id="vacioCausa" style="display:none">Todavía no hay registros con causa raíz.</p>
+          <div class="sec-titulo"><h3>Por dueño de estampa (operador)</h3></div>
+          <div class="chart-box alta"><canvas id="chOperador"></canvas></div>
+          <p class="chart-vacio" id="vacioOperador" style="display:none">Todavía no hay registros con operador (dueño de la estampa).</p>
+          <div class="sec-titulo"><h3>Por estampa</h3></div>
+          <div class="chart-box alta"><canvas id="chEstampa"></canvas></div>
+          <p class="chart-vacio" id="vacioEstampa" style="display:none">Todavía no hay registros con estampa.</p>
+          <div class="sec-titulo"><h3>Cantidades de disposición</h3></div>
+          <div class="chart-box"><canvas id="chDisposicion"></canvas></div>
+          <div class="sec-titulo"><h3>Cantidades de contención</h3></div>
+          <div class="chart-box"><canvas id="chContencion"></canvas></div>
+          <div class="sec-titulo"><h3>Por tipo de orden</h3></div>
+          <div class="chart-box"><canvas id="chTipoOrden"></canvas></div>
+          <div class="sec-titulo"><h3>Por categoría del defecto</h3></div>
+          <div class="chart-box"><canvas id="chCategoria"></canvas></div>
+          <div class="sec-titulo"><h3>Por inspector</h3></div>
+          <div class="chart-box alta"><canvas id="chInspector"></canvas></div>
+        </section>
+      </div>
     </main>
 
     <nav class="navinf">
@@ -675,6 +728,10 @@
       <button type="button" data-vista="asistente">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
         Asistente
+      </button>
+      <button type="button" data-vista="tableros">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M2 20h20"/></svg>
+        Tableros
       </button>
     </nav>
 
@@ -702,7 +759,7 @@
          este index.html a GitHub y ya no tendrás que pegarla.
          ============================================================ */
       var CONFIG = {
-        APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyBWzY-HPBPaANkl12ypWt0gK2EXYdEC4QiYYB5KI3zmhH_LsJf8AJD4_SBNX_b25ZWhg/exec", // <-- URL de Apps Script, la que termina en /exec
+        APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyBWzY-HPBPaANkl12ypWt0gK2EXYdEC4QiYYB5KI3zmhH_LsJf8AJD4_SBNX_b25ZWhg/exec", // <-- URL de Apps Script, la que termina en /exec (despliegue v6 con permiso para Gemini, 2026-11-28)
         ACCESS_EQUIPO: "captura-nc" // <-- Equipo de Cloudflare Access (sin .cloudflareaccess.com). Vacío = identificar por nombre.
       };
 
@@ -1381,6 +1438,7 @@
             registrosCargados = true;
             pintarTodosRegistros();
             pintarInicio();
+            pintarTableros();
             if (!silencioso) msg($("msgRegistros"), "Se cargaron " + todosRegistros.length + " registros de tblRegistros.", "ok");
           })
           .catch(function (e) {
@@ -1407,8 +1465,9 @@
         document.querySelectorAll(".navinf button").forEach(function (b) {
           b.classList.toggle("activo", b.dataset.vista === nombre);
         });
-        var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar", asistente: "Asistente" };
+        var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar", asistente: "Asistente", tableros: "Tableros" };
         $("tituloVista").textContent = titulos[nombre] || "Captura de No Conformancias";
+        if (nombre === "tableros") pintarTableros();
         window.scrollTo({ top: 0 });
       }
       document.querySelectorAll(".navinf button").forEach(function (b) {
@@ -1416,6 +1475,173 @@
       });
       $("btnNuevaCaptura").addEventListener("click", function () { mostrarVista("captura"); });
       $("lnkVerTodos").addEventListener("click", function () { mostrarVista("consultar"); });
+
+      /* ---------- Tableros (gráficas con Chart.js) ---------- */
+      var chartsTableros = {};
+      var periodoTableros = "mes";
+      var PALETA_TAB = ["#2563EB", "#0891B2", "#059669", "#D97706", "#DC2626", "#7C3AED", "#DB2777", "#65A30D", "#EA580C", "#475569"];
+      function numTab(v) { var n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(n) ? 0 : n; }
+      function fechaCapturaTab(txt) {
+        var t = String(txt || "").trim();
+        if (!t) return null;
+        var m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+        m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+        if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+        return null;
+      }
+      var MESES_CORTO_TAB = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+      function p2Tab(n) { return (n < 10 ? "0" : "") + n; }
+      function clavePeriodoTab(f, periodo) {
+        var d = f.getDate(), m = f.getMonth(), a = f.getFullYear();
+        if (periodo === "dia") return a + "-" + p2Tab(m + 1) + "-" + p2Tab(d);
+        if (periodo === "semana") {
+          var lunes = new Date(f); lunes.setDate(f.getDate() - ((f.getDay() + 6) % 7));
+          return lunes.getFullYear() + "-" + p2Tab(lunes.getMonth() + 1) + "-" + p2Tab(lunes.getDate());
+        }
+        if (periodo === "mes") return a + "-" + p2Tab(m + 1);
+        return String(a);
+      }
+      function etiquetaPeriodoTab(clave, periodo) {
+        var p = clave.split("-");
+        if (periodo === "dia") return (+p[2]) + " " + MESES_CORTO_TAB[+p[1] - 1];
+        if (periodo === "semana") return "Sem. " + (+p[2]) + " " + MESES_CORTO_TAB[+p[1] - 1];
+        if (periodo === "mes") return MESES_CORTO_TAB[+p[1] - 1] + " " + p[0];
+        return clave;
+      }
+      function contarTab(registros, fnClave) {
+        var c = {};
+        registros.forEach(function (r) { var k = fnClave(r); if (!k) return; c[k] = (c[k] || 0) + 1; });
+        return c;
+      }
+      function topTab(obj, n) {
+        var pares = Object.keys(obj).map(function (k) { return [k, obj[k]]; });
+        pares.sort(function (a, b) { return b[1] - a[1]; });
+        return pares.slice(0, n || 10);
+      }
+      function dibujarTab(id, config) {
+        var el = document.getElementById(id);
+        if (!el) return false;
+        if (chartsTableros[id]) { chartsTableros[id].destroy(); delete chartsTableros[id]; }
+        if (typeof Chart === "undefined") return false;
+        chartsTableros[id] = new Chart(el, config);
+        return true;
+      }
+      function barraHTab(etiquetas, datos) {
+        return {
+          type: "bar",
+          data: { labels: etiquetas, datasets: [{ data: datos, backgroundColor: PALETA_TAB, borderRadius: 6 }] },
+          options: {
+            indexAxis: "y", responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        };
+      }
+      function barraVTab(etiquetas, datos) {
+        return {
+          type: "bar",
+          data: { labels: etiquetas, datasets: [{ data: datos, backgroundColor: PALETA_TAB, borderRadius: 6 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        };
+      }
+      function pintarTiempoTab() {
+        var grupos = {};
+        todosRegistros.forEach(function (r) {
+          var f = fechaCapturaTab(r.valores[indiceCol("captura")]);
+          if (!f) return;
+          var k = clavePeriodoTab(f, periodoTableros);
+          if (!grupos[k]) grupos[k] = { n: 0, qty: 0 };
+          grupos[k].n += 1;
+          grupos[k].qty += numTab(r.valores[indiceCol("QTY")]);
+        });
+        var claves = Object.keys(grupos).sort();
+        var etiquetas = claves.map(function (k) { return etiquetaPeriodoTab(k, periodoTableros); });
+        dibujarTab("chTiempo", {
+          type: "bar",
+          data: {
+            labels: etiquetas,
+            datasets: [
+              { label: "Reportes", data: claves.map(function (k) { return grupos[k].n; }), backgroundColor: "#2563EB", borderRadius: 6, yAxisID: "y" },
+              { label: "QTY total", data: claves.map(function (k) { return grupos[k].qty; }), type: "line", borderColor: "#D97706", backgroundColor: "#D97706", tension: 0.3, yAxisID: "y1" }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" } },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "Reportes" } },
+              y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { precision: 0 }, title: { display: true, text: "QTY" } }
+            }
+          }
+        });
+      }
+      function pintarTableros() {
+        var msg = $("msgTableros");
+        if (!registrosCargados) { if (msg) msg.textContent = "Todavía no se cargan los registros."; return; }
+        if (msg) msg.textContent = todosRegistros.length ? "" : "Todavía no hay registros en la hoja.";
+        if (typeof Chart !== "undefined") { Chart.defaults.font.family = "Inter, system-ui, sans-serif"; }
+        var g = function (v, n) { return (v[indiceCol(n)] || "").trim(); };
+        var qtyTotal = 0, buenasD = 0, malasD = 0, scrap = 0, pend = 0, abiertas = 0;
+        todosRegistros.forEach(function (r) {
+          var v = r.valores;
+          qtyTotal += numTab(v[indiceCol("QTY")]);
+          buenasD += numTab(v[33]); malasD += numTab(v[34]); scrap += numTab(v[37]); pend += numTab(v[18]);
+          if (!estaCerrada(v)) abiertas += 1;
+        });
+        $("kpiReportes").textContent = todosRegistros.length;
+        $("kpiQty").textContent = qtyTotal;
+        $("kpiAbiertas").textContent = abiertas;
+        $("kpiCerradas").textContent = todosRegistros.length - abiertas;
+        $("kpiBuenas").textContent = buenasD;
+        $("kpiMalas").textContent = malasD;
+        $("kpiScrap").textContent = scrap;
+        $("kpiPendientes").textContent = pend;
+        pintarTiempoTab();
+        var porParte = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "numero de parte"); }));
+        dibujarTab("chParte", barraHTab(porParte.map(function (p) { return p[0]; }), porParte.map(function (p) { return p[1]; })));
+        var porDefecto = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "No conformancia"); }));
+        dibujarTab("chDefecto", barraHTab(porDefecto.map(function (p) { return p[0]; }), porDefecto.map(function (p) { return p[1]; })));
+        var porCausa = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Causa raiz"); }));
+        dibujarTab("chCausa", barraHTab(porCausa.map(function (p) { return p[0]; }), porCausa.map(function (p) { return p[1]; })));
+        $("vacioCausa").style.display = porCausa.length ? "none" : "block";
+        var porOperador = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Operador"); }));
+        dibujarTab("chOperador", barraHTab(porOperador.map(function (p) { return p[0]; }), porOperador.map(function (p) { return p[1]; })));
+        $("vacioOperador").style.display = porOperador.length ? "none" : "block";
+        var duenioPorEstampa = {};
+        todosRegistros.forEach(function (r) {
+          var est = g(r.valores, "Estampa"), op = g(r.valores, "Operador");
+          if (est && op && !duenioPorEstampa[est]) duenioPorEstampa[est] = op;
+        });
+        var porEstampa = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Estampa"); }));
+        dibujarTab("chEstampa", barraHTab(porEstampa.map(function (p) { return duenioPorEstampa[p[0]] ? p[0] + " — " + duenioPorEstampa[p[0]] : p[0]; }), porEstampa.map(function (p) { return p[1]; })));
+        $("vacioEstampa").style.display = porEstampa.length ? "none" : "block";
+        var sumIdx = function (i) { var s = 0; todosRegistros.forEach(function (r) { s += numTab(r.valores[i]); }); return s; };
+        dibujarTab("chDisposicion", barraVTab(["Qty recibida", "Buenas", "Malas", "Retrabajos", "Scrap", "Usar así"], [sumIdx(32), sumIdx(33), sumIdx(34), sumIdx(36), sumIdx(37), sumIdx(38)]));
+        dibujarTab("chContencion", barraVTab(["Buenas", "Malas", "Pendientes"], [sumIdx(16), sumIdx(17), sumIdx(18)]));
+        var porTipo = contarTab(todosRegistros, function (r) { return g(r.valores, "Tipo de orden") || "Sin tipo"; });
+        dibujarTab("chTipoOrden", {
+          type: "doughnut",
+          data: { labels: Object.keys(porTipo), datasets: [{ data: Object.keys(porTipo).map(function (k) { return porTipo[k]; }), backgroundColor: PALETA_TAB }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+        });
+        var porCat = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "categoria del defecto"); }), 6);
+        dibujarTab("chCategoria", barraVTab(porCat.map(function (p) { return p[0]; }), porCat.map(function (p) { return p[1]; })));
+        var porInsp = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Inspector"); }));
+        dibujarTab("chInspector", barraHTab(porInsp.map(function (p) { return p[0]; }), porInsp.map(function (p) { return p[1]; })));
+        if (typeof Chart === "undefined" && msg) msg.textContent = "No se pudo cargar la librería de gráficas. Revisa tu conexión e inténtalo de nuevo.";
+      }
+      document.querySelectorAll(".tpill").forEach(function (p) {
+        p.addEventListener("click", function () {
+          periodoTableros = p.dataset.periodo;
+          document.querySelectorAll(".tpill").forEach(function (x) { x.classList.toggle("activo", x === p); });
+          if (registrosCargados) pintarTiempoTab();
+        });
+      });
 
       /* ---------- Asistente IA (Gemini, acción preguntarIA) ---------- */
       /* Dos modos: "captura" sugiere la no conformancia del catálogo,
