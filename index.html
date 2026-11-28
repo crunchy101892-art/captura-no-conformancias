@@ -285,6 +285,8 @@
       .editor-disposicion { border-top: 2px solid var(--primary); margin-top: 14px; padding-top: 12px; }
       .editor-disposicion h4 { margin: 0 0 4px; font-size: 1rem; }
       .rec-cambio { margin-top: 6px; font-size: .82rem; color: var(--ink-soft); }
+      .rec-momentos { margin-top: 6px; font-size: .82rem; font-weight: 600; color: var(--ink-soft); }
+      .det-momentos { margin: 6px 0 2px; font-size: .88rem; font-weight: 600; color: var(--ink-soft); }
 
     </style>
   </head>
@@ -1008,6 +1010,23 @@
       function textoRegistro(r) { return r.valores.join(" ").toLowerCase(); }
       var filtroEstado = "todos";
       function estaCerrada(v) { return !!(v[indiceCol("Fecha retrabajo terminado")] || ""); }
+      /* ---------- Momentos: 1 Captura → 2 Sorteo y contención → 3 Análisis y cierre ---------- */
+      function momentoHecho(v, m) {
+        var t = function (n) { return (v[indiceCol(n)] || "").trim(); };
+        if (m === 1) return !!(t("Orden") || t("numero de parte"));
+        if (m === 2) return t("buenas") !== "" && t("malas") !== "" && t("pendientes") !== "";
+        return !!t("Fecha retrabajo terminado");
+      }
+      function siguienteMomento(v) {
+        if (!momentoHecho(v, 2)) return 2;
+        if (!momentoHecho(v, 3)) return 3;
+        return 0;
+      }
+      function textoMomentos(v) {
+        return "Momentos: Captura " + (momentoHecho(v, 1) ? "✓" : "○") +
+          " · Contención " + (momentoHecho(v, 2) ? "✓" : "○") +
+          " · Cierre " + (momentoHecho(v, 3) ? "✓" : "○");
+      }
       function pintarTodosRegistros() {
         var lista = $("listaTodosRegistros");
         lista.innerHTML = "";
@@ -1043,6 +1062,7 @@
           var def = document.createElement("div"); def.className = "rec-defecto"; def.textContent = v[indiceCol("No conformancia")] || "Sin no conformancia";
           var meta = document.createElement("div"); meta.className = "rec-meta";
           meta.textContent = (v[indiceCol("numero de parte")] || "—") + " · " + (v[indiceCol("Inspector")] || "—") + (v[indiceCol("Fecha etiqueta")] ? " · " + v[indiceCol("Fecha etiqueta")] : "") + " · fila " + r.fila;
+          var mom = document.createElement("div"); mom.className = "rec-momentos"; mom.textContent = textoMomentos(v);
           var btn = document.createElement("button");
           btn.type = "button"; btn.textContent = "Ver";
           var detalle = document.createElement("div");
@@ -1054,6 +1074,19 @@
             detalle.style.display = abierto ? "none" : "block";
             btn.textContent = abierto ? "Ver" : "Ocultar";
           });
+          var btnCont = null;
+          if (!cerrada) {
+            btnCont = document.createElement("button");
+            btnCont.type = "button"; btnCont.className = "primary"; btnCont.textContent = "Continuar";
+            btnCont.addEventListener("click", function () {
+              pedirSesion(function () {
+                if (!detalle.hasChildNodes()) construirDetalle(detalle, r);
+                detalle.style.display = "block";
+                btn.textContent = "Ocultar";
+                abrirEditorMomento(detalle, r);
+              });
+            });
+          }
           var btnEditar = document.createElement("button");
           btnEditar.type = "button"; btnEditar.textContent = "Editar disposición";
           btnEditar.addEventListener("click", function () {
@@ -1072,8 +1105,8 @@
             var cam = document.createElement("div"); cam.className = "rec-cambio"; cam.textContent = "Último cambio: " + ultima;
             d.appendChild(cam);
           }
-          var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn); acc.appendChild(btnEditar);
-          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(acc); d.appendChild(detalle);
+          var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn); if (btnCont) acc.appendChild(btnCont); acc.appendChild(btnEditar);
+          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(mom); d.appendChild(acc); d.appendChild(detalle);
           lista.appendChild(d);
         });
         if (filtrados.length > 100) {
@@ -1115,6 +1148,8 @@
         var fec = document.createElement("p"); fec.className = "det-fecha";
         fec.textContent = "Registrado el " + (g("captura") || g("Fecha etiqueta") || "");
         detalle.appendChild(fol); detalle.appendChild(tit); detalle.appendChild(fec);
+        var momDet = document.createElement("div"); momDet.className = "det-momentos"; momDet.textContent = textoMomentos(v);
+        detalle.appendChild(momDet);
         var s1 = sec("Captura");
         var g1 = grid(s1);
         campo(g1, "Tipo de orden", g("Tipo de orden"));
@@ -1295,18 +1330,26 @@
         actualizarSesionUI();
       }
       function resolverIdentidad() {
+        // 1) Mismo origen (Pages Function /identidad): lee el correo del JWT de
+        // Access sin toparse con CORS. En GitHub Pages no existe y da 404.
+        fetch("/identidad", { credentials: "same-origin" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (j && j.email) { identidad.email = j.email; actualizarSesionUI(); return; }
+            identidadPorAccess();
+          })
+          .catch(function () { identidadPorAccess(); });
+      }
+      function identidadPorAccess() {
         var equipo = (CONFIG.ACCESS_EQUIPO || "").trim();
-        if (equipo) {
-          fetch("https://" + equipo + ".cloudflareaccess.com/cdn-cgi/access/get-identity", { credentials: "include" })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (j) {
-              if (j && j.email) { identidad.email = j.email; actualizarSesionUI(); }
-              else { usarNombreGuardado(); }
-            })
-            .catch(function () { usarNombreGuardado(); });
-        } else {
-          usarNombreGuardado();
-        }
+        if (!equipo) { usarNombreGuardado(); return; }
+        fetch("https://" + equipo + ".cloudflareaccess.com/cdn-cgi/access/get-identity", { credentials: "include" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (j && j.email) { identidad.email = j.email; actualizarSesionUI(); }
+            else { usarNombreGuardado(); }
+          })
+          .catch(function () { usarNombreGuardado(); });
       }
       function mostrarLogin() { $("loginOverlay").style.display = "flex"; }
       function ocultarLogin() { $("loginOverlay").style.display = "none"; }
@@ -1387,20 +1430,9 @@
         var qr = detalle.querySelector(".qrbox");
         if (qr) detalle.insertBefore(ed, qr); else detalle.appendChild(ed);
       }
-      function guardarDisposicion(r, ed, btn) {
+      function guardarCambiosEnFila(r, btn, campos, textoBoton, mensajeOk) {
         var nuevos = r.valores.slice();
         var cambios = [];
-        var campos = [
-          { idx: 31, nombre: "Disposición", val: valor("edDisposicion") },
-          { idx: 32, nombre: "Qty recibida", val: valor("edQtyRecibida") },
-          { idx: 33, nombre: "Buenas", val: valor("edDispBuenas") },
-          { idx: 34, nombre: "Malas", val: valor("edDispMalas") },
-          { idx: 35, nombre: "Pendientes", val: valor("edDispPendientes") },
-          { idx: 36, nombre: "Retrabajos", val: valor("edRetrabajos") },
-          { idx: 37, nombre: "Scrap", val: valor("edScrap") },
-          { idx: 38, nombre: "Usar así", val: valor("edUsarAsi") },
-          { idx: 39, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
-        ];
         campos.forEach(function (c) {
           var antes = (r.valores[c.idx] || "").trim();
           var despues = (c.val || "").trim();
@@ -1417,13 +1449,194 @@
         postAppsScript({ accion: "actualizarRegistro", fila: r.fila, registro: nuevos })
           .then(function (res) {
             if (!res.ok) throw new Error(res.error || "No se pudo guardar");
-            msg($("msgRegistros"), "Disposición guardada en la fila " + r.fila + " por " + sesionIdentidad() + ".", "ok");
+            msg($("msgRegistros"), mensajeOk + " en la fila " + r.fila + " por " + sesionIdentidad() + ".", "ok");
             cargarRegistros(true);
           })
           .catch(function (e) {
             msg($("edMsg"), "No se pudo guardar: " + e.message, "bad");
           })
-          .finally(function () { btn.disabled = false; btn.textContent = "Guardar disposición"; });
+          .finally(function () { btn.disabled = false; btn.textContent = textoBoton; });
+      }
+      function guardarDisposicion(r, ed, btn) {
+        guardarCambiosEnFila(r, btn, [
+          { idx: 31, nombre: "Disposición", val: valor("edDisposicion") },
+          { idx: 32, nombre: "Qty recibida", val: valor("edQtyRecibida") },
+          { idx: 33, nombre: "Buenas", val: valor("edDispBuenas") },
+          { idx: 34, nombre: "Malas", val: valor("edDispMalas") },
+          { idx: 35, nombre: "Pendientes", val: valor("edDispPendientes") },
+          { idx: 36, nombre: "Retrabajos", val: valor("edRetrabajos") },
+          { idx: 37, nombre: "Scrap", val: valor("edScrap") },
+          { idx: 38, nombre: "Usar así", val: valor("edUsarAsi") },
+          { idx: 39, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
+        ], "Guardar disposición", "Disposición guardada");
+      }
+
+      /* ---------- Continuar por momentos ---------- */
+      function abrirEditorMomento(detalle, r) {
+        var v = r.valores;
+        var sig = siguienteMomento(v);
+        if (!sig) return;
+        document.querySelectorAll(".editor-disposicion").forEach(function (e) { e.remove(); });
+        var g = function (n) { return v[indiceCol(n)] || ""; };
+        var ed = document.createElement("div"); ed.className = "editor-disposicion";
+        var h = document.createElement("h4");
+        var sub = document.createElement("p"); sub.className = "sub";
+        var grid = document.createElement("div"); grid.className = "grid";
+        function campoNum(etiqueta, id, val) {
+          var w = document.createElement("div");
+          var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
+          var inp = document.createElement("input"); inp.id = id; inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.value = val || "";
+          w.appendChild(lab); w.appendChild(inp); grid.appendChild(w);
+          return inp;
+        }
+        function campoTexto(etiqueta, id, val) {
+          var w = document.createElement("div");
+          var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
+          var inp = document.createElement("input"); inp.id = id; inp.value = val || "";
+          w.appendChild(lab); w.appendChild(inp); grid.appendChild(w);
+          return inp;
+        }
+        function campoArea(etiqueta, id, val) {
+          var w = document.createElement("div"); w.className = "full";
+          var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
+          var inp = document.createElement("textarea"); inp.id = id; inp.rows = 2; inp.value = val || "";
+          w.appendChild(lab); w.appendChild(inp); grid.appendChild(w);
+          return inp;
+        }
+        function campoSelect(etiqueta, id, opciones, val) {
+          var w = document.createElement("div");
+          var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
+          var sel = document.createElement("select"); sel.id = id;
+          opciones.forEach(function (o) {
+            var op = document.createElement("option"); op.value = o.v; op.textContent = o.t; sel.appendChild(op);
+          });
+          if (val && opciones.every(function (o) { return o.v !== val; })) {
+            var opX = document.createElement("option"); opX.value = val; opX.textContent = val; sel.appendChild(opX);
+          }
+          sel.value = val || "";
+          w.appendChild(lab); w.appendChild(sel); grid.appendChild(w);
+          return sel;
+        }
+        var btnTexto = "";
+        var camposGuardar = null;
+        if (sig === 2) {
+          h.textContent = "Continuar: Sorteo y contención";
+          sub.textContent = "Revisa el material y anota cuántas piezas van a buenas, malas y pendientes. Se guarda en la misma fila, sin duplicar el registro. Lo firma " + sesionIdentidad() + ".";
+          campoNum("Qty rack", "m2QtyRack", g("qty rack"));
+          var inB = campoNum("Buenas", "m2Buenas", v[16]);
+          var inM = campoNum("Malas", "m2Malas", g("malas"));
+          var inP = campoNum("Pendientes", "m2Pendientes", g("pendientes"));
+          var sumLine = document.createElement("div"); sumLine.className = "hint"; sumLine.style.gridColumn = "1 / -1";
+          grid.appendChild(sumLine);
+          var qtyTotal = parseInt((g("QTY") || "0"), 10) || 0;
+          function actualizarSuma() {
+            var s = (parseInt(inB.value || "0", 10) || 0) + (parseInt(inM.value || "0", 10) || 0) + (parseInt(inP.value || "0", 10) || 0);
+            sumLine.textContent = "Buenas + Malas + Pendientes = " + s + " de QTY " + qtyTotal + (s === qtyTotal ? " ✓" : " — deben sumar el QTY");
+            sumLine.style.color = s === qtyTotal ? "var(--ok)" : "var(--bad)";
+          }
+          [inB, inM, inP].forEach(function (inp) { inp.addEventListener("input", actualizarSuma); });
+          actualizarSuma();
+          btnTexto = "Guardar contención";
+          camposGuardar = function () {
+            return [
+              { idx: 15, nombre: "Qty rack", val: valor("m2QtyRack") },
+              { idx: 16, nombre: "Buenas", val: valor("m2Buenas") },
+              { idx: 17, nombre: "Malas", val: valor("m2Malas") },
+              { idx: 18, nombre: "Pendientes", val: valor("m2Pendientes") }
+            ];
+          };
+        } else {
+          h.textContent = "Continuar: Análisis y cierre";
+          sub.textContent = "Completa el análisis y la disposición. Al poner la Fecha retrabajo terminado el registro se cierra solo. Se guarda en la misma fila, sin duplicar el registro. Lo firma " + sesionIdentidad() + ".";
+          campoTexto("1° por qué", "m3pq1", g("1 por que"));
+          campoTexto("2° por qué", "m3pq2", g("2 por que"));
+          campoTexto("3° por qué", "m3pq3", g("3 por que"));
+          campoTexto("4° por qué", "m3pq4", g("4 por que"));
+          campoTexto("5° por qué", "m3pq5", g("5 por que"));
+          campoSelect("Categoría del defecto", "m3Categoria", [
+            { v: "", t: "Seleccionar…" },
+            { v: "Mano de obra", t: "Mano de obra" },
+            { v: "Método", t: "Método" },
+            { v: "Máquina", t: "Máquina" },
+            { v: "Material", t: "Material" },
+            { v: "Medición", t: "Medición" },
+            { v: "Medio ambiente", t: "Medio ambiente" }
+          ], g("categoria del defecto"));
+          campoSelect("Almacén que origina el defecto", "m3AlmacenDefecto",
+            [{ v: "", t: "Seleccionar almacén…" }].concat(CATALOGOS.almacenes.map(function (a) { return { v: a.codigo, t: a.codigo + " — " + a.nombre }; })),
+            g("Almacen que origina el defecto"));
+          campoSelect("Estampa", "m3Estampa",
+            [{ v: "", t: "Seleccionar estampa…" }].concat(CATALOGOS.estampas.map(function (c) { return { v: c, t: c }; })),
+            g("Estampa"));
+          campoTexto("Operador", "m3Operador", g("Operador"));
+          campoArea("Comentarios", "m3Comentarios", g("comentarios"));
+          campoArea("Causa raíz", "m3CausaRaiz", g("Causa raiz"));
+          var wDis = document.createElement("div");
+          var labDis = document.createElement("label"); labDis.htmlFor = "edDisposicion"; labDis.textContent = "Disposición";
+          var selDis = document.createElement("select"); selDis.id = "edDisposicion";
+          ["", "Retrabajo", "Scrap", "Usar así", "Retornar"].forEach(function (o) {
+            var op = document.createElement("option"); op.value = o; op.textContent = o || "Seleccionar…"; selDis.appendChild(op);
+          });
+          var dispActual = g("Disposicion");
+          if (dispActual && ["Retrabajo", "Scrap", "Usar así", "Retornar"].indexOf(dispActual) < 0) {
+            var opX = document.createElement("option"); opX.value = dispActual; opX.textContent = dispActual; selDis.appendChild(opX);
+          }
+          selDis.value = dispActual || "";
+          wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
+          campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
+          campoNum("Buenas", "edDispBuenas", v[33]);
+          campoNum("Malas", "edDispMalas", g("malas 2"));
+          campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
+          campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
+          campoNum("Scrap", "edScrap", g("scrap"));
+          campoNum("Usar así", "edUsarAsi", g("usar asi"));
+          var wF = document.createElement("div");
+          var labF = document.createElement("label"); labF.htmlFor = "edFechaRetrabajo"; labF.textContent = "Fecha retrabajo terminado";
+          var inpF = document.createElement("input"); inpF.id = "edFechaRetrabajo"; inpF.type = "date";
+          var fAct = g("Fecha retrabajo terminado"); if (fAct) inpF.value = fAct.slice(0, 10);
+          wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF);
+          btnTexto = "Guardar análisis y cierre";
+          camposGuardar = function () {
+            return [
+              { idx: 20, nombre: "1 por que", val: valor("m3pq1") },
+              { idx: 21, nombre: "2 por que", val: valor("m3pq2") },
+              { idx: 22, nombre: "3 por que", val: valor("m3pq3") },
+              { idx: 23, nombre: "4 por que", val: valor("m3pq4") },
+              { idx: 24, nombre: "5 por que", val: valor("m3pq5") },
+              { idx: 25, nombre: "Categoría del defecto", val: valor("m3Categoria") },
+              { idx: 26, nombre: "Almacén que origina el defecto", val: valor("m3AlmacenDefecto") },
+              { idx: 27, nombre: "Estampa", val: valor("m3Estampa") },
+              { idx: 28, nombre: "Comentarios", val: valor("m3Comentarios") },
+              { idx: 29, nombre: "Operador", val: valor("m3Operador") },
+              { idx: 30, nombre: "Causa raíz", val: valor("m3CausaRaiz") },
+              { idx: 31, nombre: "Disposición", val: valor("edDisposicion") },
+              { idx: 32, nombre: "Qty recibida", val: valor("edQtyRecibida") },
+              { idx: 33, nombre: "Buenas", val: valor("edDispBuenas") },
+              { idx: 34, nombre: "Malas", val: valor("edDispMalas") },
+              { idx: 35, nombre: "Pendientes", val: valor("edDispPendientes") },
+              { idx: 36, nombre: "Retrabajos", val: valor("edRetrabajos") },
+              { idx: 37, nombre: "Scrap", val: valor("edScrap") },
+              { idx: 38, nombre: "Usar así", val: valor("edUsarAsi") },
+              { idx: 39, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
+            ];
+          };
+        }
+        ed.appendChild(h); ed.appendChild(sub); ed.appendChild(grid);
+        var filaBtns = document.createElement("div"); filaBtns.className = "row"; filaBtns.style.marginTop = "12px";
+        var btnG = document.createElement("button"); btnG.type = "button"; btnG.className = "primary"; btnG.textContent = btnTexto;
+        var btnC = document.createElement("button"); btnC.type = "button"; btnC.textContent = "Cancelar";
+        btnC.addEventListener("click", function () { ed.remove(); });
+        btnG.addEventListener("click", function () {
+          var etiqueta = sig === 2 ? "Contención guardada" : "Análisis y cierre guardados";
+          if (sig === 3 && (valor("edFechaRetrabajo") || "").trim()) etiqueta += ". Registro cerrado";
+          guardarCambiosEnFila(r, btnG, camposGuardar(), btnTexto, etiqueta);
+        });
+        filaBtns.appendChild(btnG); filaBtns.appendChild(btnC);
+        ed.appendChild(filaBtns);
+        var m = document.createElement("div"); m.className = "msg"; m.id = "edMsg"; m.setAttribute("role", "status");
+        ed.appendChild(m);
+        var qr = detalle.querySelector(".qrbox");
+        if (qr) detalle.insertBefore(ed, qr); else detalle.appendChild(ed);
       }
 
       $("form").addEventListener("submit", function (ev) {
