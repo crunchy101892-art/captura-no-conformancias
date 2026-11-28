@@ -265,19 +265,36 @@
         border-radius: 12px; border: 1px solid var(--primary);
         background: var(--primary); color: #fff; padding: 10px 14px; text-decoration: none;
       }
-      /* Etiqueta QR 5x7 para imprimir (solo se ve al imprimir) */
+      /* Etiqueta QR 7x10 cm para imprimir, con el diseño de la ficha de
+         calidad (banda azul, tarjetas grises, títulos azules). Solo se ve
+         al imprimir. */
       #etiqueta-impresion { display: none; }
-      .etq-titulo { font-size: 22pt; font-weight: 700; text-align: center; margin-bottom: 10pt; }
-      .etq-qr { display: block; width: 2.4in; height: 2.4in; margin: 0 auto 12pt; }
-      .etq-detalle { width: 100%; border-collapse: collapse; font-size: 12pt; }
-      .etq-detalle th, .etq-detalle td { border: 1px solid #999; padding: 5pt 7pt; text-align: left; vertical-align: top; }
-      .etq-detalle th { width: 32%; background: #eee; }
-      .etq-texto { margin-top: 10pt; font-size: 9pt; word-break: break-all; color: #555; }
-      @page { size: 5in 7in; margin: 0.4in; }
+      #etiqueta-impresion, #etiqueta-impresion * { box-sizing: border-box; }
+      #etiqueta-impresion .etq { width: 70mm; font-family: Arial, Helvetica, sans-serif; color: #111; }
+      #etiqueta-impresion .etq-head { background: #1D4ED8; color: #fff; padding: 3mm 3.5mm; }
+      #etiqueta-impresion .etq-headrow { display: flex; justify-content: space-between; align-items: flex-start; }
+      #etiqueta-impresion .etq-head h1 { font-size: 13pt; font-weight: 800; margin: 0; letter-spacing: .2pt; }
+      #etiqueta-impresion .etq-head p { font-size: 6.5pt; color: #BFDBFE; margin: 1mm 0 0; }
+      #etiqueta-impresion .etq-pill { background: #F59E0B; color: #08264D; font-weight: 800; font-size: 8pt; border-radius: 3mm; padding: 1.5mm 3mm; text-align: center; white-space: nowrap; }
+      #etiqueta-impresion .etq-pill.cerrada { background: #16A34A; color: #fff; }
+      #etiqueta-impresion .etq-fila { color: #fff; font-size: 7pt; text-align: center; margin-top: 1mm; }
+      #etiqueta-impresion .etq-card { background: #F1F5F9; border: .2mm solid #E2E8F0; border-radius: 2mm; padding: 2mm 3mm; margin-top: 2mm; }
+      #etiqueta-impresion .etq-sec { color: #1D4ED8; font-size: 8pt; font-weight: 800; margin-bottom: 1.5mm; }
+      #etiqueta-impresion .etq-cols { display: flex; gap: 2mm; }
+      #etiqueta-impresion .etq-col { flex: 1; min-width: 0; }
+      #etiqueta-impresion .etq-f { margin-top: 1.5mm; }
+      #etiqueta-impresion .etq-f:first-child { margin-top: 0; }
+      #etiqueta-impresion .etq-l { font-size: 5.5pt; color: #64748B; text-transform: uppercase; }
+      #etiqueta-impresion .etq-v { font-size: 8.5pt; font-weight: 700; word-break: break-word; }
+      #etiqueta-impresion .etq-qr { width: 22mm; flex: none; }
+      #etiqueta-impresion .etq-qrimg { width: 22mm; height: 22mm; display: block; margin-top: 1mm; }
+      #etiqueta-impresion .etq-foot { margin-top: 2mm; text-align: center; font-size: 6.5pt; color: #64748B; text-transform: uppercase; letter-spacing: .3pt; }
+      @page { size: 70mm 100mm; margin: 0; }
       @media print {
-        body * { visibility: hidden; }
-        #etiqueta-impresion, #etiqueta-impresion * { visibility: visible; }
-        #etiqueta-impresion { display: block !important; position: absolute; left: 0; top: 0; width: 100%; }
+        html, body { margin: 0 !important; padding: 0 !important; }
+        body > * { display: none !important; }
+        #etiqueta-impresion { display: block !important; }
+        #etiqueta-impresion * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       }
       /* Asistente IA (chat) */
       .chat-q, .chat-a { border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: .92rem; white-space: pre-wrap; }
@@ -735,7 +752,7 @@
       </button>
     </nav>
 
-    <!-- Etiqueta QR 5x7 para imprimir: se llena al tocar «Imprimir PDF del QR» y solo se ve al imprimir -->
+    <!-- Etiqueta QR 7x10 cm para imprimir: se llena al tocar «Imprimir etiqueta» y solo se ve al imprimir -->
     <div id="etiqueta-impresion" aria-hidden="true"></div>
 
     <div id="loginOverlay" class="login-overlay" style="display:none">
@@ -1136,7 +1153,7 @@
           a.click();
         });
         var imp = document.createElement("button");
-        imp.type = "button"; imp.textContent = "Imprimir PDF del QR (5×7)"; imp.className = "btnqr btnimp";
+        imp.type = "button"; imp.textContent = "Imprimir etiqueta (7×10 cm)"; imp.className = "btnqr btnimp";
         imp.addEventListener("click", function () { imprimirEtiquetaQR(valores, fila, texto); });
         box.appendChild(kicker); box.appendChild(titulo); box.appendChild(sub); box.appendChild(canvas); box.appendChild(cap); box.appendChild(dl); box.appendChild(imp);
         if (!dibujarQR(canvas, texto)) {
@@ -1149,41 +1166,76 @@
           return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
         });
       }
-      /* Imprime la etiqueta del QR en PDF de 5x7 in con los detalles del registro.
+      /* Imprime la etiqueta del QR en PDF de 7x10 cm con el diseño de la
+         ficha de calidad (banda azul, tarjetas grises, títulos azules).
          Llena la sección oculta #etiqueta-impresion y abre el diálogo de
-         impresión: ahí se elige «Guardar como PDF» y la hoja sale en 5x7 in. */
+         impresión: ahí se elige «Guardar como PDF» y sale en UNA hoja.
+         El QR se espera a que cargue como imagen antes de imprimir, para
+         que no salga el cuadro vacío. */
       function imprimirEtiquetaQR(valores, fila, texto) {
         var g = function (n) { return valores[COLUMNAS.indexOf(n)] || ""; };
         var almacen = g("almacen origen")
           ? (g("almacen origen") + (g("nombre almacen") ? " — " + g("nombre almacen") : ""))
           : g("nombre almacen");
-        var detalle = [
-          ["Orden", g("Orden") || "(sin orden)"],
-          ["Número de parte", g("numero de parte")],
-          ["QTY", g("QTY")],
-          ["No conformancia", g("No conformancia")],
-          ["Fecha etiqueta", g("Fecha etiqueta")],
-          ["Inspector", g("Inspector")],
-          ["Almacén origen", almacen],
-          ["Disposición", g("Disposicion")],
-          ["Fecha captura", g("captura")],
-          ["Fila en tblRegistros", fila || ""]
-        ];
+        var cerrada = !!(g("Fecha retrabajo terminado") || "");
+        var disp = g("Disposicion") || "Pendiente";
+        /* Contención por índice numérico: en COLUMNAS hay dos «buenas»
+           (16 Contención y 33 Disposición); indexOf("buenas") daría la 33. */
+        var buenasC = valores[16] || "";
+        var malasC = valores[17] || "";
+        var pendC = valores[18] || "";
         var qrImg = "";
         if (window.QRious) {
           var c2 = document.createElement("canvas");
           new QRious({ element: c2, value: texto, size: 400, level: "M" });
           qrImg = c2.toDataURL("image/png");
         }
-        var html = "<div class='etq-titulo'>No Conformancia — QR de seguimiento</div>";
-        if (qrImg) html += "<img class='etq-qr' src='" + qrImg + "' alt='QR de seguimiento' />";
-        html += "<table class='etq-detalle'>";
-        detalle.forEach(function (f) {
-          if (f[1] !== "") html += "<tr><th>" + escapeHtml(f[0]) + "</th><td>" + escapeHtml(f[1]) + "</td></tr>";
-        });
-        html += "</table><div class='etq-texto'>" + escapeHtml(texto) + "</div>";
-        $("etiqueta-impresion").innerHTML = html;
-        window.print();
+        var campo = function (etq, valor) {
+          return "<div class='etq-f'><div class='etq-l'>" + escapeHtml(etq) +
+            "</div><div class='etq-v'>" + escapeHtml(valor) + "</div></div>";
+        };
+        var html = "<div class='etq'>" +
+          "<div class='etq-head'><div class='etq-headrow'><div>" +
+          "<h1>NO CONFORMANCIA</h1><p>DIRECCIÓN DE CONTROL DE CALIDAD</p></div>" +
+          "<div><div class='etq-pill" + (cerrada ? " cerrada" : "") + "'>" +
+          (cerrada ? "CERRADA" : "ABIERTA") + "</div>" +
+          "<div class='etq-fila'>Fila " + escapeHtml(fila || "") + "</div></div>" +
+          "</div></div>" +
+          "<div class='etq-card'><div class='etq-sec'>DATOS GENERALES</div><div class='etq-cols'>" +
+          "<div class='etq-col'>" + campo("Orden", g("Orden") || "(sin orden)") +
+          campo("Número de parte", g("numero de parte")) + campo("QTY", g("QTY")) + "</div>" +
+          "<div class='etq-col'>" + campo("Fecha etiqueta", g("Fecha etiqueta")) +
+          campo("Inspector", g("Inspector")) + campo("Almacén origen", almacen) + "</div>";
+        if (qrImg) {
+          html += "<div class='etq-qr'><div class='etq-l'>QR DE SEGUIMIENTO</div>" +
+            "<img class='etq-qrimg' src='" + qrImg + "' alt='QR de seguimiento' /></div>";
+        }
+        html += "</div></div>" +
+          "<div class='etq-card'><div class='etq-sec'>DEFECTO Y DISPOSICIÓN</div><div class='etq-cols'>" +
+          "<div class='etq-col'>" + campo("Tipo de defecto", g("Tipo de orden")) +
+          campo("Defecto", g("No conformancia")) + "</div>" +
+          "<div class='etq-col'>" + campo("Disposición", disp) +
+          campo("Fecha captura", g("captura")) + "</div></div></div>" +
+          "<div class='etq-card'><div class='etq-sec'>CONTENCIÓN</div><div class='etq-cols'>" +
+          "<div class='etq-col'>" + campo("Cantidad total", g("QTY")) + "</div>" +
+          "<div class='etq-col'>" + campo("Pendientes", pendC === "" ? "—" : pendC) + "</div>" +
+          "<div class='etq-col'>" + campo("Buenas", buenasC === "" ? "—" : buenasC) + "</div>" +
+          "<div class='etq-col'>" + campo("Malas", malasC === "" ? "—" : malasC) + "</div>" +
+          "</div></div>" +
+          "<div class='etq-foot'>Trazabilidad digital · QR de seguimiento</div>" +
+          "</div>";
+        var host = $("etiqueta-impresion");
+        host.innerHTML = html;
+        var ya = false;
+        var imprimir = function () {
+          if (ya) return; ya = true;
+          setTimeout(function () { window.print(); }, 60);
+        };
+        var img = host.querySelector(".etq-qrimg");
+        if (img) {
+          if (img.complete && img.naturalWidth > 0) imprimir();
+          else { img.onload = imprimir; img.onerror = imprimir; setTimeout(imprimir, 1500); }
+        } else imprimir();
       }
       /* ---------- Consultar registros de la hoja (leerRegistros) ---------- */
       var todosRegistros = []; // [{fila, valores:[41 en orden de COLUMNAS]}]
