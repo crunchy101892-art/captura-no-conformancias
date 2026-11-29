@@ -285,6 +285,49 @@
       .sec-titulo { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 10px; }
       .sec-titulo h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
       .sec-titulo a { color: var(--primary); font-weight: 600; font-size: .92rem; text-decoration: none; cursor: pointer; }
+      /* Menú lateral (☰) como la app de Muse */
+      header.top .menu-btn {
+        flex: none; width: 36px; height: 36px; border-radius: 50%;
+        background: rgba(255, 255, 255, .22); border: 1px solid rgba(255,255,255,.25);
+        color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      }
+      .menu-fondo { position: fixed; inset: 0; z-index: 50; background: rgba(16, 28, 43, .55); }
+      .menu-lateral {
+        position: fixed; top: 0; left: 0; bottom: 0; z-index: 51; width: 280px; max-width: 85vw;
+        background: var(--card); color: var(--ink); box-shadow: 0 8px 30px rgba(0,0,0,.25);
+        transform: translateX(-105%); transition: transform .2s ease; display: flex; flex-direction: column; padding: 8px 0;
+      }
+      .menu-lateral.abierto { transform: translateX(0); }
+      .menu-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+      .menu-head button { background: none; border: none; font-size: 1.1rem; color: var(--ink-mute); cursor: pointer; padding: 4px 8px; }
+      .menu-item {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        width: 100%; text-align: left; padding: 14px 16px; background: none; border: none;
+        font: inherit; font-size: 1rem; color: var(--ink); cursor: pointer; border-bottom: 1px solid var(--line);
+      }
+      .menu-item:active { background: var(--primary-container); }
+      .menu-count { background: var(--primary-container); color: var(--on-primary-container); font-weight: 700; font-size: .85rem; border-radius: 999px; padding: 2px 9px; }
+      /* Tableros compactos como la app: acordeones y Lo que más se repite */
+      .tab-acordeon { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; background: var(--card); }
+      .tab-acordeon > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; font-weight: 700; font-size: 1.05rem; }
+      .tab-acordeon > summary::-webkit-details-marker { display: none; }
+      .tab-acordeon > summary::after { content: "▸"; color: var(--ink-mute); font-size: 1.1rem; }
+      .tab-acordeon[open] > summary::after { content: "▾"; }
+      .tab-acordeon .acordeon-cuerpo { padding: 0 14px 14px; }
+      .tab-acordeon .chart-box { margin-bottom: 4px; height: 220px; }
+      .tab-acordeon .chart-box.alta { height: 240px; }
+      .repite { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+      .repite-fila { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font: inherit; cursor: pointer; color: var(--ink); }
+      .repite-fila .repite-etiqueta { flex: none; font-size: .82rem; font-weight: 700; color: var(--ink-mute); width: 108px; }
+      .repite-fila .repite-valor { flex: 1; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .repite-fila .repite-casos { flex: none; font-size: .85rem; color: var(--ink-soft); }
+      .repite-fila.sin-datos { cursor: default; }
+      .repite-fila.sin-datos .repite-valor { font-weight: 400; color: var(--ink-mute); }
+      .repite-fila.filtro-activo { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--primary-container); }
+      /* Catálogos (solo para ver) */
+      .cat-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+      .cat-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+      .cat-item small { color: var(--ink-mute); }
       /* Detalle */
       .det-folio { font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--ink-mute); }
       .det-titulo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -414,12 +457,24 @@
   <body>
     <header class="top">
       <div class="wrap">
+        <button type="button" class="menu-btn" id="btnMenu" title="Menú"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <span class="shield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
         <h1 id="tituloVista">Inicio</h1>
         <button type="button" class="tema-btn" id="btnTema" title="Cambiar color"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
         <button type="button" class="avatar" id="avatarSesion" title="Mi perfil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></button>
       </div>
     </header>
+
+    <div id="menuFondo" class="menu-fondo" style="display:none"></div>
+    <aside id="menuLateral" class="menu-lateral" aria-label="Menú">
+      <div class="menu-head"><b>Menú</b><button type="button" id="btnCerrarMenu" title="Cerrar">✕</button></div>
+      <button type="button" class="menu-item" data-menu="registros">Registros <span class="menu-count" id="menuCntRegistros">0</span></button>
+      <button type="button" class="menu-item" data-menu="nocerrados">No cerrados <span class="menu-count" id="menuCntAbiertos">0</span></button>
+      <button type="button" class="menu-item" data-menu="tableros">Tableros</button>
+      <button type="button" class="menu-item" data-menu="catalogos">Catálogos</button>
+      <button type="button" class="menu-item" data-menu="captura">Nueva captura</button>
+      <button type="button" class="menu-item" data-menu="perfil">Mi perfil</button>
+    </aside>
 
     <main>
       <!-- INICIO -->
@@ -781,7 +836,13 @@
             <div class="stat" data-kpi="pendientes"><div class="stat-head"><div class="stat-label">Pendientes</div></div><div class="stat-num"><span id="kpiPendientes">0</span></div></div>
           </div>
           <p class="sub" id="msgTableros">Cargando registros…</p>
-          <div class="filtros-tab">
+          <div class="sec-titulo"><h3>Lo que más se repite</h3></div>
+          <div class="repite" id="repiteTableros"></div>
+          <div class="row" style="margin-bottom:10px">
+            <button type="button" class="fpill" id="btnToggleFiltrosTab">Filtros ▾</button>
+            <button type="button" class="fpill" id="btnLimpiarFiltrosTab">Limpiar filtros</button>
+          </div>
+          <div class="filtros-tab" id="filtrosTab" style="display:none">
             <label>Año
               <select id="fltAnio"><option value="todos">Todos</option></select>
             </label>
@@ -839,56 +900,124 @@
             <label>Causa raíz
               <select id="fltCausa"><option value="todos">Todas</option></select>
             </label>
-            <button type="button" class="fpill" id="btnLimpiarFiltrosTab">Limpiar filtros</button>
           </div>
-          <div class="sec-titulo"><h3>Defectos en el tiempo</h3></div>
-          <div class="filtros">
-            <button type="button" class="fpill tpill activo" data-periodo="dia">Día</button>
-            <button type="button" class="fpill tpill" data-periodo="semana">Semana</button>
-            <button type="button" class="fpill tpill" data-periodo="mes">Mes</button>
-            <button type="button" class="fpill tpill" data-periodo="anio">Año</button>
+          <details class="tab-acordeon" open>
+            <summary>Defectos en el tiempo</summary>
+            <div class="acordeon-cuerpo">
+              <div class="filtros">
+                <button type="button" class="fpill tpill activo" data-periodo="dia">Día</button>
+                <button type="button" class="fpill tpill" data-periodo="semana">Semana</button>
+                <button type="button" class="fpill tpill" data-periodo="mes">Mes</button>
+                <button type="button" class="fpill tpill" data-periodo="anio">Año</button>
+              </div>
+              <div class="chart-box chart-box-scroll"><div class="chart-scroll-inner" id="wrapTiempo"><canvas id="chTiempo"></canvas></div></div>
+            </div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por número de parte</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box alta"><canvas id="chParte"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por no conformancia</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box alta"><canvas id="chDefecto"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por causa raíz</summary>
+            <div class="acordeon-cuerpo">
+              <div class="chart-box alta"><canvas id="chCausa"></canvas></div>
+              <p class="chart-vacio" id="vacioCausa" style="display:none">Todavía no hay registros con causa raíz.</p>
+            </div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por dueño de estampa (operador)</summary>
+            <div class="acordeon-cuerpo">
+              <div class="chart-box alta"><canvas id="chOperador"></canvas></div>
+              <p class="chart-vacio" id="vacioOperador" style="display:none">Todavía no hay registros con operador (dueño de la estampa).</p>
+            </div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por estampa</summary>
+            <div class="acordeon-cuerpo">
+              <div class="chart-box alta"><canvas id="chEstampa"></canvas></div>
+              <p class="chart-vacio" id="vacioEstampa" style="display:none">Todavía no hay registros con estampa.</p>
+            </div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Cantidades de disposición</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box"><canvas id="chDisposicion"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Buenas y malas (%)</summary>
+            <div class="acordeon-cuerpo">
+              <p class="sub" id="notaContencionPct">% sobre el QTY total. Usa el filtro de Orden de arriba para ver una sola OC.</p>
+              <div class="chart-box"><canvas id="chContencionPct"></canvas></div>
+              <p class="chart-vacio" id="vacioContencionPct" style="display:none">Todavía no hay buenas o malas capturadas en contención.</p>
+            </div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Pendientes por sortear</summary>
+            <div class="acordeon-cuerpo">
+              <div class="chart-box alta"><canvas id="chPendientes"></canvas></div>
+              <p class="chart-vacio" id="vacioPendientes" style="display:none">No hay pendientes por sortear.</p>
+            </div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por tipo de orden</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box"><canvas id="chTipoOrden"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por categoría del defecto</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box"><canvas id="chCategoria"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por inspector</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box alta"><canvas id="chInspector"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por disposición final (registros)</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box"><canvas id="chPorDisposicion"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Estado de cierre</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box"><canvas id="chCierre"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Avance y completitud</summary>
+            <div class="acordeon-cuerpo">
+              <div class="chart-box"><canvas id="chAvance"></canvas></div>
+              <p class="sub" id="notaAvance"></p>
+            </div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por almacén origen</summary>
+            <div class="acordeon-cuerpo"><div class="chart-box alta"><canvas id="chAlmOrigen"></canvas></div></div>
+          </details>
+          <details class="tab-acordeon">
+            <summary>Por almacén que origina el defecto</summary>
+            <div class="acordeon-cuerpo">
+              <div class="chart-box alta"><canvas id="chAlmDefecto"></canvas></div>
+              <p class="chart-vacio" id="vacioAlmDefecto" style="display:none">Todavía no hay registros con almacén que origina el defecto.</p>
+            </div>
+          </details>
+        </section>
+      </div>
+      <!-- CATÁLOGOS -->
+      <div id="vista-catalogos" class="vista">
+        <section class="card">
+          <h2>Catálogos</h2>
+          <p class="sub">Los valores que se usan al capturar. Solo para ver.</p>
+          <div class="filtros" id="catTabs">
+            <button type="button" class="fpill activo" data-cat="inspectores">Inspectores (<span id="catCntInsp">0</span>)</button>
+            <button type="button" class="fpill" data-cat="almacenes">Almacenes (<span id="catCntAlm">0</span>)</button>
+            <button type="button" class="fpill" data-cat="partes">Números de parte (<span id="catCntPartes">0</span>)</button>
+            <button type="button" class="fpill" data-cat="noConformancias">No conformancias (<span id="catCntNC">0</span>)</button>
+            <button type="button" class="fpill" data-cat="estampas">Estampas (<span id="catCntEst">0</span>)</button>
           </div>
-          <div class="chart-box chart-box-scroll"><div class="chart-scroll-inner" id="wrapTiempo"><canvas id="chTiempo"></canvas></div></div>
-          <div class="sec-titulo"><h3>Por número de parte</h3></div>
-          <div class="chart-box alta"><canvas id="chParte"></canvas></div>
-          <div class="sec-titulo"><h3>Por no conformancia</h3></div>
-          <div class="chart-box alta"><canvas id="chDefecto"></canvas></div>
-          <div class="sec-titulo"><h3>Por causa raíz</h3></div>
-          <div class="chart-box alta"><canvas id="chCausa"></canvas></div>
-          <p class="chart-vacio" id="vacioCausa" style="display:none">Todavía no hay registros con causa raíz.</p>
-          <div class="sec-titulo"><h3>Por dueño de estampa (operador)</h3></div>
-          <div class="chart-box alta"><canvas id="chOperador"></canvas></div>
-          <p class="chart-vacio" id="vacioOperador" style="display:none">Todavía no hay registros con operador (dueño de la estampa).</p>
-          <div class="sec-titulo"><h3>Por estampa</h3></div>
-          <div class="chart-box alta"><canvas id="chEstampa"></canvas></div>
-          <p class="chart-vacio" id="vacioEstampa" style="display:none">Todavía no hay registros con estampa.</p>
-          <div class="sec-titulo"><h3>Cantidades de disposición</h3></div>
-          <div class="chart-box"><canvas id="chDisposicion"></canvas></div>
-          <div class="sec-titulo"><h3>Buenas y malas (%)</h3></div>
-          <p class="sub" id="notaContencionPct">% sobre el QTY total. Usa el filtro de Orden de arriba para ver una sola OC.</p>
-          <div class="chart-box"><canvas id="chContencionPct"></canvas></div>
-          <p class="chart-vacio" id="vacioContencionPct" style="display:none">Todavía no hay buenas o malas capturadas en contención.</p>
-          <div class="sec-titulo"><h3>Pendientes por sortear</h3></div>
-          <div class="chart-box alta"><canvas id="chPendientes"></canvas></div>
-          <p class="chart-vacio" id="vacioPendientes" style="display:none">No hay pendientes por sortear.</p>
-          <div class="sec-titulo"><h3>Por tipo de orden</h3></div>
-          <div class="chart-box"><canvas id="chTipoOrden"></canvas></div>
-          <div class="sec-titulo"><h3>Por categoría del defecto</h3></div>
-          <div class="chart-box"><canvas id="chCategoria"></canvas></div>
-          <div class="sec-titulo"><h3>Por inspector</h3></div>
-          <div class="chart-box alta"><canvas id="chInspector"></canvas></div>
-          <div class="sec-titulo"><h3>Por disposición final (registros)</h3></div>
-          <div class="chart-box"><canvas id="chPorDisposicion"></canvas></div>
-          <div class="sec-titulo"><h3>Estado de cierre</h3></div>
-          <div class="chart-box"><canvas id="chCierre"></canvas></div>
-          <div class="sec-titulo"><h3>Avance y completitud</h3></div>
-          <div class="chart-box"><canvas id="chAvance"></canvas></div>
-          <p class="sub" id="notaAvance"></p>
-          <div class="sec-titulo"><h3>Por almacén origen</h3></div>
-          <div class="chart-box alta"><canvas id="chAlmOrigen"></canvas></div>
-          <div class="sec-titulo"><h3>Por almacén que origina el defecto</h3></div>
-          <div class="chart-box alta"><canvas id="chAlmDefecto"></canvas></div>
-          <p class="chart-vacio" id="vacioAlmDefecto" style="display:none">Todavía no hay registros con almacén que origina el defecto.</p>
+          <div class="searchbox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="buscarCatalogo" placeholder="Buscar en el catálogo…" autocomplete="off" />
+          </div>
+          <div class="cat-lista" id="listaCatalogo"></div>
         </section>
       </div>
     </main>
@@ -1472,6 +1601,8 @@
         $("cntTodos").textContent = todosRegistros.length;
         $("cntAbiertas").textContent = nAbiertas;
         $("cntCerradas").textContent = todosRegistros.length - nAbiertas;
+        var mcR = $("menuCntRegistros"); if (mcR) mcR.textContent = todosRegistros.length;
+        var mcA = $("menuCntAbiertos"); if (mcA) mcA.textContent = nAbiertas;
         if (!registrosCargados) {
           lista.innerHTML = "<p class='sub' style='margin:0'>Todavía no cargas los registros de la hoja.</p>";
           return;
@@ -1737,7 +1868,7 @@
         document.querySelectorAll(".navinf button").forEach(function (b) {
           b.classList.toggle("activo", b.dataset.vista === nombre);
         });
-        var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar", asistente: "Asistente", tableros: "Tableros" };
+        var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar", asistente: "Asistente", tableros: "Tableros", catalogos: "Catálogos" };
         $("tituloVista").textContent = titulos[nombre] || "Captura de No Conformancias";
         if (nombre === "tableros") pintarTableros();
         if (nombre === "captura" && typeof mostrarPaso === "function") mostrarPaso(1);
@@ -1749,12 +1880,77 @@
       $("btnNuevaCaptura").addEventListener("click", function () { mostrarVista("captura"); });
       $("lnkVerTodos").addEventListener("click", function () { mostrarVista("consultar"); });
 
+      /* ---------- Menú lateral (☰) ---------- */
+      function abrirMenu() {
+        $("menuLateral").classList.add("abierto");
+        $("menuFondo").style.display = "block";
+      }
+      function cerrarMenu() {
+        $("menuLateral").classList.remove("abierto");
+        $("menuFondo").style.display = "none";
+      }
+      $("btnMenu").addEventListener("click", abrirMenu);
+      $("btnCerrarMenu").addEventListener("click", cerrarMenu);
+      $("menuFondo").addEventListener("click", cerrarMenu);
+      document.querySelectorAll(".menu-item").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var m = b.dataset.menu;
+          cerrarMenu();
+          if (m === "registros" || m === "nocerrados") {
+            filtroEstado = m === "nocerrados" ? "abiertas" : "todos";
+            var bq = $("buscarRegistros"); if (bq) bq.value = "";
+            document.querySelectorAll("#vista-consultar .fpill").forEach(function (x) { x.classList.toggle("activo", x.dataset.filtro === filtroEstado); });
+            if (registrosCargados) pintarTodosRegistros();
+            mostrarVista("consultar");
+          } else if (m === "tableros") {
+            mostrarVista("tableros");
+          } else if (m === "catalogos") {
+            pintarCatalogos();
+            mostrarVista("catalogos");
+          } else if (m === "captura") {
+            mostrarVista("captura");
+          } else if (m === "perfil") {
+            mostrarPerfil();
+          }
+        });
+      });
+
+      /* ---------- Catálogos (solo para ver) ---------- */
+      var catActual = "inspectores";
+      function textoCatalogo(cat, v) {
+        if (cat === "inspectores") return v.nombre + (v.locacion ? " · " + v.locacion : "");
+        if (cat === "almacenes") return v.codigo + " — " + v.nombre;
+        return String(v);
+      }
+      function pintarCatalogos() {
+        var c = CATALOGOS[catActual] || [];
+        var q = ($("buscarCatalogo").value || "").trim().toLowerCase();
+        var lista = $("listaCatalogo");
+        var filtrados = c.filter(function (v) { return !q || textoCatalogo(catActual, v).toLowerCase().indexOf(q) >= 0; });
+        lista.innerHTML = filtrados.length
+          ? filtrados.map(function (v) { return '<div class="cat-item">' + escHtmlTab(textoCatalogo(catActual, v)) + '</div>'; }).join("")
+          : '<p class="sub">No hay valores que coincidan con la búsqueda.</p>';
+        $("catCntInsp").textContent = CATALOGOS.inspectores.length;
+        $("catCntAlm").textContent = CATALOGOS.almacenes.length;
+        $("catCntPartes").textContent = CATALOGOS.partes.length;
+        $("catCntNC").textContent = CATALOGOS.noConformancias.length;
+        $("catCntEst").textContent = CATALOGOS.estampas.length;
+      }
+      document.querySelectorAll("#catTabs .fpill").forEach(function (b) {
+        b.addEventListener("click", function () {
+          catActual = b.dataset.cat;
+          document.querySelectorAll("#catTabs .fpill").forEach(function (x) { x.classList.toggle("activo", x === b); });
+          pintarCatalogos();
+        });
+      });
+      $("buscarCatalogo").addEventListener("input", pintarCatalogos);
+
       /* ---------- Tableros (gráficas con Chart.js) ---------- */
       var chartsTableros = {};
       var periodoTableros = "dia";
       /* Filtros tipo Power BI de Tableros: año, mes, día de la semana y
          tipo de orden. Filtran todas las gráficas y los contadores. */
-      var filtroTab = { anio: "todos", mes: "todos", diaSem: "todos", tipo: "todos", oc: "todos", defecto: "todos", almOrigen: "todos", almDefecto: "todos", parte: "todos", causa: "todos", kpi: null };
+      var filtroTab = { anio: "todos", mes: "todos", diaSem: "todos", tipo: "todos", oc: "todos", defecto: "todos", almOrigen: "todos", almDefecto: "todos", parte: "todos", causa: "todos", operador: "todos", kpi: null };
       function registrosFiltradosTab() {
         return todosRegistros.filter(function (r) {
           var v = r.valores;
@@ -1769,6 +1965,7 @@
           if (filtroTab.almDefecto !== "todos" && (v[indiceCol("Almacen que origina el defecto")] || "").trim() !== filtroTab.almDefecto) return false;
           if (filtroTab.parte !== "todos" && (v[indiceCol("numero de parte")] || "").trim() !== filtroTab.parte) return false;
           if (filtroTab.causa !== "todos" && (v[indiceCol("Causa raiz")] || "").trim() !== filtroTab.causa) return false;
+          if (filtroTab.operador !== "todos" && (v[indiceCol("Operador")] || "").trim() !== filtroTab.operador) return false;
           if (filtroTab.kpi === "abiertas" && estaCerrada(v)) return false;
           if (filtroTab.kpi === "cerradas" && !estaCerrada(v)) return false;
           if (filtroTab.kpi === "buenas" && numTab(v[33]) <= 0) return false;
@@ -1967,6 +2164,36 @@
           }
         });
       }
+      /* Lo que más se repite (como la app): el valor con más casos de
+         no conformancia, número de parte, operador y almacén origen.
+         Tocar una fila filtra por ese valor; tocarla otra vez lo quita. */
+      function pintarRepiteTab(regs) {
+        var cont = $("repiteTableros");
+        if (!cont) return;
+        var total = regs.length;
+        var g = function (v, n) { return (v[indiceCol(n)] || "").trim(); };
+        var mapaAlm = mapaNombresAlmTab();
+        var filas = [
+          { etiqueta: "No conformancia", campo: "No conformancia", clave: "defecto" },
+          { etiqueta: "Número de parte", campo: "numero de parte", clave: "parte" },
+          { etiqueta: "Operador", campo: "Operador", clave: "operador" },
+          { etiqueta: "Almacén origen", campo: "almacen origen", clave: "almOrigen" }
+        ];
+        var html = "";
+        filas.forEach(function (f) {
+          var top = topTab(contarTab(regs, function (r) { return g(r.valores, f.campo); }), 1)[0];
+          var valor = top ? top[0] : "";
+          var casos = top ? top[1] : 0;
+          var pct = total ? (Math.round(casos / total * 1000) / 10) : 0;
+          var mostrar = f.clave === "almOrigen" ? (mapaAlm[valor] || valor) : valor;
+          if (!valor) {
+            html += '<div class="repite-fila sin-datos"><span class="repite-etiqueta">' + escHtmlTab(f.etiqueta) + '</span><span class="repite-valor">Sin datos en este periodo</span><span class="repite-casos"></span></div>';
+          } else {
+            html += '<button type="button" class="repite-fila' + (filtroTab[f.clave] !== "todos" ? ' filtro-activo' : '') + '" data-repite-clave="' + f.clave + '" data-repite-valor="' + escHtmlTab(valor) + '"><span class="repite-etiqueta">' + escHtmlTab(f.etiqueta) + '</span><span class="repite-valor">' + escHtmlTab(mostrar) + '</span><span class="repite-casos">' + casos + ' caso' + (casos === 1 ? '' : 's') + ' · ' + pct + '%</span></button>';
+          }
+        });
+        cont.innerHTML = html;
+      }
       function pintarTableros() {
         var regsTab = registrosFiltradosTab();
         var totalRegsTab = todosRegistros.length;
@@ -2002,15 +2229,16 @@
         document.querySelectorAll("#vista-tableros .stat[data-kpi]").forEach(function (el) {
           el.classList.toggle("activo", filtroTab.kpi !== null && el.dataset.kpi === filtroTab.kpi);
         });
+        pintarRepiteTab(regsTab);
         pintarTiempoTab();
-        var porParte = topTab(contarTab(regsTab, function (r) { return g(r.valores, "numero de parte"); }));
+        var porParte = topTab(contarTab(regsTab, function (r) { return g(r.valores, "numero de parte"); }), 5);
         dibujarTab("chParte", barraHTab(porParte.map(function (p) { return p[0]; }), porParte.map(function (p) { return p[1]; })));
-        var porDefecto = topTab(contarTab(regsTab, function (r) { return g(r.valores, "No conformancia"); }));
+        var porDefecto = topTab(contarTab(regsTab, function (r) { return g(r.valores, "No conformancia"); }), 5);
         dibujarTab("chDefecto", barraHTab(porDefecto.map(function (p) { return p[0]; }), porDefecto.map(function (p) { return p[1]; })));
-        var porCausa = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Causa raiz"); }));
+        var porCausa = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Causa raiz"); }), 5);
         dibujarTab("chCausa", barraHTab(porCausa.map(function (p) { return p[0]; }), porCausa.map(function (p) { return p[1]; })));
         $("vacioCausa").style.display = porCausa.length ? "none" : "block";
-        var porOperador = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Operador"); }));
+        var porOperador = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Operador"); }), 5);
         dibujarTab("chOperador", barraHTab(porOperador.map(function (p) { return p[0]; }), porOperador.map(function (p) { return p[1]; })));
         $("vacioOperador").style.display = porOperador.length ? "none" : "block";
         var duenioPorEstampa = {};
@@ -2018,7 +2246,7 @@
           var est = g(r.valores, "Estampa"), op = g(r.valores, "Operador");
           if (est && op && !duenioPorEstampa[est]) duenioPorEstampa[est] = op;
         });
-        var porEstampa = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Estampa"); }));
+        var porEstampa = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Estampa"); }), 5);
         dibujarTab("chEstampa", barraHTab(porEstampa.map(function (p) { return duenioPorEstampa[p[0]] ? p[0] + " — " + duenioPorEstampa[p[0]] : p[0]; }), porEstampa.map(function (p) { return p[1]; })));
         $("vacioEstampa").style.display = porEstampa.length ? "none" : "block";
         var sumIdx = function (i) { var s = 0; regsTab.forEach(function (r) { s += numTab(r.valores[i]); }); return s; };
@@ -2030,11 +2258,11 @@
           data: { labels: Object.keys(porTipo), datasets: [{ data: Object.keys(porTipo).map(function (k) { return porTipo[k]; }), backgroundColor: PALETA_TAB }] },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
         });
-        var porCat = topTab(contarTab(regsTab, function (r) { return g(r.valores, "categoria del defecto"); }), 6);
+        var porCat = topTab(contarTab(regsTab, function (r) { return g(r.valores, "categoria del defecto"); }), 5);
         dibujarTab("chCategoria", barraVTab(porCat.map(function (p) { return p[0]; }), porCat.map(function (p) { return p[1]; })));
-        var porInsp = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Inspector"); }));
+        var porInsp = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Inspector"); }), 5);
         dibujarTab("chInspector", barraHTab(porInsp.map(function (p) { return p[0]; }), porInsp.map(function (p) { return p[1]; })));
-        var porDisp = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Disposicion") || "Sin disposición"; }));
+        var porDisp = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Disposicion") || "Sin disposición"; }), 5);
         dibujarTab("chPorDisposicion", barraHTab(porDisp.map(function (p) { return p[0]; }), porDisp.map(function (p) { return p[1]; })));
         dibujarTab("chCierre", {
           type: "doughnut",
@@ -2066,9 +2294,9 @@
         CATALOGOS.almacenes.forEach(function (a) {
           if (a.codigo && a.nombre && !nombrePorAlm[a.codigo]) nombrePorAlm[a.codigo] = a.nombre;
         });
-        var porAlmOrigen = topTab(contarTab(regsTab, function (r) { return g(r.valores, "almacen origen") || "Sin almacén"; }));
+        var porAlmOrigen = topTab(contarTab(regsTab, function (r) { return g(r.valores, "almacen origen") || "Sin almacén"; }), 5);
         dibujarTab("chAlmOrigen", barraHTab(porAlmOrigen.map(function (p) { return nombrePorAlm[p[0]] || p[0]; }), porAlmOrigen.map(function (p) { return p[1]; })));
-        var porAlmDefecto = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Almacen que origina el defecto"); }));
+        var porAlmDefecto = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Almacen que origina el defecto"); }), 5);
         dibujarTab("chAlmDefecto", barraHTab(porAlmDefecto.map(function (p) { return nombrePorAlm[p[0]] || p[0]; }), porAlmDefecto.map(function (p) { return p[1]; })));
         $("vacioAlmDefecto").style.display = porAlmDefecto.length ? "none" : "block";
         if (typeof Chart === "undefined" && msg) msg.textContent = "No se pudo cargar la librería de gráficas. Revisa tu conexión e inténtalo de nuevo.";
@@ -2103,7 +2331,7 @@
         });
         var paresPend = Object.keys(pendPorOC).map(function (k) { return [k, pendPorOC[k]]; });
         paresPend.sort(function (a, b) { return b[1] - a[1]; });
-        var topPend = paresPend.slice(0, 10);
+        var topPend = paresPend.slice(0, 5);
         dibujarTab("chPendientes", barraHTab(topPend.map(function (p) { return p[0]; }), topPend.map(function (p) { return p[1]; })));
         $("vacioPendientes").style.display = topPend.length ? "none" : "block";
       }
@@ -2119,7 +2347,7 @@
       $("btnLimpiarFiltrosTab").addEventListener("click", function () {
         filtroTab.anio = "todos"; filtroTab.mes = "todos"; filtroTab.diaSem = "todos"; filtroTab.tipo = "todos";
         filtroTab.oc = "todos"; filtroTab.defecto = "todos"; filtroTab.almOrigen = "todos"; filtroTab.almDefecto = "todos";
-        filtroTab.parte = "todos"; filtroTab.causa = "todos"; filtroTab.kpi = null;
+        filtroTab.parte = "todos"; filtroTab.causa = "todos"; filtroTab.operador = "todos"; filtroTab.kpi = null;
         Object.keys(mapaFiltrosTab).forEach(function (id) { var el = $(id); if (el) el.value = "todos"; });
         if (registrosCargados) pintarTableros();
       });
@@ -2137,6 +2365,33 @@
           document.querySelectorAll(".tpill").forEach(function (x) { x.classList.toggle("activo", x === p); });
           if (registrosCargados) pintarTiempoTab();
         });
+      });
+      /* Filtros de Tableros en una fila que se puede ocultar. */
+      $("btnToggleFiltrosTab").addEventListener("click", function () {
+        var f = $("filtrosTab");
+        var abierto = f.style.display !== "none";
+        f.style.display = abierto ? "none" : "";
+        this.textContent = abierto ? "Filtros ▾" : "Filtros ▴";
+      });
+      /* Al abrir un acordeón, la gráfica vuelve a medirse (nació oculta). */
+      document.querySelectorAll(".tab-acordeon").forEach(function (d) {
+        d.addEventListener("toggle", function () {
+          if (!d.open) return;
+          setTimeout(function () {
+            d.querySelectorAll("canvas").forEach(function (cv) {
+              var ch = chartsTableros[cv.id];
+              if (ch) ch.resize();
+            });
+          }, 50);
+        });
+      });
+      /* Lo que más se repite: tocar una fila filtra por ese valor (otra vez lo quita). */
+      $("repiteTableros").addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-repite-clave]") : null;
+        if (!b) return;
+        var clave = b.dataset.repiteClave, valor = b.dataset.repiteValor;
+        filtroTab[clave] = (filtroTab[clave] === valor) ? "todos" : valor;
+        if (registrosCargados) pintarTableros();
       });
 
       /* ---------- Asistente IA (Gemini, acción preguntarIA) ---------- */
