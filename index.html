@@ -155,6 +155,32 @@
       .pill.cerrada { background: var(--primary-container); color: var(--on-primary-container); }
       .pill.borrador { background: var(--amber-soft); color: var(--amber-ink); }
       .msg { border-radius: 12px; padding: 10px 12px; font-size: .92rem; margin-top: 12px; display: none; }
+      /* ---------- Captura por pasos (asistente guiado) ---------- */
+      .paso { display: none; }
+      .paso.activo { display: block; }
+      .pasos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .paso-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: .85rem; font-weight: 700; padding: 8px 12px;
+        border-radius: 999px; border: 1px solid var(--line);
+        background: var(--card); color: var(--ink-soft);
+      }
+      .paso-chip .num {
+        display: inline-flex; width: 20px; height: 20px; border-radius: 50%;
+        background: var(--line); color: var(--ink); font-size: .72rem; font-weight: 700;
+        align-items: center; justify-content: center;
+      }
+      .paso-chip.activo { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .paso-chip.activo .num { background: rgba(255, 255, 255, .25); color: #fff; }
+      .paso-chip.completo { border-color: var(--ok); color: var(--ok); }
+      .paso-chip.completo .num { background: var(--ok-soft); color: var(--ok); }
+      .rev-grupo { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
+      .rev-grupo h3 { margin: 0 0 8px; font-size: .95rem; }
+      .rev-grupo dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+      .rev-grupo dt { font-size: .82rem; color: var(--ink-soft); font-weight: 600; }
+      .rev-grupo dd { margin: 0; font-size: .9rem; }
+      @media (max-width: 560px) { .rev-grupo dl { grid-template-columns: 1fr; } }
+      .rev-vacio { color: var(--ink-soft); font-size: .9rem; margin: 0; }
       .msg.show { display: block; }
       .msg.ok { background: var(--ok-soft); color: var(--ok); }
       .msg.bad { background: var(--bad-soft); color: var(--bad); }
@@ -462,8 +488,16 @@
         </div>
         <span class="pill borrador">Borrador</span>
       </div>
+      <div class="pasos" id="pasosCaptura">
+        <button type="button" class="paso-chip activo" data-ir-paso="1"><span class="num">1</span> Captura</button>
+        <button type="button" class="paso-chip" data-ir-paso="2"><span class="num">2</span> Disposición</button>
+        <button type="button" class="paso-chip" data-ir-paso="3"><span class="num">3</span> Contención</button>
+        <button type="button" class="paso-chip" data-ir-paso="4"><span class="num">4</span> 5 Porqués</button>
+        <button type="button" class="paso-chip" data-ir-paso="5"><span class="num">5</span> Análisis</button>
+        <button type="button" class="paso-chip" data-ir-paso="6"><span class="num">6</span> Revisión</button>
+      </div>
       <form id="form" autocomplete="off">
-        <section class="card">
+        <section class="card paso activo" data-paso="1">
           <h2><span class="num">1</span> Captura</h2>
           <div class="grid">
             <div>
@@ -511,7 +545,7 @@
 
         </section>
 
-        <section class="card">
+        <section class="card paso" data-paso="1">
           <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M4 8h3l2-2h6l2 2h3v11H4V8z"/><circle cx="12" cy="13" r="3.5"/></svg> Evidencia fotográfica <span class="pill" id="fotoCount">(0 de 5)</span></h2>
           <p class="sub">Al guardar, cada foto se guarda en Drive en la carpeta de su OC y su enlace queda en Foto 1 a Foto 5 del registro.</p>
           <div class="thumbs" id="thumbs"></div>
@@ -533,7 +567,7 @@
           <div class="msg" id="msgFotos" role="status"></div>
         </section>
 
-        <section class="card">
+        <section class="card paso" data-paso="2">
           <h2><span class="num">2</span> Disposición</h2>
           <div class="grid">
             <div>
@@ -551,7 +585,7 @@
           </div>
         </section>
 
-        <section class="card">
+        <section class="card paso" data-paso="3">
           <h2><span class="num">3</span> Contención</h2>
           <div class="grid">
             <div><label for="qtyRack">Qty rack</label><input id="qtyRack" type="number" min="0" step="1" /></div>
@@ -562,7 +596,7 @@
           <div class="hint">Los pendientes se calculan solos: QTY − Buenas − Malas.</div>
         </section>
 
-        <section class="card">
+        <section class="card paso" data-paso="4">
           <h2><span class="num">4</span> 5 Porqués</h2>
           <div class="grid">
             <div class="full"><label for="historialCambios">Historial de cambios</label><textarea id="historialCambios" rows="2"></textarea></div>
@@ -574,7 +608,7 @@
           </div>
         </section>
 
-        <section class="card">
+        <section class="card paso" data-paso="5">
           <h2><span class="num">5</span> Análisis</h2>
           <div class="grid">
             <div>
@@ -599,10 +633,20 @@
           </div>
         </section>
 
+        <section class="card paso" data-paso="6">
+          <h2><span class="num">6</span> Revisión</h2>
+          <p class="sub">Revisa antes de guardar. Toca una sección para corregirla.</p>
+          <div id="revisionResumen"></div>
+        </section>
+
         <div class="msg" id="msgGuardar" role="status"></div>
         <div id="qrGuardado"></div>
         <div class="actions">
-          <button class="primary big" id="btnGuardar" type="submit">Guardar registro</button>
+          <div class="row" style="justify-content:space-between">
+            <button type="button" id="btnPasoAtras">← Atrás</button>
+            <button type="button" class="primary" id="btnPasoSiguiente">Siguiente →</button>
+            <button class="primary big" id="btnGuardar" type="submit" style="display:none">Guardar registro</button>
+          </div>
           <div class="row" style="margin-top:10px">
             <button type="button" id="btnLimpiar">Limpiar formulario</button>
           </div>
@@ -1696,6 +1740,7 @@
         var titulos = { inicio: "Inicio", captura: "Captura", consultar: "Consultar", asistente: "Asistente", tableros: "Tableros" };
         $("tituloVista").textContent = titulos[nombre] || "Captura de No Conformancias";
         if (nombre === "tableros") pintarTableros();
+        if (nombre === "captura" && typeof mostrarPaso === "function") mostrarPaso(1);
         window.scrollTo({ top: 0 });
       }
       document.querySelectorAll(".navinf button").forEach(function (b) {
@@ -2626,6 +2671,74 @@
         if (qr) detalle.insertBefore(ed, qr); else detalle.appendChild(ed);
       }
 
+      /* ---------- Captura por pasos (asistente guiado) ---------- */
+      var pasoCaptura = 1;
+      var CAMPOS_REVISION = [
+        { paso: 1, titulo: "1 · Captura", campos: [
+          ["Tipo de orden", "tipoOrden"], ["Orden", "orden"], ["Número de parte", "numeroParte"],
+          ["QTY", "qty"], ["No conformancia", "noConformancia"], ["Fecha etiqueta", "fechaEtiqueta"],
+          ["Inspector", "inspector"], ["Almacén origen", "almacenOrigen"], ["Nombre almacén", "nombreAlmacen"]
+        ]},
+        { paso: 2, titulo: "2 · Disposición", campos: [
+          ["Disposición", "disposicion"], ["Qty recibida", "qtyRecibida"], ["Buenas", "dispBuenas"],
+          ["Malas", "dispMalas"], ["Pendientes", "dispPendientes"], ["Retrabajos", "retrabajos"],
+          ["Scrap", "scrap"], ["Usar así", "usarAsi"], ["Fecha retrabajo terminado", "fechaRetrabajoTerminado"]
+        ]},
+        { paso: 3, titulo: "3 · Contención", campos: [
+          ["Qty rack", "qtyRack"], ["Buenas", "contBuenas"], ["Malas", "contMalas"], ["Pendientes", "contPendientes"]
+        ]},
+        { paso: 4, titulo: "4 · 5 Porqués", campos: [
+          ["Historial de cambios", "historialCambios"], ["1° por qué", "porque1"], ["2° por qué", "porque2"],
+          ["3° por qué", "porque3"], ["4° por qué", "porque4"], ["5° por qué", "porque5"]
+        ]},
+        { paso: 5, titulo: "5 · Análisis", campos: [
+          ["Categoría del defecto", "categoriaDefecto"], ["Almacén que origina el defecto", "almacenDefecto"],
+          ["Estampa", "estampa"], ["Operador", "operador"], ["Comentarios", "comentarios"], ["Causa raíz", "causaRaiz"]
+        ]}
+      ];
+      function resumenRevision() {
+        var box = $("revisionResumen"); if (!box) return;
+        var html = "";
+        CAMPOS_REVISION.forEach(function (g) {
+          var filas = g.campos.map(function (c) {
+            var v = valor(c[1]);
+            return v ? "<dt>" + c[0] + "</dt><dd>" + escapeHtml(v) + "</dd>" : "";
+          }).join("");
+          if (g.paso === 1) {
+            var fc = $("fotoCount") ? $("fotoCount").textContent : "";
+            if (fc) filas += "<dt>Fotos</dt><dd>" + escapeHtml(fc) + "</dd>";
+          }
+          html += '<div class="rev-grupo" data-ir-paso="' + g.paso + '"><h3>' + g.titulo + '</h3>' +
+            (filas ? "<dl>" + filas + "</dl>" : '<p class="rev-vacio">Sin datos.</p>') + "</div>";
+        });
+        box.innerHTML = html;
+        box.querySelectorAll(".rev-grupo").forEach(function (el) {
+          el.addEventListener("click", function () { mostrarPaso(+el.dataset.irPaso); });
+        });
+      }
+      function mostrarPaso(n) {
+        pasoCaptura = Math.max(1, Math.min(6, n));
+        document.querySelectorAll("#form .paso").forEach(function (s) {
+          s.classList.toggle("activo", +s.dataset.paso === pasoCaptura);
+        });
+        document.querySelectorAll("#pasosCaptura .paso-chip").forEach(function (c) {
+          var p = +c.dataset.irPaso;
+          c.classList.toggle("activo", p === pasoCaptura);
+          c.classList.toggle("completo", p < pasoCaptura);
+        });
+        $("btnPasoAtras").style.display = pasoCaptura === 1 ? "none" : "";
+        $("btnPasoSiguiente").style.display = pasoCaptura === 6 ? "none" : "";
+        $("btnGuardar").style.display = pasoCaptura === 6 ? "" : "none";
+        if (pasoCaptura === 6) resumenRevision();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      $("btnPasoAtras").addEventListener("click", function () { mostrarPaso(pasoCaptura - 1); });
+      $("btnPasoSiguiente").addEventListener("click", function () { mostrarPaso(pasoCaptura + 1); });
+      document.querySelectorAll("#pasosCaptura .paso-chip").forEach(function (c) {
+        c.addEventListener("click", function () { mostrarPaso(+c.dataset.irPaso); });
+      });
+      mostrarPaso(1);
+
       $("form").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var orden = valor("orden").toUpperCase();
@@ -2669,6 +2782,7 @@
             $("form").reset();
             $("nombreAlmacen").value = "";
             fotos = []; pintarFotos(); detenerCamara();
+            mostrarPaso(1);
             window.scrollTo({ top: 0, behavior: "smooth" });
           })
           .catch(function (e) {
@@ -2684,6 +2798,7 @@
         fotos = []; pintarFotos(); detenerCamara();
         limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos"));
         $("qrGuardado").innerHTML = "";
+        mostrarPaso(1);
       });
 
       /* ---------- Descargar este index.html ---------- */
