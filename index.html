@@ -870,17 +870,8 @@
                 <option value="11">Diciembre</option>
               </select>
             </label>
-            <label>Día de la semana
-              <select id="fltDiaSem">
-                <option value="todos">Todos</option>
-                <option value="1">Lunes</option>
-                <option value="2">Martes</option>
-                <option value="3">Miércoles</option>
-                <option value="4">Jueves</option>
-                <option value="5">Viernes</option>
-                <option value="6">Sábado</option>
-                <option value="0">Domingo</option>
-              </select>
+            <label>Semana
+              <select id="fltSemana"><option value="todos">Todas</option></select>
             </label>
             <label>Tipo de orden
               <select id="fltTipo">
@@ -1955,16 +1946,17 @@
       /* ---------- Tableros (gráficas con Chart.js) ---------- */
       var chartsTableros = {};
       var periodoTableros = "dia";
-      /* Filtros tipo Power BI de Tableros: año, mes, día de la semana y
-         tipo de orden. Filtran todas las gráficas y los contadores. */
-      var filtroTab = { anio: "todos", mes: "todos", diaSem: "todos", tipo: "todos", oc: "todos", defecto: "todos", almOrigen: "todos", almDefecto: "todos", parte: "todos", causa: "todos", operador: "todos", kpi: null };
+      /* Filtros tipo Power BI de Tableros: año, mes, semana (1–52 o 53
+         según el año, semanas ISO que empiezan el lunes) y tipo de orden.
+         Filtran todas las gráficas y los contadores. */
+      var filtroTab = { anio: "todos", mes: "todos", semana: "todos", tipo: "todos", oc: "todos", defecto: "todos", almOrigen: "todos", almDefecto: "todos", parte: "todos", causa: "todos", operador: "todos", kpi: null };
       function registrosFiltradosTab() {
         return todosRegistros.filter(function (r) {
           var v = r.valores;
           var f = fechaCapturaTab(v[indiceCol("captura")]);
           if (filtroTab.anio !== "todos" && (!f || f.getFullYear() !== +filtroTab.anio)) return false;
           if (filtroTab.mes !== "todos" && (!f || f.getMonth() !== +filtroTab.mes)) return false;
-          if (filtroTab.diaSem !== "todos" && (!f || f.getDay() !== +filtroTab.diaSem)) return false;
+          if (filtroTab.semana !== "todos" && (!f || semanaISO(f) !== +filtroTab.semana)) return false;
           if (filtroTab.tipo !== "todos" && (v[indiceCol("Tipo de orden")] || "").trim() !== filtroTab.tipo) return false;
           if (filtroTab.oc !== "todos" && (v[indiceCol("Orden")] || "").trim() !== filtroTab.oc) return false;
           if (filtroTab.defecto !== "todos" && (v[indiceCol("No conformancia")] || "").trim() !== filtroTab.defecto) return false;
@@ -2034,6 +2026,35 @@
           if (f && !vistos[f.getFullYear()]) { vistos[f.getFullYear()] = true; out.push(String(f.getFullYear())); }
         });
         return out.sort();
+      }
+      /* Número de semana ISO 8601 de una fecha: las semanas empiezan el
+         lunes y la semana 1 es la que tiene el primer jueves del año. */
+      function semanaISO(f) {
+        var d = new Date(Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()));
+        var dia = (d.getUTCDay() + 6) % 7; /* 0 = lunes */
+        d.setUTCDate(d.getUTCDate() - dia + 3); /* jueves de esta semana */
+        var primerJueves = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+        var diaPrimer = (primerJueves.getUTCDay() + 6) % 7;
+        primerJueves.setUTCDate(primerJueves.getUTCDate() - diaPrimer + 3);
+        return 1 + Math.round((d - primerJueves) / (7 * 24 * 60 * 60 * 1000));
+      }
+      /* Cuántas semanas ISO tiene un año: 53 si empieza en jueves, o si es
+         bisiesto y empieza en miércoles; si no, 52. */
+      function semanasEnAnio(anio) {
+        var dia = (new Date(anio, 0, 1).getDay() + 6) % 7; /* 0 = lunes */
+        var bisiesto = (anio % 4 === 0 && anio % 100 !== 0) || anio % 400 === 0;
+        return (dia === 3 || (dia === 2 && bisiesto)) ? 53 : 52;
+      }
+      function semanasDisponiblesTab() {
+        var max = filtroTab.anio === "todos" ? 53 : semanasEnAnio(+filtroTab.anio);
+        var out = [];
+        for (var i = 1; i <= max; i++) out.push(String(i));
+        return out;
+      }
+      function mapaSemanasTab() {
+        var mapa = {};
+        semanasDisponiblesTab().forEach(function (n) { mapa[n] = "Semana " + n; });
+        return mapa;
       }
       function mapaNombresAlmTab() {
         var mapa = {};
@@ -2207,6 +2228,7 @@
         /* Selectores de los filtros: se reconstruyen con los datos cargados. */
         var mapaAlmTab = mapaNombresAlmTab();
         llenarSelectTab("fltAnio", "anio", aniosTab(), "Todos");
+        llenarSelectTab("fltSemana", "semana", semanasDisponiblesTab(), "Todas", mapaSemanasTab());
         llenarSelectTab("fltOC", "oc", valoresUnicosTab("Orden"), "Todas las OC");
         llenarSelectTab("fltDefecto", "defecto", valoresUnicosTab("No conformancia"), "Todas");
         llenarSelectTab("fltAlmOrigen", "almOrigen", valoresUnicosTab("almacen origen"), "Todos", mapaAlmTab);
@@ -2342,7 +2364,7 @@
         dibujarTab("chPendientes", barraHTab(topPend.map(function (p) { return p[0]; }), topPend.map(function (p) { return p[1]; })));
         $("vacioPendientes").style.display = topPend.length ? "none" : "block";
       }
-      var mapaFiltrosTab = { fltAnio: "anio", fltMes: "mes", fltDiaSem: "diaSem", fltTipo: "tipo", fltOC: "oc", fltDefecto: "defecto", fltAlmOrigen: "almOrigen", fltAlmDefecto: "almDefecto", fltParte: "parte", fltCausa: "causa" };
+      var mapaFiltrosTab = { fltAnio: "anio", fltMes: "mes", fltSemana: "semana", fltTipo: "tipo", fltOC: "oc", fltDefecto: "defecto", fltAlmOrigen: "almOrigen", fltAlmDefecto: "almDefecto", fltParte: "parte", fltCausa: "causa" };
       Object.keys(mapaFiltrosTab).forEach(function (id) {
         var el = $(id);
         if (!el) return;
@@ -2352,7 +2374,7 @@
         });
       });
       $("btnLimpiarFiltrosTab").addEventListener("click", function () {
-        filtroTab.anio = "todos"; filtroTab.mes = "todos"; filtroTab.diaSem = "todos"; filtroTab.tipo = "todos";
+        filtroTab.anio = "todos"; filtroTab.mes = "todos"; filtroTab.semana = "todos"; filtroTab.tipo = "todos";
         filtroTab.oc = "todos"; filtroTab.defecto = "todos"; filtroTab.almOrigen = "todos"; filtroTab.almDefecto = "todos";
         filtroTab.parte = "todos"; filtroTab.causa = "todos"; filtroTab.operador = "todos"; filtroTab.kpi = null;
         Object.keys(mapaFiltrosTab).forEach(function (id) { var el = $(id); if (el) el.value = "todos"; });
