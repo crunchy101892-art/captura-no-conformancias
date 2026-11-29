@@ -171,6 +171,11 @@
       .fpill.activo { background: var(--primary); border-color: var(--primary); color: #fff; }
       .chart-box { position: relative; height: 260px; margin: 6px 0 20px; }
       .chart-box.alta { height: 320px; }
+      .chart-box-scroll { overflow-x: auto; overflow-y: hidden; }
+      .chart-box-scroll .chart-scroll-inner { position: relative; height: 100%; min-width: 620px; }
+      .filtros-tab { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: flex-end; }
+      .filtros-tab label { font-size: .85rem; color: var(--ink-mute); display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+      .filtros-tab select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--field-bg); color: var(--ink); font: inherit; font-weight: 400; max-width: 180px; }
       .chart-vacio { color: var(--ink-mute); font-size: .92rem; padding: 4px 4px 18px; }
       .rec {
         background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -215,6 +220,12 @@
       .stat .stat-num small { font-size: .95rem; font-weight: 500; color: var(--ink-soft); }
       .stat .stat-num small.amb { color: var(--amber); font-weight: 600; }
       .stat.ancha { grid-column: 1 / -1; }
+      /* Tableros: tarjetas KPI compactas y tocables (actúan como filtros). */
+      .stats-tab { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+      .stats-tab .stat { padding: 10px 10px; cursor: pointer; min-width: 0; }
+      .stats-tab .stat .stat-label { font-size: .8rem; line-height: 1.25; }
+      .stats-tab .stat .stat-num { font-size: 1.3rem; margin-top: 4px; }
+      .stats-tab .stat.activo { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--primary-container); }
       .sec-titulo { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 10px; }
       .sec-titulo h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
       .sec-titulo a { color: var(--primary); font-weight: 600; font-size: .92rem; text-decoration: none; cursor: pointer; }
@@ -681,17 +692,77 @@
         <section class="card">
           <h2>Tableros</h2>
           <p class="sub">Gráficas de los registros guardados en la hoja. Se calculan al abrir la página con los datos cargados.</p>
-          <div class="stats">
-            <div class="stat"><div class="stat-head"><div class="stat-label">Reportes</div></div><div class="stat-num"><span id="kpiReportes">0</span></div></div>
-            <div class="stat"><div class="stat-head"><div class="stat-label">QTY total</div></div><div class="stat-num"><span id="kpiQty">0</span></div></div>
-            <div class="stat"><div class="stat-head"><div class="stat-label">Abiertas</div></div><div class="stat-num"><span id="kpiAbiertas">0</span></div></div>
-            <div class="stat"><div class="stat-head"><div class="stat-label">Cerradas</div></div><div class="stat-num"><span id="kpiCerradas">0</span></div></div>
-            <div class="stat"><div class="stat-head"><div class="stat-label">Buenas (disp.)</div></div><div class="stat-num"><span id="kpiBuenas">0</span></div></div>
-            <div class="stat"><div class="stat-head"><div class="stat-label">Malas (disp.)</div></div><div class="stat-num"><span id="kpiMalas">0</span></div></div>
-            <div class="stat"><div class="stat-head"><div class="stat-label">Scrap</div></div><div class="stat-num"><span id="kpiScrap">0</span></div></div>
-            <div class="stat"><div class="stat-head"><div class="stat-label">Pendientes</div></div><div class="stat-num"><span id="kpiPendientes">0</span></div></div>
+          <div class="stats stats-tab">
+            <div class="stat" data-kpi="todos"><div class="stat-head"><div class="stat-label">Reportes</div></div><div class="stat-num"><span id="kpiReportes">0</span></div></div>
+            <div class="stat" data-kpi="todos"><div class="stat-head"><div class="stat-label">QTY total</div></div><div class="stat-num"><span id="kpiQty">0</span></div></div>
+            <div class="stat" data-kpi="abiertas"><div class="stat-head"><div class="stat-label">Abiertas</div></div><div class="stat-num"><span id="kpiAbiertas">0</span></div></div>
+            <div class="stat" data-kpi="cerradas"><div class="stat-head"><div class="stat-label">Cerradas</div></div><div class="stat-num"><span id="kpiCerradas">0</span></div></div>
+            <div class="stat" data-kpi="buenas"><div class="stat-head"><div class="stat-label">Buenas (disp.)</div></div><div class="stat-num"><span id="kpiBuenas">0</span></div></div>
+            <div class="stat" data-kpi="malas"><div class="stat-head"><div class="stat-label">Malas (disp.)</div></div><div class="stat-num"><span id="kpiMalas">0</span></div></div>
+            <div class="stat" data-kpi="scrap"><div class="stat-head"><div class="stat-label">Scrap</div></div><div class="stat-num"><span id="kpiScrap">0</span></div></div>
+            <div class="stat" data-kpi="pendientes"><div class="stat-head"><div class="stat-label">Pendientes</div></div><div class="stat-num"><span id="kpiPendientes">0</span></div></div>
           </div>
           <p class="sub" id="msgTableros">Cargando registros…</p>
+          <div class="filtros-tab">
+            <label>Año
+              <select id="fltAnio"><option value="todos">Todos</option></select>
+            </label>
+            <label>Mes
+              <select id="fltMes">
+                <option value="todos">Todos</option>
+                <option value="0">Enero</option>
+                <option value="1">Febrero</option>
+                <option value="2">Marzo</option>
+                <option value="3">Abril</option>
+                <option value="4">Mayo</option>
+                <option value="5">Junio</option>
+                <option value="6">Julio</option>
+                <option value="7">Agosto</option>
+                <option value="8">Septiembre</option>
+                <option value="9">Octubre</option>
+                <option value="10">Noviembre</option>
+                <option value="11">Diciembre</option>
+              </select>
+            </label>
+            <label>Día de la semana
+              <select id="fltDiaSem">
+                <option value="todos">Todos</option>
+                <option value="1">Lunes</option>
+                <option value="2">Martes</option>
+                <option value="3">Miércoles</option>
+                <option value="4">Jueves</option>
+                <option value="5">Viernes</option>
+                <option value="6">Sábado</option>
+                <option value="0">Domingo</option>
+              </select>
+            </label>
+            <label>Tipo de orden
+              <select id="fltTipo">
+                <option value="todos">Todos</option>
+                <option value="Proceso">Proceso</option>
+                <option value="Cliente interno">Cliente interno</option>
+              </select>
+            </label>
+            <label>Orden (OC)
+              <select id="fltOC"><option value="todos">Todas las OC</option></select>
+            </label>
+            <label>No conformancia
+              <select id="fltDefecto"><option value="todos">Todas</option></select>
+            </label>
+            <label>Almacén origen
+              <select id="fltAlmOrigen"><option value="todos">Todos</option></select>
+            </label>
+            <label>Almacén que origina el defecto
+              <select id="fltAlmDefecto"><option value="todos">Todos</option></select>
+            </label>
+            <label>Número de parte
+              <select id="fltParte"><option value="todos">Todas</option></select>
+            </label>
+            <label>Causa raíz
+              <select id="fltCausa"><option value="todos">Todas</option></select>
+            </label>
+            <button type="button" class="fpill" id="btnLimpiarFiltrosTab">Limpiar filtros</button>
+          </div>
           <div class="sec-titulo"><h3>Defectos en el tiempo</h3></div>
           <div class="filtros">
             <button type="button" class="fpill tpill activo" data-periodo="dia">Día</button>
@@ -699,7 +770,7 @@
             <button type="button" class="fpill tpill" data-periodo="mes">Mes</button>
             <button type="button" class="fpill tpill" data-periodo="anio">Año</button>
           </div>
-          <div class="chart-box"><canvas id="chTiempo"></canvas></div>
+          <div class="chart-box chart-box-scroll"><div class="chart-scroll-inner" id="wrapTiempo"><canvas id="chTiempo"></canvas></div></div>
           <div class="sec-titulo"><h3>Por número de parte</h3></div>
           <div class="chart-box alta"><canvas id="chParte"></canvas></div>
           <div class="sec-titulo"><h3>Por no conformancia</h3></div>
@@ -715,8 +786,13 @@
           <p class="chart-vacio" id="vacioEstampa" style="display:none">Todavía no hay registros con estampa.</p>
           <div class="sec-titulo"><h3>Cantidades de disposición</h3></div>
           <div class="chart-box"><canvas id="chDisposicion"></canvas></div>
-          <div class="sec-titulo"><h3>Cantidades de contención</h3></div>
-          <div class="chart-box"><canvas id="chContencion"></canvas></div>
+          <div class="sec-titulo"><h3>Buenas y malas (%)</h3></div>
+          <p class="sub" id="notaContencionPct">% sobre el QTY total. Usa el filtro de Orden de arriba para ver una sola OC.</p>
+          <div class="chart-box"><canvas id="chContencionPct"></canvas></div>
+          <p class="chart-vacio" id="vacioContencionPct" style="display:none">Todavía no hay buenas o malas capturadas en contención.</p>
+          <div class="sec-titulo"><h3>Pendientes por sortear</h3></div>
+          <div class="chart-box alta"><canvas id="chPendientes"></canvas></div>
+          <p class="chart-vacio" id="vacioPendientes" style="display:none">No hay pendientes por sortear.</p>
           <div class="sec-titulo"><h3>Por tipo de orden</h3></div>
           <div class="chart-box"><canvas id="chTipoOrden"></canvas></div>
           <div class="sec-titulo"><h3>Por categoría del defecto</h3></div>
@@ -1576,7 +1652,109 @@
 
       /* ---------- Tableros (gráficas con Chart.js) ---------- */
       var chartsTableros = {};
-      var periodoTableros = "mes";
+      var periodoTableros = "dia";
+      /* Filtros tipo Power BI de Tableros: año, mes, día de la semana y
+         tipo de orden. Filtran todas las gráficas y los contadores. */
+      var filtroTab = { anio: "todos", mes: "todos", diaSem: "todos", tipo: "todos", oc: "todos", defecto: "todos", almOrigen: "todos", almDefecto: "todos", parte: "todos", causa: "todos", kpi: null };
+      function registrosFiltradosTab() {
+        return todosRegistros.filter(function (r) {
+          var v = r.valores;
+          var f = fechaCapturaTab(v[indiceCol("captura")]);
+          if (filtroTab.anio !== "todos" && (!f || f.getFullYear() !== +filtroTab.anio)) return false;
+          if (filtroTab.mes !== "todos" && (!f || f.getMonth() !== +filtroTab.mes)) return false;
+          if (filtroTab.diaSem !== "todos" && (!f || f.getDay() !== +filtroTab.diaSem)) return false;
+          if (filtroTab.tipo !== "todos" && (v[indiceCol("Tipo de orden")] || "").trim() !== filtroTab.tipo) return false;
+          if (filtroTab.oc !== "todos" && (v[indiceCol("Orden")] || "").trim() !== filtroTab.oc) return false;
+          if (filtroTab.defecto !== "todos" && (v[indiceCol("No conformancia")] || "").trim() !== filtroTab.defecto) return false;
+          if (filtroTab.almOrigen !== "todos" && (v[indiceCol("almacen origen")] || "").trim() !== filtroTab.almOrigen) return false;
+          if (filtroTab.almDefecto !== "todos" && (v[indiceCol("Almacen que origina el defecto")] || "").trim() !== filtroTab.almDefecto) return false;
+          if (filtroTab.parte !== "todos" && (v[indiceCol("numero de parte")] || "").trim() !== filtroTab.parte) return false;
+          if (filtroTab.causa !== "todos" && (v[indiceCol("Causa raiz")] || "").trim() !== filtroTab.causa) return false;
+          if (filtroTab.kpi === "abiertas" && estaCerrada(v)) return false;
+          if (filtroTab.kpi === "cerradas" && !estaCerrada(v)) return false;
+          if (filtroTab.kpi === "buenas" && numTab(v[33]) <= 0) return false;
+          if (filtroTab.kpi === "malas" && numTab(v[34]) <= 0) return false;
+          if (filtroTab.kpi === "scrap" && numTab(v[37]) <= 0) return false;
+          if (filtroTab.kpi === "pendientes" && numTab(v[18]) <= 0) return false;
+          return true;
+        });
+      }
+      function mesReferenciaTab() {
+        var hoy = new Date();
+        return {
+          anio: filtroTab.anio === "todos" ? hoy.getFullYear() : +filtroTab.anio,
+          mes: filtroTab.mes === "todos" ? hoy.getMonth() : +filtroTab.mes
+        };
+      }
+      function clavesCompletasTab() {
+        var ref = mesReferenciaTab();
+        var i, out = [];
+        if (periodoTableros === "dia") {
+          var dias = new Date(ref.anio, ref.mes + 1, 0).getDate();
+          for (i = 1; i <= dias; i++) out.push(ref.anio + "-" + p2Tab(ref.mes + 1) + "-" + p2Tab(i));
+          return out;
+        }
+        if (periodoTableros === "mes") {
+          for (i = 0; i < 12; i++) out.push(ref.anio + "-" + p2Tab(i + 1));
+          return out;
+        }
+        if (periodoTableros === "semana") {
+          var diasMes = new Date(ref.anio, ref.mes + 1, 0).getDate(), vistos = {};
+          for (i = 1; i <= diasMes; i++) {
+            var k = clavePeriodoTab(new Date(ref.anio, ref.mes, i), "semana");
+            if (!vistos[k]) { vistos[k] = true; out.push(k); }
+          }
+          return out.sort();
+        }
+        var anios = {};
+        todosRegistros.forEach(function (r) {
+          var f = fechaCapturaTab(r.valores[indiceCol("captura")]);
+          if (f) anios[f.getFullYear()] = true;
+        });
+        var lista = Object.keys(anios).sort();
+        if (!lista.length) lista = [String(new Date().getFullYear())];
+        return lista;
+      }
+      function escHtmlTab(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function valoresUnicosTab(campo) {
+        var vistos = {}, out = [];
+        todosRegistros.forEach(function (r) {
+          var v = (r.valores[indiceCol(campo)] || "").trim();
+          if (v && !vistos[v]) { vistos[v] = true; out.push(v); }
+        });
+        return out.sort();
+      }
+      function aniosTab() {
+        var vistos = {}, out = [];
+        todosRegistros.forEach(function (r) {
+          var f = fechaCapturaTab(r.valores[indiceCol("captura")]);
+          if (f && !vistos[f.getFullYear()]) { vistos[f.getFullYear()] = true; out.push(String(f.getFullYear())); }
+        });
+        return out.sort();
+      }
+      function mapaNombresAlmTab() {
+        var mapa = {};
+        CATALOGOS.almacenes.forEach(function (a) { if (a.codigo && a.nombre) mapa[a.codigo] = a.nombre; });
+        todosRegistros.forEach(function (r) {
+          var c = (r.valores[indiceCol("almacen origen")] || "").trim();
+          var n = (r.valores[indiceCol("nombre almacen")] || "").trim();
+          if (c && n && !mapa[c]) mapa[c] = n;
+        });
+        return mapa;
+      }
+      function llenarSelectTab(id, clave, valores, etiquetaTodos, mapaNombres) {
+        var sel = $(id);
+        if (!sel) return;
+        var actual = filtroTab[clave];
+        var html = '<option value="todos">' + escHtmlTab(etiquetaTodos) + '</option>';
+        valores.forEach(function (v) {
+          var etiqueta = (mapaNombres && mapaNombres[v]) ? mapaNombres[v] : v;
+          html += '<option value="' + escHtmlTab(v) + '">' + escHtmlTab(etiqueta) + '</option>';
+        });
+        sel.innerHTML = html;
+        sel.value = valores.indexOf(actual) === -1 ? "todos" : actual;
+        if (sel.value === "todos") filtroTab[clave] = "todos";
+      }
       var PALETA_TAB = ["#2563EB", "#0891B2", "#059669", "#D97706", "#DC2626", "#7C3AED", "#DB2777", "#65A30D", "#EA580C", "#475569"];
       function numTab(v) { var n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(n) ? 0 : n; }
       function fechaCapturaTab(txt) {
@@ -1648,8 +1826,9 @@
         };
       }
       function pintarTiempoTab() {
+        var regs = registrosFiltradosTab();
         var grupos = {};
-        todosRegistros.forEach(function (r) {
+        regs.forEach(function (r) {
           var f = fechaCapturaTab(r.valores[indiceCol("captura")]);
           if (!f) return;
           var k = clavePeriodoTab(f, periodoTableros);
@@ -1657,15 +1836,26 @@
           grupos[k].n += 1;
           grupos[k].qty += numTab(r.valores[indiceCol("QTY")]);
         });
-        var claves = Object.keys(grupos).sort();
+        /* Eje completo: Día trae del 1 al último día del mes de referencia,
+           Mes trae los 12 meses del año de referencia; los periodos sin
+           registros quedan en cero. Si no cabe, la gráfica se desliza. */
+        var claves = clavesCompletasTab();
         var etiquetas = claves.map(function (k) { return etiquetaPeriodoTab(k, periodoTableros); });
+        var wrap = $("wrapTiempo");
+        if (wrap) {
+          var ancho = 620;
+          if (periodoTableros === "dia") ancho = Math.max(620, claves.length * 30);
+          else if (periodoTableros === "mes") ancho = 640;
+          else if (periodoTableros === "semana") ancho = Math.max(620, claves.length * 90);
+          wrap.style.minWidth = ancho + "px";
+        }
         dibujarTab("chTiempo", {
           type: "bar",
           data: {
             labels: etiquetas,
             datasets: [
-              { label: "Reportes", data: claves.map(function (k) { return grupos[k].n; }), backgroundColor: "#2563EB", borderRadius: 6, yAxisID: "y" },
-              { label: "QTY total", data: claves.map(function (k) { return grupos[k].qty; }), type: "line", borderColor: "#D97706", backgroundColor: "#D97706", tension: 0.3, yAxisID: "y1" }
+              { label: "Reportes", data: claves.map(function (k) { return grupos[k] ? grupos[k].n : 0; }), backgroundColor: "#2563EB", borderRadius: 6, yAxisID: "y" },
+              { label: "QTY total", data: claves.map(function (k) { return grupos[k] ? grupos[k].qty : 0; }), type: "line", borderColor: "#D97706", backgroundColor: "#D97706", tension: 0.3, yAxisID: "y1" }
             ]
           },
           options: {
@@ -1679,67 +1869,81 @@
         });
       }
       function pintarTableros() {
+        var regsTab = registrosFiltradosTab();
+        var totalRegsTab = todosRegistros.length;
+        /* Selectores de los filtros: se reconstruyen con los datos cargados. */
+        var mapaAlmTab = mapaNombresAlmTab();
+        llenarSelectTab("fltAnio", "anio", aniosTab(), "Todos");
+        llenarSelectTab("fltOC", "oc", valoresUnicosTab("Orden"), "Todas las OC");
+        llenarSelectTab("fltDefecto", "defecto", valoresUnicosTab("No conformancia"), "Todas");
+        llenarSelectTab("fltAlmOrigen", "almOrigen", valoresUnicosTab("almacen origen"), "Todos", mapaAlmTab);
+        llenarSelectTab("fltAlmDefecto", "almDefecto", valoresUnicosTab("Almacen que origina el defecto"), "Todos", mapaAlmTab);
+        llenarSelectTab("fltParte", "parte", valoresUnicosTab("numero de parte"), "Todas");
+        llenarSelectTab("fltCausa", "causa", valoresUnicosTab("Causa raiz"), "Todas");
         var msg = $("msgTableros");
         if (!registrosCargados) { if (msg) msg.textContent = "Todavía no se cargan los registros."; return; }
-        if (msg) msg.textContent = todosRegistros.length ? "" : "Todavía no hay registros en la hoja.";
+        if (msg) msg.textContent = totalRegsTab === 0 ? "Todavía no hay registros en la hoja." : (regsTab.length === 0 ? "No hay registros con los filtros elegidos." : "");
         if (typeof Chart !== "undefined") { Chart.defaults.font.family = "Inter, system-ui, sans-serif"; }
         var g = function (v, n) { return (v[indiceCol(n)] || "").trim(); };
         var qtyTotal = 0, buenasD = 0, malasD = 0, scrap = 0, pend = 0, abiertas = 0;
-        todosRegistros.forEach(function (r) {
+        regsTab.forEach(function (r) {
           var v = r.valores;
           qtyTotal += numTab(v[indiceCol("QTY")]);
           buenasD += numTab(v[33]); malasD += numTab(v[34]); scrap += numTab(v[37]); pend += numTab(v[18]);
           if (!estaCerrada(v)) abiertas += 1;
         });
-        $("kpiReportes").textContent = todosRegistros.length;
+        $("kpiReportes").textContent = regsTab.length;
         $("kpiQty").textContent = qtyTotal;
         $("kpiAbiertas").textContent = abiertas;
-        $("kpiCerradas").textContent = todosRegistros.length - abiertas;
+        $("kpiCerradas").textContent = regsTab.length - abiertas;
         $("kpiBuenas").textContent = buenasD;
         $("kpiMalas").textContent = malasD;
         $("kpiScrap").textContent = scrap;
         $("kpiPendientes").textContent = pend;
+        document.querySelectorAll("#vista-tableros .stat[data-kpi]").forEach(function (el) {
+          el.classList.toggle("activo", filtroTab.kpi !== null && el.dataset.kpi === filtroTab.kpi);
+        });
         pintarTiempoTab();
-        var porParte = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "numero de parte"); }));
+        var porParte = topTab(contarTab(regsTab, function (r) { return g(r.valores, "numero de parte"); }));
         dibujarTab("chParte", barraHTab(porParte.map(function (p) { return p[0]; }), porParte.map(function (p) { return p[1]; })));
-        var porDefecto = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "No conformancia"); }));
+        var porDefecto = topTab(contarTab(regsTab, function (r) { return g(r.valores, "No conformancia"); }));
         dibujarTab("chDefecto", barraHTab(porDefecto.map(function (p) { return p[0]; }), porDefecto.map(function (p) { return p[1]; })));
-        var porCausa = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Causa raiz"); }));
+        var porCausa = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Causa raiz"); }));
         dibujarTab("chCausa", barraHTab(porCausa.map(function (p) { return p[0]; }), porCausa.map(function (p) { return p[1]; })));
         $("vacioCausa").style.display = porCausa.length ? "none" : "block";
-        var porOperador = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Operador"); }));
+        var porOperador = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Operador"); }));
         dibujarTab("chOperador", barraHTab(porOperador.map(function (p) { return p[0]; }), porOperador.map(function (p) { return p[1]; })));
         $("vacioOperador").style.display = porOperador.length ? "none" : "block";
         var duenioPorEstampa = {};
-        todosRegistros.forEach(function (r) {
+        regsTab.forEach(function (r) {
           var est = g(r.valores, "Estampa"), op = g(r.valores, "Operador");
           if (est && op && !duenioPorEstampa[est]) duenioPorEstampa[est] = op;
         });
-        var porEstampa = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Estampa"); }));
+        var porEstampa = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Estampa"); }));
         dibujarTab("chEstampa", barraHTab(porEstampa.map(function (p) { return duenioPorEstampa[p[0]] ? p[0] + " — " + duenioPorEstampa[p[0]] : p[0]; }), porEstampa.map(function (p) { return p[1]; })));
         $("vacioEstampa").style.display = porEstampa.length ? "none" : "block";
-        var sumIdx = function (i) { var s = 0; todosRegistros.forEach(function (r) { s += numTab(r.valores[i]); }); return s; };
+        var sumIdx = function (i) { var s = 0; regsTab.forEach(function (r) { s += numTab(r.valores[i]); }); return s; };
         dibujarTab("chDisposicion", barraVTab(["Qty recibida", "Buenas", "Malas", "Retrabajos", "Scrap", "Usar así"], [sumIdx(32), sumIdx(33), sumIdx(34), sumIdx(36), sumIdx(37), sumIdx(38)]));
-        dibujarTab("chContencion", barraVTab(["Buenas", "Malas", "Pendientes"], [sumIdx(16), sumIdx(17), sumIdx(18)]));
-        var porTipo = contarTab(todosRegistros, function (r) { return g(r.valores, "Tipo de orden") || "Sin tipo"; });
+        pintarContencionTab();
+        var porTipo = contarTab(regsTab, function (r) { return g(r.valores, "Tipo de orden") || "Sin tipo"; });
         dibujarTab("chTipoOrden", {
           type: "doughnut",
           data: { labels: Object.keys(porTipo), datasets: [{ data: Object.keys(porTipo).map(function (k) { return porTipo[k]; }), backgroundColor: PALETA_TAB }] },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
         });
-        var porCat = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "categoria del defecto"); }), 6);
+        var porCat = topTab(contarTab(regsTab, function (r) { return g(r.valores, "categoria del defecto"); }), 6);
         dibujarTab("chCategoria", barraVTab(porCat.map(function (p) { return p[0]; }), porCat.map(function (p) { return p[1]; })));
-        var porInsp = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Inspector"); }));
+        var porInsp = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Inspector"); }));
         dibujarTab("chInspector", barraHTab(porInsp.map(function (p) { return p[0]; }), porInsp.map(function (p) { return p[1]; })));
-        var porDisp = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Disposicion") || "Sin disposición"; }));
+        var porDisp = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Disposicion") || "Sin disposición"; }));
         dibujarTab("chPorDisposicion", barraHTab(porDisp.map(function (p) { return p[0]; }), porDisp.map(function (p) { return p[1]; })));
         dibujarTab("chCierre", {
           type: "doughnut",
-          data: { labels: ["Abiertas", "Cerradas"], datasets: [{ data: [abiertas, todosRegistros.length - abiertas], backgroundColor: ["#D97706", "#059669"] }] },
+          data: { labels: ["Abiertas", "Cerradas"], datasets: [{ data: [abiertas, regsTab.length - abiertas], backgroundColor: ["#D97706", "#059669"] }] },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
         });
         var m1 = 0, m2 = 0, m3 = 0, analisis = 0;
-        todosRegistros.forEach(function (r) {
+        regsTab.forEach(function (r) {
           if (momentoHecho(r.valores, 1)) m1 += 1;
           if (momentoHecho(r.valores, 2)) m2 += 1;
           if (momentoHecho(r.valores, 3)) m3 += 1;
@@ -1748,26 +1952,84 @@
           if (pq && (v[indiceCol("Causa raiz")] || "").trim()) analisis += 1;
         });
         dibujarTab("chAvance", barraVTab(["Captura", "Contención", "Cierre"], [m1, m2, m3]));
-        $("notaAvance").textContent = analisis + " de " + todosRegistros.length + " registros tienen el análisis completo (5 porqués y causa raíz).";
+        $("notaAvance").textContent = analisis + " de " + regsTab.length + " registros tienen el análisis completo (5 porqués y causa raíz).";
         /* Etiquetas de almacén: solo el NOMBRE (nunca código y nombre
            mezclados). Se toma primero el nombre que trae el propio
            registro y, si el registro no lo trae, el nombre del catálogo
            para ese código; si tampoco está en el catálogo, queda el código. */
         var nombrePorAlm = {};
-        todosRegistros.forEach(function (r) {
+        regsTab.forEach(function (r) {
           var c = g(r.valores, "almacen origen"), n = g(r.valores, "nombre almacen");
           if (c && n && !nombrePorAlm[c]) nombrePorAlm[c] = n;
         });
         CATALOGOS.almacenes.forEach(function (a) {
           if (a.codigo && a.nombre && !nombrePorAlm[a.codigo]) nombrePorAlm[a.codigo] = a.nombre;
         });
-        var porAlmOrigen = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "almacen origen") || "Sin almacén"; }));
+        var porAlmOrigen = topTab(contarTab(regsTab, function (r) { return g(r.valores, "almacen origen") || "Sin almacén"; }));
         dibujarTab("chAlmOrigen", barraHTab(porAlmOrigen.map(function (p) { return nombrePorAlm[p[0]] || p[0]; }), porAlmOrigen.map(function (p) { return p[1]; })));
-        var porAlmDefecto = topTab(contarTab(todosRegistros, function (r) { return g(r.valores, "Almacen que origina el defecto"); }));
+        var porAlmDefecto = topTab(contarTab(regsTab, function (r) { return g(r.valores, "Almacen que origina el defecto"); }));
         dibujarTab("chAlmDefecto", barraHTab(porAlmDefecto.map(function (p) { return nombrePorAlm[p[0]] || p[0]; }), porAlmDefecto.map(function (p) { return p[1]; })));
         $("vacioAlmDefecto").style.display = porAlmDefecto.length ? "none" : "block";
         if (typeof Chart === "undefined" && msg) msg.textContent = "No se pudo cargar la librería de gráficas. Revisa tu conexión e inténtalo de nuevo.";
       }
+      function pintarContencionTab() {
+        var regs = registrosFiltradosTab();
+        var g = function (v, n) { return (v[indiceCol(n)] || "").trim(); };
+        /* Buenas y malas en % sobre el QTY. El filtro de Orden es el global
+           de arriba: con una sola OC muestra solo esa OC. */
+        var base = filtroTab.oc === "todos" ? regs : regs.filter(function (r) { return g(r.valores, "Orden") === filtroTab.oc; });
+        var qty = 0, b = 0, m = 0;
+        base.forEach(function (r) { qty += numTab(r.valores[indiceCol("QTY")]); b += numTab(r.valores[16]); m += numTab(r.valores[17]); });
+        var pctB = qty ? Math.round(b / qty * 1000) / 10 : 0;
+        var pctM = qty ? Math.round(m / qty * 1000) / 10 : 0;
+        $("notaContencionPct").textContent = (filtroTab.oc === "todos" ? "Todas las OC" : "OC " + filtroTab.oc) + " · QTY total " + qty + " · Buenas " + b + " · Malas " + m + " · % sobre el QTY total.";
+        dibujarTab("chContencionPct", {
+          type: "bar",
+          data: { labels: ["Buenas", "Malas"], datasets: [{ data: [pctB, pctM], backgroundColor: ["#059669", "#DC2626"], borderRadius: 6 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return " " + c.parsed.y + "%"; } } } },
+            scales: { y: { beginAtZero: true, min: 0, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+          }
+        });
+        $("vacioContencionPct").style.display = (b + m) ? "none" : "block";
+        /* Pendientes aparte, por orden (no en la misma gráfica que buenas y malas). */
+        var pendPorOC = {};
+        regs.forEach(function (r) {
+          var oc = g(r.valores, "Orden") || "Sin orden";
+          var p = numTab(r.valores[18]);
+          if (p > 0) pendPorOC[oc] = (pendPorOC[oc] || 0) + p;
+        });
+        var paresPend = Object.keys(pendPorOC).map(function (k) { return [k, pendPorOC[k]]; });
+        paresPend.sort(function (a, b) { return b[1] - a[1]; });
+        var topPend = paresPend.slice(0, 10);
+        dibujarTab("chPendientes", barraHTab(topPend.map(function (p) { return p[0]; }), topPend.map(function (p) { return p[1]; })));
+        $("vacioPendientes").style.display = topPend.length ? "none" : "block";
+      }
+      var mapaFiltrosTab = { fltAnio: "anio", fltMes: "mes", fltDiaSem: "diaSem", fltTipo: "tipo", fltOC: "oc", fltDefecto: "defecto", fltAlmOrigen: "almOrigen", fltAlmDefecto: "almDefecto", fltParte: "parte", fltCausa: "causa" };
+      Object.keys(mapaFiltrosTab).forEach(function (id) {
+        var el = $(id);
+        if (!el) return;
+        el.addEventListener("change", function () {
+          filtroTab[mapaFiltrosTab[id]] = this.value;
+          if (registrosCargados) pintarTableros();
+        });
+      });
+      $("btnLimpiarFiltrosTab").addEventListener("click", function () {
+        filtroTab.anio = "todos"; filtroTab.mes = "todos"; filtroTab.diaSem = "todos"; filtroTab.tipo = "todos";
+        filtroTab.oc = "todos"; filtroTab.defecto = "todos"; filtroTab.almOrigen = "todos"; filtroTab.almDefecto = "todos";
+        filtroTab.parte = "todos"; filtroTab.causa = "todos"; filtroTab.kpi = null;
+        Object.keys(mapaFiltrosTab).forEach(function (id) { var el = $(id); if (el) el.value = "todos"; });
+        if (registrosCargados) pintarTableros();
+      });
+      document.querySelectorAll("#vista-tableros .stat[data-kpi]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          var k = el.dataset.kpi;
+          if (k === "todos") filtroTab.kpi = null;
+          else filtroTab.kpi = (filtroTab.kpi === k) ? null : k;
+          if (registrosCargados) pintarTableros();
+        });
+      });
       document.querySelectorAll(".tpill").forEach(function (p) {
         p.addEventListener("click", function () {
           periodoTableros = p.dataset.periodo;
