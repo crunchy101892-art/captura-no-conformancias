@@ -41,6 +41,31 @@
         --radius: 16px;
         --shadow: 0 1px 2px rgba(16, 28, 43, .06), 0 2px 6px rgba(16, 28, 43, .06);
       }
+      html[data-theme="dark"] {
+        --primary: #7aa5ff;
+        --primary-dark: #9db9ff;
+        --primary-container: #1e2a4a;
+        --on-primary-container: #c7d6ff;
+        --bg: #121417;
+        --surface: #1a1d21;
+        --card: #1e2126;
+        --ink: #e8eaed;
+        --ink-soft: #b0b3b8;
+        --ink-mute: #8a8d93;
+        --line: #2e3238;
+        --line-soft: #26292e;
+        --field-bg: #26292e;
+        --amber: #f5a623;
+        --amber-soft: #3a2a12;
+        --amber-ink: #f5b95f;
+        --rose-soft: #3d1f1f;
+        --rose-ink: #ff9a9a;
+        --ok: #4ade80;
+        --ok-soft: #14301f;
+        --bad: #ff7a7a;
+        --bad-soft: #3d1f1f;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 2px 6px rgba(0, 0, 0, .4);
+      }
       * { box-sizing: border-box; }
       body {
         margin: 0;
@@ -63,8 +88,13 @@
       header.top h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
       header.top .shield { flex: none; display: flex; }
       header.top .avatar {
+        flex: none; width: 36px; height: 36px; border-radius: 50%;
+        background: rgba(255, 255, 255, .22); display: flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      header.top .tema-btn {
         margin-left: auto; flex: none; width: 36px; height: 36px; border-radius: 50%;
-        background: rgba(255, 255, 255, .22); display: flex; align-items: center; justify-content: center;
+        background: rgba(255, 255, 255, .22); border: 1px solid rgba(255,255,255,.25);
+        color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
       }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
       .chip {
@@ -97,7 +127,7 @@
       }
       input:focus, select:focus, textarea:focus {
         outline: none; border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); background: #fff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); background: var(--card);
       }
       input[readonly] { background: var(--primary-container); color: var(--on-primary-container); }
       textarea { resize: vertical; }
@@ -340,7 +370,7 @@
         position: fixed; inset: 0; z-index: 60; padding: 16px;
         background: rgba(16, 28, 43, .55); display: flex; align-items: center; justify-content: center;
       }
-      .login-card { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 380px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
+      .login-card { background: var(--card); color: var(--ink); border-radius: 16px; padding: 20px; width: 100%; max-width: 380px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
       .login-card h2 { margin: 0 0 6px; font-size: 1.2rem; }
       /* Editor de disposición */
       .editor-disposicion { border-top: 2px solid var(--primary); margin-top: 14px; padding-top: 12px; }
@@ -351,13 +381,17 @@
       .det-momentos { margin: 6px 0 2px; font-size: .88rem; font-weight: 600; color: var(--ink-soft); }
 
     </style>
+    <script>
+      try { if (localStorage.getItem("nc_tema") === "oscuro") document.documentElement.setAttribute("data-theme", "oscuro"); } catch (e) {}
+    </script>
   </head>
   <body>
     <header class="top">
       <div class="wrap">
         <span class="shield"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9.3-8 11-4.5-1.7-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
         <h1 id="tituloVista">Inicio</h1>
-        <span class="avatar" id="avatarSesion" title="Cambiar usuario"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>
+        <button type="button" class="tema-btn" id="btnTema" title="Cambiar color"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
+        <span class="avatar" id="avatarSesion" title="Mi perfil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>
       </div>
     </header>
 
@@ -851,6 +885,24 @@
         <div class="row" style="margin-top:14px">
           <button type="button" class="primary" id="btnEntrar">Entrar</button>
           <button type="button" id="btnLoginCancelar">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="perfilOverlay" class="login-overlay" style="display:none">
+      <div class="login-card">
+        <h2>Mi perfil</h2>
+        <p class="sub">Sesión: <b id="perfilQuien">Sin sesión</b></p>
+        <p class="sub" id="perfilComo">—</p>
+        <p class="sub">Color: <b id="perfilTemaTxt">Claro</b></p>
+        <div class="row" style="margin-top:6px">
+          <button type="button" id="btnTemaClaro">Claro</button>
+          <button type="button" id="btnTemaOscuro">Oscuro</button>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button type="button" class="primary" id="btnPerfilSalir">Salir</button>
+          <button type="button" id="btnPerfilCambiar">Cambiar</button>
+          <button type="button" id="btnPerfilCerrar">Cerrar</button>
         </div>
       </div>
     </div>
@@ -2242,7 +2294,52 @@
       });
       $("btnLoginCancelar").addEventListener("click", function () { despuesDeLogin = null; ocultarLogin(); });
       $("lnkCambiarSesion").addEventListener("click", mostrarLogin);
-      $("avatarSesion").addEventListener("click", function () { if (!identidad.email) mostrarLogin(); });
+      /* ---------- Perfil, salir y color ---------- */
+      var ICONO_LUNA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+      var ICONO_SOL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+      function temaActual() {
+        try { return localStorage.getItem("nc_tema") || "claro"; } catch (e) { return "claro"; }
+      }
+      function aplicarTema(t) {
+        var tema = t === "oscuro" ? "oscuro" : "claro";
+        document.documentElement.setAttribute("data-theme", tema);
+        try { localStorage.setItem("nc_tema", tema); } catch (e) {}
+        var b = $("btnTema");
+        if (b) b.innerHTML = tema === "oscuro" ? ICONO_SOL : ICONO_LUNA;
+        var pt = $("perfilTemaTxt");
+        if (pt) pt.textContent = tema === "oscuro" ? "Oscuro" : "Claro";
+      }
+      function mostrarPerfil() {
+        if (!sesionIdentidad()) { mostrarLogin(); return; }
+        $("perfilQuien").textContent = sesionIdentidad();
+        $("perfilComo").textContent = identidad.email ? "Inicio de sesión con Cloudflare Access (correo verificado)." : "Inicio de sesión por nombre (lo escribiste tú).";
+        $("btnPerfilCambiar").style.display = identidad.email ? "none" : "";
+        $("btnPerfilSalir").style.display = "";
+        var pt = $("perfilTemaTxt");
+        if (pt) pt.textContent = temaActual() === "oscuro" ? "Oscuro" : "Claro";
+        $("perfilOverlay").style.display = "flex";
+      }
+      function ocultarPerfil() { $("perfilOverlay").style.display = "none"; }
+      function cerrarSesion() {
+        ocultarPerfil();
+        if (identidad.email) {
+          var equipo = (CONFIG.ACCESS_EQUIPO || "").trim();
+          if (equipo) { window.location.href = "https://" + equipo + ".cloudflareaccess.com/cdn-cgi/access/logout"; return; }
+        }
+        identidad.nombre = "";
+        try { localStorage.removeItem("nc_sesion_nombre"); } catch (e) {}
+        actualizarSesionUI();
+        mostrarLogin();
+      }
+      $("avatarSesion").addEventListener("click", mostrarPerfil);
+      $("btnTema").addEventListener("click", function () {
+        aplicarTema(temaActual() === "oscuro" ? "claro" : "oscuro");
+      });
+      $("btnTemaClaro").addEventListener("click", function () { aplicarTema("claro"); });
+      $("btnTemaOscuro").addEventListener("click", function () { aplicarTema("oscuro"); });
+      $("btnPerfilSalir").addEventListener("click", cerrarSesion);
+      $("btnPerfilCambiar").addEventListener("click", function () { ocultarPerfil(); mostrarLogin(); });
+      $("btnPerfilCerrar").addEventListener("click", ocultarPerfil);
 
       /* ---------- Editar disposición ---------- */
       function abrirEditorDisposicion(detalle, r) {
@@ -2610,6 +2707,7 @@
       $("cfgUrl").value = CONFIG.APPS_SCRIPT_URL;
       llenarCatalogos();
       pintarFotos();
+      aplicarTema(temaActual());
       resolverIdentidad();
       cargarRegistros(true);
     </script>
