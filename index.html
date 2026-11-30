@@ -610,8 +610,9 @@
 
         <section class="card paso" data-paso="1">
           <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M4 8h3l2-2h6l2 2h3v11H4V8z"/><circle cx="12" cy="13" r="3.5"/></svg> Evidencia fotográfica <span class="pill" id="fotoCount">(0 de 5)</span></h2>
-          <p class="sub">Al guardar, cada foto se guarda en Drive en la carpeta de su OC y su enlace queda en Foto 1 a Foto 5 del registro.</p>
+          <p class="sub">Al guardar, cada foto se guarda en Drive en la carpeta de su OC y el enlace de esa carpeta queda en «Carpeta de evidencias» del registro.</p>
           <div class="thumbs" id="thumbs"></div>
+          <div id="carpetaEvidencias" style="margin:6px 0"></div>
           <div class="row">
             <button type="button" class="primary" id="btnFotoNativa">📷 Tomar foto</button>
             <button type="button" id="btnElegirFotos">Elegir fotos</button>
@@ -730,7 +731,7 @@
       <div id="vista-consultar" class="vista">
       <section class="card" id="consultar">
         <h2>Consultar registros</h2>
-        <p class="sub">Lee los registros de tblRegistros tal como están en la hoja, con su fila. Toca «Ver» en un registro para ver sus 41 campos y sus fotos.</p>
+        <p class="sub">Lee los registros de tblRegistros tal como están en la hoja, con su fila. Toca «Ver» en un registro para ver sus 47 campos y su carpeta de evidencias.</p>
         <div class="searchbox">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
           <input id="buscarRegistros" placeholder="Buscar por orden, parte o inspector…" autocomplete="off" />
@@ -743,6 +744,7 @@
         <div class="row" style="margin-top:14px">
           <button class="primary" id="btnCargarRegistros" type="button">Cargar registros</button>
           <a class="btn-excel" href="https://docs.google.com/spreadsheets/d/1JIfS81ZkPZcasPiAKO8PEqloNngY_gPda4gWlTVvCYo/edit?usp=drivesdk" target="_blank" rel="noopener">Ver Excel</a>
+          <button type="button" id="btnExportarCSV">Exportar CSV</button>
           <span class="badge" id="totalRegistros">Sin cargar</span>
         </div>
         <div class="msg" id="msgRegistros" role="status"></div>
@@ -772,7 +774,7 @@
         <details class="steps">
           <summary>2 · Implementar el Codigo.gs corregido (backend)</summary>
           <ol>
-            <li>En <strong>script.google.com</strong> abre tu proyecto y pega completo el <strong>Codigo.gs corregido</strong> (el que trae <code>guardarFoto</code> con <code>imagenBase64</code>, <code>guardarRegistro</code> con las 41 columnas de tblRegistros y <code>leerRegistros</code> para consultar). Si pegas una versión nueva, reemplaza todo el anterior.</li>
+            <li>En <strong>script.google.com</strong> abre tu proyecto y pega completo el <strong>Codigo.gs corregido</strong> (el que trae <code>guardarFoto</code> con <code>imagenBase64</code>, <code>guardarRegistro</code> con las 47 columnas de tblRegistros y <code>leerRegistros</code> para consultar). Si pegas una versión nueva, reemplaza todo el anterior.</li>
             <li>Toca <strong>Implementar → Nueva implementación → Tipo: Aplicación web</strong>.</li>
             <li>Elige <strong>Ejecutar como: Yo</strong> y <strong>Quién tiene acceso: Cualquier usuario</strong>, y toca Implementar.</li>
             <li>Copia la URL que termina en <code>/exec</code>. Cada vez que cambies el Codigo.gs, haz una <strong>Nueva implementación</strong> para que la URL use la versión nueva.</li>
@@ -789,9 +791,9 @@
         <details class="steps">
           <summary>Cómo funciona, en corto</summary>
           <ol>
-            <li>La página manda cada foto a tu Apps Script con la acción <code>guardarFoto</code>; el script la guarda en Drive, en la subcarpeta de su OC dentro de «No Conformancias - Fotos», y devuelve el enlace, que queda en Foto 1 a Foto 5.</li>
-            <li>Después manda el registro con la acción <code>guardarRegistro</code> y las 41 columnas de tblRegistros, en orden y con <code>__PowerAppsId__</code> vacío; el script lo agrega como fila nueva y devuelve su número de fila.</li>
-            <li>«Consultar registros» le pide al script la acción <code>leerRegistros</code> y muestra los registros de la hoja con su fila, con buscador y detalle completo con fotos.</li>
+            <li>La página manda cada foto a tu Apps Script con la acción <code>guardarFoto</code>; el script la guarda en Drive, en la subcarpeta de su OC dentro de «No Conformancias - Fotos», y devuelve el enlace de la carpeta, que queda en «Carpeta de evidencias».</li>
+            <li>Después manda el registro con la acción <code>guardarRegistro</code> y las 47 columnas de tblRegistros, en orden; el script lo agrega como fila nueva y devuelve su número de fila.</li>
+            <li>«Consultar registros» le pide al script la acción <code>leerRegistros</code> y muestra los registros de la hoja con su fila, con buscador y detalle completo con su carpeta de evidencias.</li>
             <li>El «Asistente» le pide al script la acción <code>preguntarIA</code>: con la clave de Gemini guardada en el script, sugiere la no conformancia y los 5 porqués para capturar, o responde preguntas sobre los registros guardados.</li>
             <li>La página no pide claves de Google Cloud ni sesión de Google: quien guarda en tu hoja y tu Drive es tu Apps Script, con tu cuenta.</li>
           </ol>
@@ -1092,17 +1094,23 @@
 
       var CATALOGOS = {"inspectores": [{"nombre": "Rene Rodriguez", "locacion": "EORWK"}, {"nombre": "Elsa Helmes", "locacion": "HORWK"}, {"nombre": "Angel Cruz", "locacion": "ABS"}, {"nombre": "Angel Esteban", "locacion": "JORWK"}, {"nombre": "Rene Rodriguez", "locacion": "IORWK"}, {"nombre": "Carlos Hdz", "locacion": "F4RWK"}, {"nombre": "Julia Garcia", "locacion": "F4RWK"}, {"nombre": "Adan Vargas", "locacion": "F4RWK"}, {"nombre": "Angel Bocanegra", "locacion": "F4RWK"}], "almacenes": [{"codigo": "204121", "nombre": "Coil Pack  Fabrication"}, {"codigo": "204122", "nombre": "Foundry"}, {"codigo": "204123", "nombre": "Cold Plate Finishing"}, {"codigo": "204124", "nombre": "Pickle/Passivate for Machines"}, {"codigo": "204141", "nombre": "Cold Plate Foaming"}, {"codigo": "204401", "nombre": "Tanks Fabrication"}, {"codigo": "204421", "nombre": "Agitator Fabrication"}, {"codigo": "204441", "nombre": "Sheet Metal Fabrication"}, {"codigo": "205101", "nombre": "Ice Cool Assy High runners"}, {"codigo": "205121", "nombre": "Ice Drink Work Center ED1XX"}, {"codigo": "205122", "nombre": "Ice Drink Assy  ED300"}, {"codigo": "205123", "nombre": "Ice Drink Assembly FF/CF"}, {"codigo": "205124", "nombre": "Ice Drink Kits Assembly"}, {"codigo": "205126", "nombre": "Ice Drink Work Center ED2XX"}, {"codigo": "205127", "nombre": "Ice Drink Work Center IDC2XX"}, {"codigo": "205141", "nombre": "IDC PRO Assembly"}, {"codigo": "205161", "nombre": "ABS 2.0 Assembly"}, {"codigo": "RE1CP1", "nombre": "Reynosa PL1 Cold Plate"}, {"codigo": "RE1CPR", "nombre": "Reynosa PL1 Cold Plate Rack"}, {"codigo": "RE1Q01", "nombre": "Reynosa PL1 Disposition Area"}], "partes": ["29311", "41269", "41285", "41309", "41310", "560001816", "620049561", "620057007", "620057007R", "620063285", "620063286", "620064214", "620064215", "620074373", "620074639", "620401501", "620401601", "620407015", "620407016", "620407044", "620407057", "620407058", "620407062", "620407082", "620407083", "620407084", "620407085", "620407098", "620407099", "620518327", "620709065", "630001124", "630001125", "630901401", "630901402", "630990006", "720000069", "740000268", "740000792", "740002163", "740002227", "740002228", "741000135", "741000136", "741000150", "741000201", "741000202", "741000244", "741000327", "741000344", "741000345", "741000379", "741000380", "741000382", "741000392", "741000393", "741000394", "741000412", "741000544", "741200011", "741200156", "742000007", "742000069", "742000070", "99312X020", "99375X020", "PP41269", "PP620064214", "PP620407057", "PP620407062", "PP630990006", "PP741000327", "PP741000345", "PP741000379", "PP741000393"], "noConformancias": ["Agitador doblado", "Bin con fuga", "cara de hielo fuera de espec", "certificacion ausente", "codigo de rastreabilidad ausente", "Coils Contaminados", "Contaminado con pegamento de cinta", "dañado en proceso", "Dañado por manipulacion", "Daño en cara de hielo", "Daño en transporte", "descontinuado", "Drenaje con mal acabado", "Drenaje con rebaba de aluminio", "Drenaje con rebaba de soldadura", "Drenaje desalineado", "Drenaje obstruido", "Drenaje obstruido por pasta", "DRENAJE POR POROS", "Etiqueta ausente", "Exceso de pasta en drenaje", "Falta de pasta en drenaje", "Falta de pasta en el raiser", "Falta de rebabeo en drenaje", "Fitting  sin soldar", "Fitting dañado", "Fitting desvastado", "fitting quebrado por manipulacion", "Foam encogido", "Foam fuera de espec", "foam inflado", "fomeado incorrecto", "Fuera de especificacion", "fuga en carbonatador", "Fuga en fitting", "Fuga en linea", "Fuga en valvula relief", "Fuga interna", "Golpe en cara de hielo", "Golpe en rizer", "Golpeado", "Grieta", "Hundimiento en cara de hielo", "Insulacion fuera de especificacion", "Linea con agua", "Linea corta", "Linea dañada", "Linea Dañada en Hass", "Linea dañada por herramienta", "Linea danada por manipulacion", "Linea desalineada", "Linea expuesta en drenaje", "linea expuesta en foam", "Linea golpeada", "Linea larga", "Linea mal doblada", "Linea pinchada", "Linea pinchada por inserto", "Linea pinchada por manejo en foam", "Linea pinchada por manejo en Ice Cool", "linea pinchada por montacargas", "Linea pinchada por retrabajo", "Linea quebrada por manipulación", "Lineas contaminadas por químicos", "lineas cruzadas", "Lineas sucias", "Liner fuera de spec", "Manchas en cara de hielo", "maquinado fuera de espec", "No entra en la flecha del motor", "no entran los tornillos en la placa", "Panel fuera de espec", "Pared del plato dañado", "Pasivado faltante", "Pasivado incorrecto", "pasta mal aplicada", "Plato fuera de espec", "Plato no entra en el molde de foam", "Plato sin pasivar", "plato sin prueba de fugas", "plato sucio", "Poro en drenaje", "Poro en rizer", "Poros en cara de hielo", "Raizer Grueso", "Rayon en cara de hielo", "Rebaba", "rebaba de aliminio externa en linea", "Rebaba de aluminio en linea", "Rebaba en bushing", "Rebaba en drenaje", "Rebaba en rizer", "Rebaba en solera", "Rebaba externa en drenaje", "Rebaba interna en drenaje", "Rizer dañado", "Rizer delgado", "rizer fuera de espec", "Rizer grueso", "Rosca ausente", "Rosca del drenaje con pasta", "Rosca del drenaje dañada", "Sin analisis por calidad", "Sin electropulido", "Sin estampa", "Sin texto en transfer", "Tiro corto", "Tiro corto foam", "Unidades desmanteladas para hard plumb"], "estampas": ["5CHICA", "A3CHICA", "C3CHICA", "C4MED", "F2MED", "HMED", "NMED", "N1MED", "N4MED", "PMED", "RMED", "RCHICA", "TMED", "UMED", "XCHICA", "Z", "VCHICA", "4MED", "6MED", "7MED", "A1MED", "B5MED", "C5MED", "LMED", "N2MED", "WMED", "XSIMBOLOMED", "2MED", "6RAYADAMED", "A4MED", "DMED", "KMED", "N3MED", "#VALUE!CHICA", "MED", "1CHICA", "7CHICA", "8CHICA", "&CHICA", "B1CHICA", "B3CHICA", "C4CHICA", "DCHICA", "HCHICA", "KCHICA", "NCHICA", "OCHICA", "PCHICA", "QCHICA", "UCHICA", "ZCHICA", "2CHICA", "3CHICA", "4CHICA", "6CHICA", "A1CHICA", "CCHICA", "D1CHICA", "E2CHICA", "FCHICA", "GCHICA", "LCHICA", "WCHICA", "CHICA", "11MED", "BMED", "E1MED", "CMED", "D1MED", "GMED", "G4MED", "JMED", "M5MED", "N/AMED", "ZMED", "2GRANDE", "3GRANDE", "4GRANDE", "5GRANDE", "6GRANDE", "7GRANDE", "8GRANDE", "&GRANDE", "AGRANDE", "AUXN.A", "CGRANDE", "DGRANDE", "EGRANDE", "MGRANDE", "NGRANDE", "N/AN/A", "SGRANDE", "XGRANDE", "YGRANDE", "ZGRANDE", "GRANDE"]};
 
-      // 41 columnas de tblRegistros, en orden (la última, __PowerAppsId__, va vacía)
+      // 47 columnas de tblRegistros, en orden (contrato nuevo: la col 11
+      // es "Carpeta de evidencias"; se eliminaron las columnas de fotos
+      // individuales y la última columna del contrato anterior)
       var COLUMNAS = ["captura","Tipo de orden","Orden","numero de parte","QTY",
         "No conformancia","Fecha etiqueta","Inspector","almacen origen","nombre almacen",
-        "foto1","foto2","foto3","foto4","foto5","qty rack","buenas","malas","pendientes",
+        "Carpeta de evidencias","qty rack","buenas","malas","pendientes",
         "historial cambios","1 por que","2 por que","3 por que","4 por que","5 por que",
         "categoria del defecto","Almacen que origina el defecto","Estampa","comentarios",
         "Operador","Causa raiz","Disposicion","qty recibida","buenas","malas 2",
-        "pendientes3","retrabajos","scrap","usar asi","Fecha retrabajo terminado","__PowerAppsId__"];
+        "pendientes3","retrabajos","scrap","usar asi","Fecha retrabajo terminado",
+        "Inspector Entrega","Almacen Destino","Fecha Boleta","Descripcion Parte",
+        "Detalle Causa Raiz","Inspector Dispone","Buenas Acumuladas","Malas Acumuladas",
+        "Ultima Causa Raiz","Disposicion Terminada","Status Automatico"];
 
       var $ = function (id) { return document.getElementById(id); };
       var fotos = []; // {blob, url, estado: 'pendiente'|'subiendo'|'ok'|'error', nombre}
+      var carpetaEvidencias = ""; // webViewLink de la carpeta de Drive de la OC (col 11)
       var camStream = null, camFacing = "environment";
       var guardadosSesion = []; // {orden, parte, nc, fila, captura}
 
@@ -1229,15 +1237,22 @@
           st.className = "st " + (f.estado === "ok" ? "ok" : f.estado === "error" ? "bad" : "pend");
           st.textContent = "Foto " + (i + 1) + " · " + (f.estado === "ok" ? "En Drive" : f.estado === "subiendo" ? "Subiendo…" : f.estado === "error" ? "Error al subir" : "Pendiente");
           d.appendChild(st);
-          if (f.estado === "ok" && f.url) {
-            var cap = document.createElement("div"); cap.className = "cap";
-            var a = document.createElement("a");
-            a.href = f.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ver en Drive";
-            cap.appendChild(a); d.appendChild(cap);
-          }
           box.appendChild(d);
         });
         fotoCount();
+        pintarCarpetaEvidencias();
+      }
+      /* Enlace único a la carpeta de evidencias (col 11): ya no se muestran
+         los enlaces individuales por foto. Aparece al subir las fotos. */
+      function pintarCarpetaEvidencias() {
+        var box = $("carpetaEvidencias");
+        if (!box) return;
+        box.innerHTML = "";
+        if (!carpetaEvidencias) return;
+        var a = document.createElement("a");
+        a.href = carpetaEvidencias; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "Ver carpeta de evidencias (" + fotos.length + " foto" + (fotos.length === 1 ? "" : "s") + ")";
+        box.appendChild(a);
       }
       function agregarFotos(files) {
         var agregadas = 0;
@@ -1315,7 +1330,7 @@
       }
       function subirFoto(f, orden, indice) {
         return blobABase64(f.blob).then(function (b64) {
-          var nombre = orden + "_foto" + (indice + 1) + ".jpg";
+          var nombre = (orden || "Sin_orden") + "_foto" + (indice + 1) + ".jpg";
           return postAppsScript({
             accion: "guardarFoto",
             imagenBase64: b64,
@@ -1324,22 +1339,25 @@
             orden: orden
           }).then(function (r) {
             var enlace = r.enlace || r.url || r.enlaceDescarga || "";
-            if (!enlace) throw new Error("La foto se guardó pero no devolvió su enlace.");
-            return enlace;
+            var carpeta = r.carpetaEvidencias || r.enlaceCarpeta || r.carpeta || r.enlaceCarpetaEvidencias || r.folderUrl || "";
+            if (!enlace && !carpeta) throw new Error("La foto se guardó pero no devolvió su enlace.");
+            return { enlace: enlace, carpeta: carpeta };
           });
         });
       }
       function subirFotosPendientes() {
+        // Sin OC las fotos van a la carpeta «Sin orden» (lo decide el backend).
         var orden = $("orden").value.trim().toUpperCase();
-        if (!/^OC\d{7}$/.test(orden)) throw new Error("Escribe primero la orden (OC + 7 números): las fotos van a la carpeta de su OC.");
         exigirUrl();
         var cadena = Promise.resolve();
         fotos.forEach(function (f, i) {
           if (f.estado === "ok" && f.url) return;
           cadena = cadena.then(function () {
             f.estado = "subiendo"; pintarFotos();
-            return subirFoto(f, orden, i).then(function (url) {
-              f.url = url; f.estado = "ok"; pintarFotos();
+            return subirFoto(f, orden, i).then(function (res) {
+              f.url = res.enlace; f.estado = "ok";
+              if (res.carpeta) carpetaEvidencias = res.carpeta;
+              pintarFotos();
             }).catch(function (e) {
               f.estado = "error"; pintarFotos();
               throw e;
@@ -1353,8 +1371,9 @@
       function valor(id) { return ($(id).value || "").trim(); }
       function construirRegistro() {
         var captura = new Date().toLocaleString("es-MX", { hour12: false });
-        var links = fotos.map(function (f) { return f.url || ""; });
-        while (links.length < 5) links.push("");
+        // Un solo enlace: el de la carpeta de evidencias (col 11). Si no hay
+        // fotos, la columna queda vacía. Las columnas 37-47 no se capturan
+        // en esta página y quedan vacías (las llena la app de Muse).
         // El registro se manda como arreglo en el orden de COLUMNAS.
         // "buenas" se repite en Contención y Disposición dentro de
         // COLUMNAS, así que un objeto no sirve: una sola clave "buenas"
@@ -1373,7 +1392,7 @@
           "Inspector": valor("inspector"),
           "almacen origen": valor("almacenOrigen"),
           "nombre almacen": valor("nombreAlmacen"),
-          "foto1": links[0], "foto2": links[1], "foto3": links[2], "foto4": links[3], "foto5": links[4],
+          "Carpeta de evidencias": carpetaEvidencias || "",
           "qty rack": valor("qtyRack"),
           "buenas": valor("contBuenas"),
           "buenas_disp": valor("dispBuenas"),
@@ -1395,8 +1414,7 @@
           "retrabajos": valor("retrabajos"),
           "scrap": valor("scrap"),
           "usar asi": valor("usarAsi"),
-          "Fecha retrabajo terminado": valor("fechaRetrabajoTerminado"),
-          "__PowerAppsId__": ""
+          "Fecha retrabajo terminado": valor("fechaRetrabajoTerminado")
         };
         var registro = [];
         var buenasVistas = 0;
@@ -1493,10 +1511,10 @@
         var cerrada = !!(g("Fecha retrabajo terminado") || "");
         var disp = g("Disposicion") || "Pendiente";
         /* Contención por índice numérico: en COLUMNAS hay dos «buenas»
-           (16 Contención y 33 Disposición); indexOf("buenas") daría la 33. */
-        var buenasC = valores[16] || "";
-        var malasC = valores[17] || "";
-        var pendC = valores[18] || "";
+           (12 Contención y 29 Disposición); indexOf("buenas") daría la 12. */
+        var buenasC = valores[12] || "";
+        var malasC = valores[13] || "";
+        var pendC = valores[14] || "";
         var qrImg = "";
         if (window.QRious) {
           var c2 = document.createElement("canvas");
@@ -1546,7 +1564,7 @@
         } else imprimir();
       }
       /* ---------- Consultar registros de la hoja (leerRegistros) ---------- */
-      var todosRegistros = []; // [{fila, valores:[41 en orden de COLUMNAS]}]
+      var todosRegistros = []; // [{fila, valores:[47 en orden de COLUMNAS]}]
       var registrosCargados = false;
       function indiceCol(nombre) { return COLUMNAS.indexOf(nombre); }
       function textoRegistro(r) { return r.valores.join(" ").toLowerCase(); }
@@ -1557,11 +1575,11 @@
         var t = function (n) { return (v[indiceCol(n)] || "").trim(); };
         if (s === 1) return !!(t("Orden") || t("numero de parte"));
         if (s === 2) return !!(t("Disposicion") || t("Fecha retrabajo terminado"));
-        // Contención: índices numéricos (16 buenas, 17 malas, 18 pendientes).
-        // No usar indiceCol("buenas") ni ("malas"): "buenas" existe dos veces
-        // (16 con espacio al final y 33 sin espacio) y "malas" no existe exacto.
-        if (s === 3) return (v[16] || "").trim() !== "" && (v[17] || "").trim() !== "" && (v[18] || "").trim() !== "";
-        if (s === 4) { for (var i = 20; i <= 24; i++) { if (!(v[i] || "").trim()) return false; } return true; }
+        // Contención: índices numéricos (12 buenas, 13 malas, 14 pendientes).
+        // No usar indiceCol("buenas"): "buenas" existe dos veces
+        // (12 Contención y 29 Disposición); "malas" es única (13).
+        if (s === 3) return (v[12] || "").trim() !== "" && (v[13] || "").trim() !== "" && (v[14] || "").trim() !== "";
+        if (s === 4) { for (var i = 16; i <= 20; i++) { if (!(v[i] || "").trim()) return false; } return true; }
         return !!t("Causa raiz");
       }
       function siguienteSeccion(v) {
@@ -1575,13 +1593,13 @@
           " · 5 porqués " + (seccionHecha(v, 4) ? "✓" : "○") +
           " · Análisis " + (seccionHecha(v, 5) ? "✓" : "○");
       }
-      // Pendientes por sortear: el valor guardado (índice 18) si existe; si no,
+      // Pendientes por sortear: el valor guardado (índice 14) si existe; si no,
       // se calculan solos como QTY − Buenas − Malas, igual que en el editor.
       function pendientesRestantes(v) {
         var qty = parseInt((v[indiceCol("QTY")] || "0"), 10) || 0;
-        var p = v[18];
+        var p = v[14];
         if (p !== "" && p !== null && p !== undefined) return Math.max(0, parseInt(p, 10) || 0);
-        var b = parseInt((v[16] || "0"), 10) || 0;
+        var b = parseInt((v[12] || "0"), 10) || 0;
         var m = parseInt((v[indiceCol("malas")] || "0"), 10) || 0;
         return Math.max(0, qty - b - m);
       }
@@ -1731,42 +1749,46 @@
         campo(g1, "Inspector", g("Inspector"));
         campo(g1, "Almacén origen", g("almacen origen"));
         campo(g1, "Nombre almacén", g("nombre almacen"));
+        campo(g1, "Descripción de la parte", g("Descripcion Parte"));
+        campo(g1, "Inspector entrega", g("Inspector Entrega"));
+        campo(g1, "Almacén destino", g("Almacen Destino"));
+        campo(g1, "Fecha boleta", g("Fecha Boleta"));
         if (g("No conformancia")) {
           var db = document.createElement("div"); db.className = "defect-box";
           db.textContent = g("No conformancia");
           s1.appendChild(db);
         }
-        var fotos = [];
-        ["foto1", "foto2", "foto3", "foto4", "foto5"].forEach(function (f, i) {
-          var u = g(f);
-          if (u) fotos.push({ n: i + 1, url: u });
-        });
-        if (fotos.length) {
+        var carpeta = g("Carpeta de evidencias");
+        if (carpeta) {
           var fl = document.createElement("div"); fl.className = "fotolinks";
-          fotos.forEach(function (f) {
-            var a = document.createElement("a");
-            a.href = f.url; a.target = "_blank"; a.rel = "noopener";
-            a.textContent = "Foto " + f.n;
-            fl.appendChild(a);
-          });
+          var a = document.createElement("a");
+          a.href = carpeta; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = "Ver carpeta de evidencias";
+          fl.appendChild(a);
           s1.appendChild(fl);
         }
         var s2 = sec("Disposición");
         var g2 = grid(s2);
         campo(g2, "Disposición", g("Disposicion"));
         campo(g2, "Qty recibida", g("qty recibida"));
-        campo(g2, "Buenas", v[33]);
+        campo(g2, "Buenas", v[29]);
         campo(g2, "Malas", g("malas 2"));
         campo(g2, "Pendientes", g("pendientes3"));
         campo(g2, "Retrabajos", g("retrabajos"));
         campo(g2, "Scrap", g("scrap"));
         campo(g2, "Usar así", g("usar asi"));
         campo(g2, "Fecha retrabajo terminado", g("Fecha retrabajo terminado"));
+        campo(g2, "Inspector dispone", g("Inspector Dispone"));
+        campo(g2, "Buenas acumuladas", g("Buenas Acumuladas"));
+        campo(g2, "Malas acumuladas", g("Malas Acumuladas"));
+        campo(g2, "Última causa raíz", g("Ultima Causa Raiz"));
+        campo(g2, "Disposición terminada", g("Disposicion Terminada"));
+        campo(g2, "Status automático", g("Status Automatico"));
         if (!g2.hasChildNodes()) s2.remove();
         var s3 = sec("Contención");
         var g3 = grid(s3);
         campo(g3, "Qty rack", g("qty rack"));
-        campo(g3, "Buenas", v[16]);
+        campo(g3, "Buenas", v[12]);
         campo(g3, "Malas", g("malas"));
         campo(g3, "Pendientes", g("pendientes"));
         campo(g3, "Historial de cambios", g("historial cambios"));
@@ -1790,6 +1812,7 @@
         campo(g5, "Operador", g("Operador"));
         campo(g5, "Comentarios", g("comentarios"));
         campo(g5, "Causa raíz", g("Causa raiz"));
+        campo(g5, "Detalle causa raíz", g("Detalle Causa Raiz"));
         if (!g5.hasChildNodes()) s5.remove();
         detalle.appendChild(bloqueQR(v, r.fila));
       }
@@ -1850,6 +1873,27 @@
         tarjeta.scrollIntoView({ behavior: "smooth", block: "start" });
       }
       $("btnCargarRegistros").addEventListener("click", function () { cargarRegistros(false); });
+      /* ---------- Exportar CSV (47 encabezados de COLUMNAS) ---------- */
+      function csvCelda(v) {
+        var s = String(v == null ? "" : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+      function exportarCSV() {
+        if (!registrosCargados || !todosRegistros.length) { msg($("msgRegistros"), "Primero carga los registros para exportarlos.", "bad"); return; }
+        var lineas = [COLUMNAS.map(csvCelda).join(",")];
+        todosRegistros.forEach(function (r) {
+          var vals = [];
+          for (var i = 0; i < COLUMNAS.length; i++) vals.push(r.valores[i] || "");
+          lineas.push(vals.map(csvCelda).join(","));
+        });
+        var blob = new Blob(["\uFEFF" + lineas.join("\n")], { type: "text/csv;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "no-conformancias.csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+      $("btnExportarCSV").addEventListener("click", exportarCSV);
       $("buscarRegistros").addEventListener("input", function () { if (registrosCargados) pintarTodosRegistros(); });
       document.querySelectorAll(".fpill").forEach(function (p) {
         p.addEventListener("click", function () {
@@ -1968,10 +2012,10 @@
           if (filtroTab.operador !== "todos" && (v[indiceCol("Operador")] || "").trim() !== filtroTab.operador) return false;
           if (filtroTab.kpi === "abiertas" && estaCerrada(v)) return false;
           if (filtroTab.kpi === "cerradas" && !estaCerrada(v)) return false;
-          if (filtroTab.kpi === "buenas" && numTab(v[33]) <= 0) return false;
-          if (filtroTab.kpi === "malas" && numTab(v[34]) <= 0) return false;
-          if (filtroTab.kpi === "scrap" && numTab(v[37]) <= 0) return false;
-          if (filtroTab.kpi === "pendientes" && numTab(v[18]) <= 0) return false;
+          if (filtroTab.kpi === "buenas" && numTab(v[29]) <= 0) return false;
+          if (filtroTab.kpi === "malas" && numTab(v[30]) <= 0) return false;
+          if (filtroTab.kpi === "scrap" && numTab(v[33]) <= 0) return false;
+          if (filtroTab.kpi === "pendientes" && numTab(v[14]) <= 0) return false;
           return true;
         });
       }
@@ -2245,7 +2289,7 @@
         regsTab.forEach(function (r) {
           var v = r.valores;
           qtyTotal += numTab(v[indiceCol("QTY")]);
-          buenasD += numTab(v[33]); malasD += numTab(v[34]); scrap += numTab(v[37]); pend += numTab(v[18]);
+          buenasD += numTab(v[29]); malasD += numTab(v[30]); scrap += numTab(v[33]); pend += numTab(v[14]);
           if (!estaCerrada(v)) abiertas += 1;
         });
         $("kpiReportes").textContent = regsTab.length;
@@ -2280,7 +2324,7 @@
         dibujarTab("chEstampa", barraHTab(porEstampa.map(function (p) { return duenioPorEstampa[p[0]] ? p[0] + " — " + duenioPorEstampa[p[0]] : p[0]; }), porEstampa.map(function (p) { return p[1]; })));
         $("vacioEstampa").style.display = porEstampa.length ? "none" : "block";
         var sumIdx = function (i) { var s = 0; regsTab.forEach(function (r) { s += numTab(r.valores[i]); }); return s; };
-        dibujarTab("chDisposicion", barraVTab(["Qty recibida", "Buenas", "Malas", "Retrabajos", "Scrap", "Usar así"], [sumIdx(32), sumIdx(33), sumIdx(34), sumIdx(36), sumIdx(37), sumIdx(38)]));
+        dibujarTab("chDisposicion", barraVTab(["Qty recibida", "Buenas", "Malas", "Retrabajos", "Scrap", "Usar así"], [sumIdx(28), sumIdx(29), sumIdx(30), sumIdx(32), sumIdx(33), sumIdx(34)]));
         pintarContencionTab();
         var porTipo = contarTab(regsTab, function (r) { return g(r.valores, "Tipo de orden") || "Sin tipo"; });
         dibujarTab("chTipoOrden", {
@@ -2307,7 +2351,7 @@
           if (seccionHecha(r.valores, 4)) m4 += 1;
           if (seccionHecha(r.valores, 5)) m5 += 1;
           var v = r.valores, pq = true;
-          for (var i = 20; i <= 24; i++) { if (!(v[i] || "").trim()) { pq = false; break; } }
+          for (var i = 16; i <= 20; i++) { if (!(v[i] || "").trim()) { pq = false; break; } }
           if (pq && (v[indiceCol("Causa raiz")] || "").trim()) analisis += 1;
         });
         dibujarTab("chAvance", barraVTab(["Captura", "Disposición", "Contención", "5 porqués", "Análisis"], [m1, m2, m3, m4, m5]));
@@ -2338,7 +2382,7 @@
            de arriba: con una sola OC muestra solo esa OC. */
         var base = filtroTab.oc === "todos" ? regs : regs.filter(function (r) { return g(r.valores, "Orden") === filtroTab.oc; });
         var qty = 0, b = 0, m = 0;
-        base.forEach(function (r) { qty += numTab(r.valores[indiceCol("QTY")]); b += numTab(r.valores[16]); m += numTab(r.valores[17]); });
+        base.forEach(function (r) { qty += numTab(r.valores[indiceCol("QTY")]); b += numTab(r.valores[12]); m += numTab(r.valores[13]); });
         var pctB = qty ? Math.round(b / qty * 1000) / 10 : 0;
         var pctM = qty ? Math.round(m / qty * 1000) / 10 : 0;
         $("notaContencionPct").textContent = (filtroTab.oc === "todos" ? "Todas las OC" : "OC " + filtroTab.oc) + " · QTY total " + qty + " · Buenas " + b + " · Malas " + m + " · % sobre el QTY total.";
@@ -2356,7 +2400,7 @@
         var pendPorOC = {};
         regs.forEach(function (r) {
           var oc = g(r.valores, "Orden") || "Sin orden";
-          var p = numTab(r.valores[18]);
+          var p = numTab(r.valores[14]);
           if (p > 0) pendPorOC[oc] = (pendPorOC[oc] || 0) + p;
         });
         var paresPend = Object.keys(pendPorOC).map(function (k) { return [k, pendPorOC[k]]; });
@@ -2528,7 +2572,7 @@
           var v = r.valores;
           if (!estaCerrada(v)) {
             abiertos++;
-            if (!v[indiceCol("foto1")]) pendientes++;
+            if (!v[indiceCol("Carpeta de evidencias")]) pendientes++;
           }
           if ((v[indiceCol("captura")] || "").slice(0, 10) === hoyTxt) hoyN++;
         });
@@ -2701,7 +2745,7 @@
         selDis.value = dispActual || "";
         wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
         campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
-        campoNum("Buenas", "edDispBuenas", v[33]);
+        campoNum("Buenas", "edDispBuenas", v[29]);
         campoNum("Malas", "edDispMalas", g("malas 2"));
         campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
         campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
@@ -2738,8 +2782,8 @@
         });
         if (!cambios.length) { msg($("edMsg"), "No cambiaste nada.", "info"); return; }
         var linea = marcaFecha() + " — " + sesionIdentidad() + ": " + cambios.join("; ");
-        var hist = (r.valores[19] || "").trim();
-        nuevos[19] = hist ? hist + "\n" + linea : linea;
+        var hist = (r.valores[15] || "").trim();
+        nuevos[15] = hist ? hist + "\n" + linea : linea;
         btn.disabled = true; btn.textContent = "Guardando…";
         postAppsScript({ accion: "actualizarRegistro", fila: r.fila, registro: nuevos })
           .then(function (res) {
@@ -2754,15 +2798,15 @@
       }
       function guardarDisposicion(r, ed, btn) {
         guardarCambiosEnFila(r, btn, [
-          { idx: 31, nombre: "Disposición", val: valor("edDisposicion") },
-          { idx: 32, nombre: "Qty recibida", val: valor("edQtyRecibida") },
-          { idx: 33, nombre: "Buenas", val: valor("edDispBuenas") },
-          { idx: 34, nombre: "Malas", val: valor("edDispMalas") },
-          { idx: 35, nombre: "Pendientes", val: valor("edDispPendientes") },
-          { idx: 36, nombre: "Retrabajos", val: valor("edRetrabajos") },
-          { idx: 37, nombre: "Scrap", val: valor("edScrap") },
-          { idx: 38, nombre: "Usar así", val: valor("edUsarAsi") },
-          { idx: 39, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
+          { idx: 27, nombre: "Disposición", val: valor("edDisposicion") },
+          { idx: 28, nombre: "Qty recibida", val: valor("edQtyRecibida") },
+          { idx: 29, nombre: "Buenas", val: valor("edDispBuenas") },
+          { idx: 30, nombre: "Malas", val: valor("edDispMalas") },
+          { idx: 31, nombre: "Pendientes", val: valor("edDispPendientes") },
+          { idx: 32, nombre: "Retrabajos", val: valor("edRetrabajos") },
+          { idx: 33, nombre: "Scrap", val: valor("edScrap") },
+          { idx: 34, nombre: "Usar así", val: valor("edUsarAsi") },
+          { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
         ], "Guardar disposición", "Disposición guardada");
       }
 
@@ -2830,7 +2874,7 @@
           selDis.value = dispActual || "";
           wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
           campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
-          campoNum("Buenas", "edDispBuenas", v[33]);
+          campoNum("Buenas", "edDispBuenas", v[29]);
           campoNum("Malas", "edDispMalas", g("malas 2"));
           campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
           campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
@@ -2844,22 +2888,22 @@
           btnTexto = "Guardar disposición";
           camposGuardar = function () {
             return [
-              { idx: 31, nombre: "Disposición", val: valor("edDisposicion") },
-              { idx: 32, nombre: "Qty recibida", val: valor("edQtyRecibida") },
-              { idx: 33, nombre: "Buenas", val: valor("edDispBuenas") },
-              { idx: 34, nombre: "Malas", val: valor("edDispMalas") },
-              { idx: 35, nombre: "Pendientes", val: valor("edDispPendientes") },
-              { idx: 36, nombre: "Retrabajos", val: valor("edRetrabajos") },
-              { idx: 37, nombre: "Scrap", val: valor("edScrap") },
-              { idx: 38, nombre: "Usar así", val: valor("edUsarAsi") },
-              { idx: 39, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
+              { idx: 27, nombre: "Disposición", val: valor("edDisposicion") },
+              { idx: 28, nombre: "Qty recibida", val: valor("edQtyRecibida") },
+              { idx: 29, nombre: "Buenas", val: valor("edDispBuenas") },
+              { idx: 30, nombre: "Malas", val: valor("edDispMalas") },
+              { idx: 31, nombre: "Pendientes", val: valor("edDispPendientes") },
+              { idx: 32, nombre: "Retrabajos", val: valor("edRetrabajos") },
+              { idx: 33, nombre: "Scrap", val: valor("edScrap") },
+              { idx: 34, nombre: "Usar así", val: valor("edUsarAsi") },
+              { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
             ];
           };
         } else if (sig === 3) {
           h.textContent = "Continuar: Contención · Sección 3 de 5";
           sub.textContent = "Revisa el material y anota cuántas piezas van a buenas y malas. Los pendientes se calculan solos (QTY − Buenas − Malas) y se guardan en la misma fila, sin duplicar el registro. Lo firma " + sesionIdentidad() + ".";
           campoNum("Qty rack", "m2QtyRack", g("qty rack"));
-          var inB = campoNum("Buenas", "m2Buenas", v[16]);
+          var inB = campoNum("Buenas", "m2Buenas", v[12]);
           var inM = campoNum("Malas", "m2Malas", g("malas"));
           var inP = campoNum("Pendientes (automático)", "m2Pendientes", g("pendientes"));
           inP.readOnly = true;
@@ -2881,10 +2925,10 @@
           btnTexto = "Guardar contención";
           camposGuardar = function () {
             return [
-              { idx: 15, nombre: "Qty rack", val: valor("m2QtyRack") },
-              { idx: 16, nombre: "Buenas", val: valor("m2Buenas") },
-              { idx: 17, nombre: "Malas", val: valor("m2Malas") },
-              { idx: 18, nombre: "Pendientes", val: valor("m2Pendientes") }
+              { idx: 11, nombre: "Qty rack", val: valor("m2QtyRack") },
+              { idx: 12, nombre: "Buenas", val: valor("m2Buenas") },
+              { idx: 13, nombre: "Malas", val: valor("m2Malas") },
+              { idx: 14, nombre: "Pendientes", val: valor("m2Pendientes") }
             ];
           };
         } else if (sig === 4) {
@@ -2898,11 +2942,11 @@
           btnTexto = "Guardar 5 porqués";
           camposGuardar = function () {
             return [
-              { idx: 20, nombre: "1 por que", val: valor("m3pq1") },
-              { idx: 21, nombre: "2 por que", val: valor("m3pq2") },
-              { idx: 22, nombre: "3 por que", val: valor("m3pq3") },
-              { idx: 23, nombre: "4 por que", val: valor("m3pq4") },
-              { idx: 24, nombre: "5 por que", val: valor("m3pq5") }
+              { idx: 16, nombre: "1 por que", val: valor("m3pq1") },
+              { idx: 17, nombre: "2 por que", val: valor("m3pq2") },
+              { idx: 18, nombre: "3 por que", val: valor("m3pq3") },
+              { idx: 19, nombre: "4 por que", val: valor("m3pq4") },
+              { idx: 20, nombre: "5 por que", val: valor("m3pq5") }
             ];
           };
         } else {
@@ -2929,12 +2973,12 @@
           btnTexto = "Guardar análisis";
           camposGuardar = function () {
             return [
-              { idx: 25, nombre: "Categoría del defecto", val: valor("m3Categoria") },
-              { idx: 26, nombre: "Almacén que origina el defecto", val: valor("m3AlmacenDefecto") },
-              { idx: 27, nombre: "Estampa", val: valor("m3Estampa") },
-              { idx: 28, nombre: "Comentarios", val: valor("m3Comentarios") },
-              { idx: 29, nombre: "Operador", val: valor("m3Operador") },
-              { idx: 30, nombre: "Causa raíz", val: valor("m3CausaRaiz") }
+              { idx: 21, nombre: "Categoría del defecto", val: valor("m3Categoria") },
+              { idx: 22, nombre: "Almacén que origina el defecto", val: valor("m3AlmacenDefecto") },
+              { idx: 23, nombre: "Estampa", val: valor("m3Estampa") },
+              { idx: 24, nombre: "Comentarios", val: valor("m3Comentarios") },
+              { idx: 25, nombre: "Operador", val: valor("m3Operador") },
+              { idx: 26, nombre: "Causa raíz", val: valor("m3CausaRaiz") }
             ];
           };
         }
@@ -2991,7 +3035,7 @@
           }).join("");
           if (g.paso === 1) {
             var fc = $("fotoCount") ? $("fotoCount").textContent : "";
-            if (fc) filas += "<dt>Fotos</dt><dd>" + escapeHtml(fc) + "</dd>";
+            if (fc) filas += "<dt>Evidencia fotográfica</dt><dd>" + escapeHtml(fc) + " · se guarda el enlace de la carpeta de evidencias</dd>";
           }
           html += '<div class="rev-grupo" data-ir-paso="' + g.paso + '"><h3>' + g.titulo + '</h3>' +
             (filas ? "<dl>" + filas + "</dl>" : '<p class="rev-vacio">Sin datos.</p>') + "</div>";
@@ -3048,9 +3092,9 @@
         subirFotosPendientes()
           .then(function () {
             var registro = construirRegistro();
-            var hist0 = (registro[19] || "").trim();
+            var hist0 = (registro[15] || "").trim();
             var lineaCreacion = marcaFecha() + " — " + sesionIdentidad() + ": Registro creado";
-            registro[19] = hist0 ? hist0 + "\n" + lineaCreacion : lineaCreacion;
+            registro[15] = hist0 ? hist0 + "\n" + lineaCreacion : lineaCreacion;
             return postAppsScript({ accion: "guardarRegistro", registro: registro })
               .then(function (r) { return { registro: registro, respuesta: r }; });
           })
@@ -3066,7 +3110,7 @@
             var qrBox = $("qrGuardado"); qrBox.innerHTML = ""; qrBox.appendChild(bloqueQR(res.registro, fila));
             $("form").reset();
             $("nombreAlmacen").value = "";
-            fotos = []; pintarFotos(); detenerCamara();
+            fotos = []; carpetaEvidencias = ""; pintarFotos(); detenerCamara();
             mostrarPaso(1);
             window.scrollTo({ top: 0, behavior: "smooth" });
           })
@@ -3080,7 +3124,7 @@
       $("btnLimpiar").addEventListener("click", function () {
         $("form").reset();
         $("nombreAlmacen").value = "";
-        fotos = []; pintarFotos(); detenerCamara();
+        fotos = []; carpetaEvidencias = ""; pintarFotos(); detenerCamara();
         limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos"));
         $("qrGuardado").innerHTML = "";
         mostrarPaso(1);
