@@ -2969,7 +2969,7 @@
             g("Estampa"));
           campoTexto("Operador", "m3Operador", g("Operador"));
           campoArea("Comentarios", "m3Comentarios", g("comentarios"));
-          campoArea("Causa raíz", "m3CausaRaiz", g("Causa raiz"));
+          campoArea("Causa raíz", "m3CausaRaiz", g("Causa raiz")); campoArea("Detalle causa raíz", "m3DetalleCausaRaiz", g("Detalle Causa Raiz")); campoSelect("Inspector que dispone", "m3InspectorDispone", [{ v: "", t: "Seleccionar…" }].concat(CATALOGOS.inspectores.filter(function (x, i, a) { return a.map(function (y) { return y.nombre; }).indexOf(x.nombre) === i; }).map(function (i) { return { v: i.nombre, t: i.nombre }; })), g("Inspector Dispone"));
           btnTexto = "Guardar análisis";
           camposGuardar = function () {
             return [
@@ -2978,7 +2978,7 @@
               { idx: 23, nombre: "Estampa", val: valor("m3Estampa") },
               { idx: 24, nombre: "Comentarios", val: valor("m3Comentarios") },
               { idx: 25, nombre: "Operador", val: valor("m3Operador") },
-              { idx: 26, nombre: "Causa raíz", val: valor("m3CausaRaiz") }
+              { idx: 26, nombre: "Causa raíz", val: valor("m3CausaRaiz") }, { idx: 40, nombre: "Detalle Causa Raiz", val: valor("m3DetalleCausaRaiz") }, { idx: 41, nombre: "Inspector Dispone", val: valor("m3InspectorDispone") }
             ];
           };
         }
