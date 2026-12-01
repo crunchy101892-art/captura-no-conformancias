@@ -635,17 +635,17 @@
           <h2><span class="num">2</span> Disposición</h2>
           <div class="grid">
             <div>
-              <label for="disposicion">Disposición</label>
-              <select id="disposicion"><option value="">Seleccionar…</option><option>Retrabajo</option><option>Scrap</option><option>Usar así</option><option>Retornar</option></select>
+              <label for="qtyRecibida">Cantidad a disponer</label>
+              <input id="qtyRecibida" type="number" min="0" step="1" /><input id="disposicion" type="hidden" />
             </div>
-            <div><label for="qtyRecibida">Qty recibida</label><input id="qtyRecibida" type="number" min="0" step="1" /></div>
+            <div><label for="retornarProveedor">Retornar al proveedor</label><input id="retornarProveedor" type="number" min="0" step="1" /></div>
             <div><label for="dispBuenas">Buenas</label><input id="dispBuenas" type="number" min="0" step="1" /></div>
-            <div><label for="dispMalas">Malas</label><input id="dispMalas" type="number" min="0" step="1" /></div>
-            <div><label for="dispPendientes">Pendientes</label><input id="dispPendientes" type="number" min="0" step="1" /></div>
-            <div><label for="retrabajos">Retrabajos</label><input id="retrabajos" type="number" min="0" step="1" /></div>
+            <div><label for="dispMalas">Malas</label><input id="dispMalas" type="number" min="0" step="1" readonly /></div>
+            <div><label for="dispPendientes">Pendientes para el siguiente</label><input id="dispPendientes" type="number" min="0" step="1" readonly /></div>
+            <div><label for="retrabajos">Retrabajo</label><input id="retrabajos" type="number" min="0" step="1" /></div>
             <div><label for="scrap">Scrap</label><input id="scrap" type="number" min="0" step="1" /></div>
             <div><label for="usarAsi">Usar así</label><input id="usarAsi" type="number" min="0" step="1" /></div>
-            <div><label for="fechaRetrabajoTerminado">Fecha retrabajo terminado</label><input id="fechaRetrabajoTerminado" type="date" /></div>
+            <div class="full"><label for="detalleDisposicion">Detalle de la disposición</label><input id="detalleDisposicion" type="text" maxlength="200" /></div><div id="dispErr" class="full err" role="alert" hidden></div>
           </div>
         </section>
 
@@ -1094,7 +1094,7 @@
 
       var CATALOGOS = {"inspectores": [{"nombre": "Rene Rodriguez", "locacion": "EORWK"}, {"nombre": "Elsa Helmes", "locacion": "HORWK"}, {"nombre": "Angel Cruz", "locacion": "ABS"}, {"nombre": "Angel Esteban", "locacion": "JORWK"}, {"nombre": "Rene Rodriguez", "locacion": "IORWK"}, {"nombre": "Carlos Hdz", "locacion": "F4RWK"}, {"nombre": "Julia Garcia", "locacion": "F4RWK"}, {"nombre": "Adan Vargas", "locacion": "F4RWK"}, {"nombre": "Angel Bocanegra", "locacion": "F4RWK"}], "almacenes": [{"codigo": "204121", "nombre": "Coil Pack  Fabrication"}, {"codigo": "204122", "nombre": "Foundry"}, {"codigo": "204123", "nombre": "Cold Plate Finishing"}, {"codigo": "204124", "nombre": "Pickle/Passivate for Machines"}, {"codigo": "204141", "nombre": "Cold Plate Foaming"}, {"codigo": "204401", "nombre": "Tanks Fabrication"}, {"codigo": "204421", "nombre": "Agitator Fabrication"}, {"codigo": "204441", "nombre": "Sheet Metal Fabrication"}, {"codigo": "205101", "nombre": "Ice Cool Assy High runners"}, {"codigo": "205121", "nombre": "Ice Drink Work Center ED1XX"}, {"codigo": "205122", "nombre": "Ice Drink Assy  ED300"}, {"codigo": "205123", "nombre": "Ice Drink Assembly FF/CF"}, {"codigo": "205124", "nombre": "Ice Drink Kits Assembly"}, {"codigo": "205126", "nombre": "Ice Drink Work Center ED2XX"}, {"codigo": "205127", "nombre": "Ice Drink Work Center IDC2XX"}, {"codigo": "205141", "nombre": "IDC PRO Assembly"}, {"codigo": "205161", "nombre": "ABS 2.0 Assembly"}, {"codigo": "RE1CP1", "nombre": "Reynosa PL1 Cold Plate"}, {"codigo": "RE1CPR", "nombre": "Reynosa PL1 Cold Plate Rack"}, {"codigo": "RE1Q01", "nombre": "Reynosa PL1 Disposition Area"}], "partes": ["29311", "41269", "41285", "41309", "41310", "560001816", "620049561", "620057007", "620057007R", "620063285", "620063286", "620064214", "620064215", "620074373", "620074639", "620401501", "620401601", "620407015", "620407016", "620407044", "620407057", "620407058", "620407062", "620407082", "620407083", "620407084", "620407085", "620407098", "620407099", "620518327", "620709065", "630001124", "630001125", "630901401", "630901402", "630990006", "720000069", "740000268", "740000792", "740002163", "740002227", "740002228", "741000135", "741000136", "741000150", "741000201", "741000202", "741000244", "741000327", "741000344", "741000345", "741000379", "741000380", "741000382", "741000392", "741000393", "741000394", "741000412", "741000544", "741200011", "741200156", "742000007", "742000069", "742000070", "99312X020", "99375X020", "PP41269", "PP620064214", "PP620407057", "PP620407062", "PP630990006", "PP741000327", "PP741000345", "PP741000379", "PP741000393"], "noConformancias": ["Agitador doblado", "Bin con fuga", "cara de hielo fuera de espec", "certificacion ausente", "codigo de rastreabilidad ausente", "Coils Contaminados", "Contaminado con pegamento de cinta", "dañado en proceso", "Dañado por manipulacion", "Daño en cara de hielo", "Daño en transporte", "descontinuado", "Drenaje con mal acabado", "Drenaje con rebaba de aluminio", "Drenaje con rebaba de soldadura", "Drenaje desalineado", "Drenaje obstruido", "Drenaje obstruido por pasta", "DRENAJE POR POROS", "Etiqueta ausente", "Exceso de pasta en drenaje", "Falta de pasta en drenaje", "Falta de pasta en el raiser", "Falta de rebabeo en drenaje", "Fitting  sin soldar", "Fitting dañado", "Fitting desvastado", "fitting quebrado por manipulacion", "Foam encogido", "Foam fuera de espec", "foam inflado", "fomeado incorrecto", "Fuera de especificacion", "fuga en carbonatador", "Fuga en fitting", "Fuga en linea", "Fuga en valvula relief", "Fuga interna", "Golpe en cara de hielo", "Golpe en rizer", "Golpeado", "Grieta", "Hundimiento en cara de hielo", "Insulacion fuera de especificacion", "Linea con agua", "Linea corta", "Linea dañada", "Linea Dañada en Hass", "Linea dañada por herramienta", "Linea danada por manipulacion", "Linea desalineada", "Linea expuesta en drenaje", "linea expuesta en foam", "Linea golpeada", "Linea larga", "Linea mal doblada", "Linea pinchada", "Linea pinchada por inserto", "Linea pinchada por manejo en foam", "Linea pinchada por manejo en Ice Cool", "linea pinchada por montacargas", "Linea pinchada por retrabajo", "Linea quebrada por manipulación", "Lineas contaminadas por químicos", "lineas cruzadas", "Lineas sucias", "Liner fuera de spec", "Manchas en cara de hielo", "maquinado fuera de espec", "No entra en la flecha del motor", "no entran los tornillos en la placa", "Panel fuera de espec", "Pared del plato dañado", "Pasivado faltante", "Pasivado incorrecto", "pasta mal aplicada", "Plato fuera de espec", "Plato no entra en el molde de foam", "Plato sin pasivar", "plato sin prueba de fugas", "plato sucio", "Poro en drenaje", "Poro en rizer", "Poros en cara de hielo", "Raizer Grueso", "Rayon en cara de hielo", "Rebaba", "rebaba de aliminio externa en linea", "Rebaba de aluminio en linea", "Rebaba en bushing", "Rebaba en drenaje", "Rebaba en rizer", "Rebaba en solera", "Rebaba externa en drenaje", "Rebaba interna en drenaje", "Rizer dañado", "Rizer delgado", "rizer fuera de espec", "Rizer grueso", "Rosca ausente", "Rosca del drenaje con pasta", "Rosca del drenaje dañada", "Sin analisis por calidad", "Sin electropulido", "Sin estampa", "Sin texto en transfer", "Tiro corto", "Tiro corto foam", "Unidades desmanteladas para hard plumb"], "estampas": ["5CHICA", "A3CHICA", "C3CHICA", "C4MED", "F2MED", "HMED", "NMED", "N1MED", "N4MED", "PMED", "RMED", "RCHICA", "TMED", "UMED", "XCHICA", "Z", "VCHICA", "4MED", "6MED", "7MED", "A1MED", "B5MED", "C5MED", "LMED", "N2MED", "WMED", "XSIMBOLOMED", "2MED", "6RAYADAMED", "A4MED", "DMED", "KMED", "N3MED", "#VALUE!CHICA", "MED", "1CHICA", "7CHICA", "8CHICA", "&CHICA", "B1CHICA", "B3CHICA", "C4CHICA", "DCHICA", "HCHICA", "KCHICA", "NCHICA", "OCHICA", "PCHICA", "QCHICA", "UCHICA", "ZCHICA", "2CHICA", "3CHICA", "4CHICA", "6CHICA", "A1CHICA", "CCHICA", "D1CHICA", "E2CHICA", "FCHICA", "GCHICA", "LCHICA", "WCHICA", "CHICA", "11MED", "BMED", "E1MED", "CMED", "D1MED", "GMED", "G4MED", "JMED", "M5MED", "N/AMED", "ZMED", "2GRANDE", "3GRANDE", "4GRANDE", "5GRANDE", "6GRANDE", "7GRANDE", "8GRANDE", "&GRANDE", "AGRANDE", "AUXN.A", "CGRANDE", "DGRANDE", "EGRANDE", "MGRANDE", "NGRANDE", "N/AN/A", "SGRANDE", "XGRANDE", "YGRANDE", "ZGRANDE", "GRANDE"]};
 
-      // 47 columnas de tblRegistros, en orden (contrato nuevo: la col 11
+      // 49 columnas de tblRegistros, en orden (contrato nuevo: la col 11
       // es "Carpeta de evidencias"; se eliminaron las columnas de fotos
       // individuales y la última columna del contrato anterior)
       var COLUMNAS = ["captura","Tipo de orden","Orden","numero de parte","QTY",
@@ -1106,7 +1106,7 @@
         "pendientes3","retrabajos","scrap","usar asi","Fecha retrabajo terminado",
         "Inspector Entrega","Almacen Destino","Fecha Boleta","Descripcion Parte",
         "Detalle Causa Raiz","Inspector Dispone","Buenas Acumuladas","Malas Acumuladas",
-        "Ultima Causa Raiz","Disposicion Terminada","Status Automatico"];
+        "Ultima Causa Raiz","Disposicion Terminada","Status Automatico","Retornar al proveedor","Detalle de la disposición"];
 
       var $ = function (id) { return document.getElementById(id); };
       var fotos = []; // {blob, url, estado: 'pendiente'|'subiendo'|'ok'|'error', nombre}
@@ -1169,7 +1169,7 @@
         var m = parseInt(($("contMalas").value || "0"), 10) || 0;
         $("contPendientes").value = q > 0 ? String(Math.max(0, q - b - m)) : "";
       }
-      ["qty", "contBuenas", "contMalas"].forEach(function (id) { $(id).addEventListener("input", actualizarPendientesCaptura); });
+      ["qty", "contBuenas", "contMalas"].forEach(function (id) { $(id).addEventListener("input", actualizarPendientesCaptura); });function disposicionCalculada(){var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var n=(r>0?1:0)+(s>0?1:0)+(u>0?1:0)+(ret>0?1:0);if(lote===0||n===0)return "";if(n>=2)return "Mixta";if(r>0)return "Retrabajo";if(s>0)return "Scrap";if(u>0)return "Usar así";return "Retornar";}function actualizarDisposicionCaptura(){var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;$("dispMalas").value=String(Math.max(0,lote-b));$("dispPendientes").value=q>0?String(Math.max(0,q-lote)):"";$("disposicion").value=disposicionCalculada();var e=$("dispErr");if(e){e.hidden=true;e.textContent="";}}["qty","qtyRecibida","dispBuenas","retrabajos","scrap","usarAsi","retornarProveedor"].forEach(function(id){$(id).addEventListener("input",actualizarDisposicionCaptura);});actualizarDisposicionCaptura();function validarDisposicion(){var err=$("dispErr");var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var det=($("detalleDisposicion").value||"").trim();var mensaje="";if(lote<0||lote>q)mensaje="La cantidad a disponer debe ser un número entre 0 y la QTY.";else if(b+r+s+u+ret!==lote)mensaje="El desglose debe sumar la cantidad a disponer.";else if((s>0||ret>0)&&!det)mensaje="El detalle es obligatorio cuando hay Scrap o Retorno al proveedor.";if(err){err.textContent=mensaje;err.hidden=!mensaje;}return !mensaje;}
 
       /* ---------- Conexión con Apps Script ---------- */
       function scriptUrl() { return ($("cfgUrl").value || "").trim(); }
@@ -1414,7 +1414,7 @@
           "retrabajos": valor("retrabajos"),
           "scrap": valor("scrap"),
           "usar asi": valor("usarAsi"),
-          "Fecha retrabajo terminado": valor("fechaRetrabajoTerminado")
+          "Fecha retrabajo terminado": "", "Retornar al proveedor": valor("retornarProveedor"), "Detalle de la disposición": valor("detalleDisposicion")
         };
         var registro = [];
         var buenasVistas = 0;
@@ -1564,7 +1564,7 @@
         } else imprimir();
       }
       /* ---------- Consultar registros de la hoja (leerRegistros) ---------- */
-      var todosRegistros = []; // [{fila, valores:[47 en orden de COLUMNAS]}]
+      var todosRegistros = []; // [{fila, valores:[49 en orden de COLUMNAS]}]
       var registrosCargados = false;
       function indiceCol(nombre) { return COLUMNAS.indexOf(nombre); }
       function textoRegistro(r) { return r.valores.join(" ").toLowerCase(); }
@@ -3009,9 +3009,9 @@
           ["Inspector", "inspector"], ["Almacén origen", "almacenOrigen"], ["Nombre almacén", "nombreAlmacen"]
         ]},
         { paso: 2, titulo: "2 · Disposición", campos: [
-          ["Disposición", "disposicion"], ["Qty recibida", "qtyRecibida"], ["Buenas", "dispBuenas"],
-          ["Malas", "dispMalas"], ["Pendientes", "dispPendientes"], ["Retrabajos", "retrabajos"],
-          ["Scrap", "scrap"], ["Usar así", "usarAsi"], ["Fecha retrabajo terminado", "fechaRetrabajoTerminado"]
+          ["Disposición", "disposicion"], ["Cantidad a disponer", "qtyRecibida"], ["Buenas", "dispBuenas"],
+          ["Malas", "dispMalas"], ["Retrabajo", "retrabajos"],
+          ["Scrap", "scrap"], ["Usar así", "usarAsi"], ["Retornar al proveedor", "retornarProveedor"], ["Detalle de la disposición", "detalleDisposicion"], ["Pendientes para el siguiente", "dispPendientes"]
         ]},
         { paso: 3, titulo: "3 · Contención", campos: [
           ["Qty rack", "qtyRack"], ["Buenas", "contBuenas"], ["Malas", "contMalas"], ["Pendientes", "contPendientes"]
@@ -3046,7 +3046,7 @@
         });
       }
       function mostrarPaso(n) {
-        pasoCaptura = Math.max(1, Math.min(6, n));
+        if (pasoCaptura === 2 && n > 2 && !validarDisposicion()) return; pasoCaptura = Math.max(1, Math.min(6, n));
         document.querySelectorAll("#form .paso").forEach(function (s) {
           s.classList.toggle("activo", +s.dataset.paso === pasoCaptura);
         });
@@ -3108,7 +3108,7 @@
             cargarRegistros(true);
             msg($("msgGuardar"), "Registro guardado en tblRegistros" + (fila ? " (fila " + fila + ")" : "") + ". Las fotos quedaron en Drive, en la carpeta de la OC.", "ok");
             var qrBox = $("qrGuardado"); qrBox.innerHTML = ""; qrBox.appendChild(bloqueQR(res.registro, fila));
-            $("form").reset();
+            $("form").reset();actualizarDisposicionCaptura();
             $("nombreAlmacen").value = "";
             fotos = []; carpetaEvidencias = ""; pintarFotos(); detenerCamara();
             mostrarPaso(1);
@@ -3122,7 +3122,7 @@
           });
       });
       $("btnLimpiar").addEventListener("click", function () {
-        $("form").reset();
+        $("form").reset();actualizarDisposicionCaptura();
         $("nombreAlmacen").value = "";
         fotos = []; carpetaEvidencias = ""; pintarFotos(); detenerCamara();
         limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos"));
