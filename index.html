@@ -139,7 +139,7 @@
       input[readonly] { background: var(--primary-container); color: var(--on-primary-container); }
       textarea { resize: vertical; }
       .hint { font-size: .8rem; color: var(--ink-soft); margin-top: 4px; }
-      .err { font-size: .82rem; color: var(--bad); margin-top: 4px; font-weight: 600; }
+      .err { font-size: .82rem; color: var(--bad); margin-top: 4px; font-weight: 600; } .rec-status { font-size: .85rem; margin-top: 6px; color: var(--ink-soft); } .rec-status b { color: var(--ink); } .disp-contador{ font-size: .85rem; line-height: 1.5; margin-top: 4px; } .disp-contador .disp-falta{ color: var(--bad); font-weight: 600; } .disp-contador .disp-ok{ color: var(--ok); font-weight: 700; } .disp-contador .disp-detalle{ color: var(--ink-soft); } .disp-contador .disp-malas{ color: var(--ink-soft); font-weight: 700; } .disp-contador .disp-neutro{ color: var(--ink-mute); } #dispMalas[readonly], #dispPendientes[readonly]{ background: var(--field-bg); color: var(--ink-mute); }
       .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
       button {
         font: inherit; font-weight: 600; cursor: pointer;
@@ -628,7 +628,7 @@
               <button type="button" id="btnCerrarCam">Cerrar cámara</button>
             </div>
           </div>
-          <div class="msg" id="msgFotos" role="status"></div>
+          <div class="msg" id="msgFotos" role="status"></div><div class="msg" id="msgRegistrar" role="alert"></div>
         </section>
 
         <section class="card paso" data-paso="2">
@@ -645,7 +645,7 @@
             <div><label for="retrabajos">Retrabajo</label><input id="retrabajos" type="number" min="0" step="1" /></div>
             <div><label for="scrap">Scrap</label><input id="scrap" type="number" min="0" step="1" /></div>
             <div><label for="usarAsi">Usar así</label><input id="usarAsi" type="number" min="0" step="1" /></div>
-            <div class="full"><label for="detalleDisposicion">Detalle de la disposición</label><input id="detalleDisposicion" type="text" maxlength="200" /></div><div id="dispErr" class="full err" role="alert" hidden></div>
+            <div id="dispContador" class="full disp-contador" aria-live="polite"></div><div class="full"><label for="detalleDisposicion">Detalle de la disposición</label><input id="detalleDisposicion" type="text" maxlength="200" /></div><div id="dispErr" class="full err" role="alert" hidden></div>
           </div>
         </section>
 
@@ -693,7 +693,7 @@
               <div class="hint">Se escribe a mano: en esta versión pública la estampa no llena el operador solo.</div>
             </div>
             <div class="full"><label for="comentarios">Comentarios</label><textarea id="comentarios" rows="3"></textarea></div>
-            <div class="full"><label for="causaRaiz">Causa raíz</label><textarea id="causaRaiz" rows="3"></textarea></div>
+            <div class="full"><label for="causaRaiz">Causa raíz</label><textarea id="causaRaiz" rows="3"></textarea></div><div class="full"><label for="detalleCausaRaiz">Detalle de la causa raíz</label><textarea id="detalleCausaRaiz" rows="3"></textarea></div><div><label for="inspectorDispone">Inspector que dispone</label><select id="inspectorDispone"><option value="">Seleccionar…</option></select></div>
           </div>
         </section>
 
@@ -708,7 +708,7 @@
         <div class="actions">
           <div class="row" style="justify-content:space-between">
             <button type="button" id="btnPasoAtras">← Atrás</button>
-            <button type="button" class="primary" id="btnPasoSiguiente">Siguiente →</button>
+            <button type="button" class="primary" id="btnRegistrar">Registrar</button><button type="button" class="primary" id="btnPasoSiguiente">Siguiente →</button>
             <button class="primary big" id="btnGuardar" type="submit" style="display:none">Guardar registro</button>
           </div>
           <div class="row" style="margin-top:10px">
@@ -1134,7 +1134,7 @@
         CATALOGOS.inspectores.forEach(function (i) {
           if (vistos[i.nombre]) return; vistos[i.nombre] = 1;
           var o = document.createElement("option"); o.value = i.nombre; o.textContent = i.nombre;
-          selIns.appendChild(o);
+          selIns.appendChild(o); var selDisp = $("inspectorDispone"); if (selDisp) { var o3 = document.createElement("option"); o3.value = i.nombre; o3.textContent = i.nombre; selDisp.appendChild(o3); }
           var o2 = document.createElement("option"); o2.value = i.nombre; o2.textContent = i.nombre;
           $("loginNombre").appendChild(o2);
         });
@@ -1169,7 +1169,7 @@
         var m = parseInt(($("contMalas").value || "0"), 10) || 0;
         $("contPendientes").value = q > 0 ? String(Math.max(0, q - b - m)) : "";
       }
-      ["qty", "contBuenas", "contMalas"].forEach(function (id) { $(id).addEventListener("input", actualizarPendientesCaptura); });function disposicionCalculada(){var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var n=(r>0?1:0)+(s>0?1:0)+(u>0?1:0)+(ret>0?1:0);if(lote===0||n===0)return "";if(n>=2)return "Mixta";if(r>0)return "Retrabajo";if(s>0)return "Scrap";if(u>0)return "Usar así";return "Retornar";}function actualizarDisposicionCaptura(){var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;$("dispMalas").value=String(Math.max(0,lote-b));$("dispPendientes").value=q>0?String(Math.max(0,q-lote)):"";$("disposicion").value=disposicionCalculada();var e=$("dispErr");if(e){e.hidden=true;e.textContent="";}}["qty","qtyRecibida","dispBuenas","retrabajos","scrap","usarAsi","retornarProveedor"].forEach(function(id){$(id).addEventListener("input",actualizarDisposicionCaptura);});actualizarDisposicionCaptura();function validarDisposicion(){var err=$("dispErr");var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var det=($("detalleDisposicion").value||"").trim();var mensaje="";if(lote<0||lote>q)mensaje="La cantidad a disponer debe ser un número entre 0 y la QTY.";else if(b+r+s+u+ret!==lote)mensaje="El desglose debe sumar la cantidad a disponer.";else if((s>0||ret>0)&&!det)mensaje="El detalle es obligatorio cuando hay Scrap o Retorno al proveedor.";if(err){err.textContent=mensaje;err.hidden=!mensaje;}return !mensaje;}
+      ["qty", "contBuenas", "contMalas"].forEach(function (id) { $(id).addEventListener("input", actualizarPendientesCaptura); });function disposicionCalculada(){var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var n=(r>0?1:0)+(s>0?1:0)+(u>0?1:0)+(ret>0?1:0);if(lote===0||n===0)return "";if(n>=2)return "Mixta";if(r>0)return "Retrabajo";if(s>0)return "Scrap";if(u>0)return "Usar así";return "Retornar";}function numDis(id){var n=parseInt(($(id).value||"0"),10);return isNaN(n)?0:n;}function actualizarContadorDisposicion(){var el=$("dispContador");if(!el)return;var q=numDis("qty");var lote=numDis("qtyRecibida");var buenas=numDis("dispBuenas");var ret=numDis("retrabajos");var scr=numDis("scrap");var usa=numDis("usarAsi");var rtn=numDis("retornarProveedor");var asig=buenas+ret+scr+usa+rtn;var resto=lote-asig;var malas=Math.max(0,lote-buenas);var porClas=malas-(ret+scr+usa+rtn);var h="";if(lote===0){el.innerHTML='<div class="disp-neutro">Sin disposición por ahora — quedan '+q+' pendientes</div>';return;}if(resto>0){h+='<div class="disp-falta">Por asignar: '+resto+' ('+lote+' − '+asig+' = '+resto+')</div>';}else if(resto<0){h+='<div class="disp-falta">Sobran '+(-resto)+' piezas (llevas '+asig+' de '+lote+')</div>';}else{h+='<div class="disp-ok">✓ Desglose completo: '+asig+' de '+lote+'</div>';}h+='<div class="disp-detalle">'+buenas+' buenas + '+ret+' retrabajo + '+scr+' scrap + '+usa+' usar así + '+rtn+' retornar = '+asig+' de '+lote+'</div>';if(porClas>0){h+='<div class="disp-malas">Malas por clasificar: '+porClas+'</div>';}el.innerHTML=h;}function actualizarDisposicionCaptura(){var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;$("dispMalas").value=String(Math.max(0,lote-b));$("dispPendientes").value=q>0?String(Math.max(0,q-lote)):"";$("disposicion").value=disposicionCalculada();var e=$("dispErr");if(e){e.hidden=true;e.textContent="";}actualizarContadorDisposicion();}["qty","qtyRecibida","dispBuenas","retrabajos","scrap","usarAsi","retornarProveedor"].forEach(function(id){$(id).addEventListener("input",actualizarDisposicionCaptura);});actualizarDisposicionCaptura();function validarDisposicion(){var err=$("dispErr");var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var det=($("detalleDisposicion").value||"").trim();var mensaje="";if(lote<0||lote>q)mensaje="La cantidad a disponer debe ser un número entre 0 y la QTY.";else if(b+r+s+u+ret!==lote){var asignadas=b+r+s+u+ret;var falta=lote-asignadas;mensaje=falta>0?(falta===1?"Falta 1 por asignar (llevas "+asignadas+" de "+lote+").":"Faltan "+falta+" por asignar (llevas "+asignadas+" de "+lote+")."):"Sobran "+(-falta)+" piezas (llevas "+asignadas+" de "+lote+").";}else if((s>0||ret>0)&&!det)mensaje="El detalle es obligatorio cuando hay Scrap o Retorno al proveedor.";if(err){err.textContent=mensaje;err.hidden=!mensaje;}return !mensaje;}
 
       /* ---------- Conexión con Apps Script ---------- */
       function scriptUrl() { return ($("cfgUrl").value || "").trim(); }
@@ -1369,11 +1369,11 @@
 
       /* ---------- Guardar vía Apps Script (guardarRegistro) ---------- */
       function valor(id) { return ($(id).value || "").trim(); }
-      function construirRegistro() {
+      function calcularStatusRegistro(v) { var p = parseInt(v[31], 10); if (isNaN(p) || p > 0) return "Pendiente por disposición"; var i, falta5 = false; for (i = 16; i <= 20; i++) { if (!String(v[i] || "").trim()) falta5 = true; } if (falta5 || !String(v[26] || "").trim()) return "Pendiente por 5 porqués"; if (!String(v[40] || "").trim() || !String(v[41] || "").trim()) return "Pendiente por análisis"; return "Completado"; } function construirRegistro() {
         var captura = new Date().toLocaleString("es-MX", { hour12: false });
         // Un solo enlace: el de la carpeta de evidencias (col 11). Si no hay
-        // fotos, la columna queda vacía. Las columnas 37-47 no se capturan
-        // en esta página y quedan vacías (las llena la app de Muse).
+        // fotos, la columna queda vacía. Las columnas 37-40 y 43-45 no se
+        // capturan en esta página y quedan vacías. Las cols 41, 42, 46 y 47 se capturan o se calculan aquí.
         // El registro se manda como arreglo en el orden de COLUMNAS.
         // "buenas" se repite en Contención y Disposición dentro de
         // COLUMNAS, así que un objeto no sirve: una sola clave "buenas"
@@ -1414,7 +1414,7 @@
           "retrabajos": valor("retrabajos"),
           "scrap": valor("scrap"),
           "usar asi": valor("usarAsi"),
-          "Fecha retrabajo terminado": "", "Retornar al proveedor": valor("retornarProveedor"), "Detalle de la disposición": valor("detalleDisposicion")
+          "Fecha retrabajo terminado": "", "Retornar al proveedor": valor("retornarProveedor"), "Detalle de la disposición": valor("detalleDisposicion"), "Detalle Causa Raiz": valor("detalleCausaRaiz"), "Inspector Dispone": valor("inspectorDispone")
         };
         var registro = [];
         var buenasVistas = 0;
@@ -1426,7 +1426,7 @@
           }
           registro.push(valores[c] != null ? valores[c] : "");
         });
-        return registro;
+        var pendReg = parseInt(registro[31], 10); registro[45] = (!isNaN(pendReg) && pendReg === 0) ? "SI" : "NO"; registro[46] = calcularStatusRegistro(registro); return registro;
       }
       function pintarGuardados() {
         var lista = $("listaRegistros");
@@ -1692,7 +1692,7 @@
             d.appendChild(cam);
           }
           var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn); if (btnCont) acc.appendChild(btnCont); acc.appendChild(btnEditar);
-          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(mom);
+          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(mom); var stEl = document.createElement("div"); stEl.className = "rec-status"; var stB = document.createElement("b"); stB.textContent = v[indiceCol("Status Automatico")] || calcularStatusRegistro(v); stEl.appendChild(document.createTextNode("Status: ")); stEl.appendChild(stB); d.appendChild(stEl);
           if (!cerrada) { var chP = chipPendientes(v); if (chP) d.appendChild(chP); }
           d.appendChild(acc); d.appendChild(detalle);
           lista.appendChild(d);
@@ -2780,7 +2780,7 @@
             nuevos[c.idx] = despues;
           }
         });
-        if (!cambios.length) { msg($("edMsg"), "No cambiaste nada.", "info"); return; }
+        var pendEdit = parseInt(nuevos[31], 10); var dispTerm = (!isNaN(pendEdit) && pendEdit === 0) ? "SI" : "NO"; var statusEdit = calcularStatusRegistro(nuevos); if ((nuevos[45] || "") !== dispTerm) { cambios.push("Disposición terminada: " + (nuevos[45] || "(vacío)") + " → " + dispTerm); nuevos[45] = dispTerm; } if ((nuevos[46] || "") !== statusEdit) { cambios.push("Status: " + (nuevos[46] || "(vacío)") + " → " + statusEdit); nuevos[46] = statusEdit; } if (!cambios.length) { msg($("edMsg"), "No cambiaste nada.", "info"); return; }
         var linea = marcaFecha() + " — " + sesionIdentidad() + ": " + cambios.join("; ");
         var hist = (r.valores[15] || "").trim();
         nuevos[15] = hist ? hist + "\n" + linea : linea;
@@ -3022,7 +3022,7 @@
         ]},
         { paso: 5, titulo: "5 · Análisis", campos: [
           ["Categoría del defecto", "categoriaDefecto"], ["Almacén que origina el defecto", "almacenDefecto"],
-          ["Estampa", "estampa"], ["Operador", "operador"], ["Comentarios", "comentarios"], ["Causa raíz", "causaRaiz"]
+          ["Estampa", "estampa"], ["Operador", "operador"], ["Comentarios", "comentarios"], ["Causa raíz", "causaRaiz"], ["Detalle de la causa raíz", "detalleCausaRaiz"], ["Inspector que dispone", "inspectorDispone"]
         ]}
       ];
       function resumenRevision() {
@@ -3040,7 +3040,7 @@
           html += '<div class="rev-grupo" data-ir-paso="' + g.paso + '"><h3>' + g.titulo + '</h3>' +
             (filas ? "<dl>" + filas + "</dl>" : '<p class="rev-vacio">Sin datos.</p>') + "</div>";
         });
-        box.innerHTML = html;
+        var regRev = construirRegistro(); html += '<div class="rev-grupo" data-ir-paso="6"><h3>Status al guardar: ' + escapeHtml(regRev[46] || "") + '</h3></div>'; box.innerHTML = html;
         box.querySelectorAll(".rev-grupo").forEach(function (el) {
           el.addEventListener("click", function () { mostrarPaso(+el.dataset.irPaso); });
         });
@@ -3057,23 +3057,23 @@
         });
         $("btnPasoAtras").style.display = pasoCaptura === 1 ? "none" : "";
         $("btnPasoSiguiente").style.display = pasoCaptura === 6 ? "none" : "";
-        $("btnGuardar").style.display = pasoCaptura === 6 ? "" : "none";
+        $("btnGuardar").style.display = pasoCaptura === 6 ? "" : "none"; $("btnRegistrar").style.display = pasoCaptura === 1 ? "" : "none"; if (pasoCaptura === 2) actualizarContadorDisposicion();
         if (pasoCaptura === 6) resumenRevision();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       $("btnPasoAtras").addEventListener("click", function () { mostrarPaso(pasoCaptura - 1); });
-      $("btnPasoSiguiente").addEventListener("click", function () { mostrarPaso(pasoCaptura + 1); });
+      $("btnPasoSiguiente").addEventListener("click", function () { mostrarPaso(pasoCaptura + 1); }); $("btnRegistrar").addEventListener("click", function () { registrarRapido(); });
       document.querySelectorAll("#pasosCaptura .paso-chip").forEach(function (c) {
         c.addEventListener("click", function () { mostrarPaso(+c.dataset.irPaso); });
       });
       mostrarPaso(1);
 
-      $("form").addEventListener("submit", function (ev) {
+      function registrarRapido() { limpiarMsg($("msgRegistrar")); var faltan = []; if (!valor("numeroParte")) faltan.push("número de parte"); var q = parseInt(valor("qty"), 10); if (isNaN(q) || q <= 0) faltan.push("QTY mayor que 0"); if (!valor("noConformancia")) faltan.push("no conformancia"); if (!valor("inspector")) faltan.push("inspector"); if (!valor("almacenOrigen")) faltan.push("almacén origen"); var ord = valor("orden").toUpperCase(); if (valor("tipoOrden") === "Cliente interno" && !ord) faltan.push("orden (obligatoria para Cliente interno)"); if (ord && !/^OC\d{7}$/.test(ord)) faltan.push("orden con formato OC + 7 números"); if (faltan.length) { msg($("msgRegistrar"), "Falta: " + faltan.join(", ") + ".", "bad"); return; } $("qtyRecibida").value = "0"; $("dispBuenas").value = "0"; $("retrabajos").value = "0"; $("scrap").value = "0"; $("usarAsi").value = "0"; $("retornarProveedor").value = "0"; $("detalleDisposicion").value = ""; actualizarDisposicionCaptura(); $("form").requestSubmit(); } $("form").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var orden = valor("orden").toUpperCase();
-        if (!/^OC\d{7}$/.test(orden)) {
+        if ((valor("tipoOrden") === "Cliente interno" && !orden) || (orden && !/^OC\d{7}$/.test(orden))) {
           $("ordenErr").hidden = false;
-          msg($("msgGuardar"), "Revisa la orden: debe ser OC + 7 números.", "bad");
+          msg($("msgGuardar"), "Revisa la orden: para Cliente interno es obligatoria y debe ser OC + 7 números.", "bad");
           $("orden").focus();
           return;
         }
@@ -3125,7 +3125,7 @@
         $("form").reset();actualizarDisposicionCaptura();
         $("nombreAlmacen").value = "";
         fotos = []; carpetaEvidencias = ""; pintarFotos(); detenerCamara();
-        limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos"));
+        limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos")); limpiarMsg($("msgRegistrar"));
         $("qrGuardado").innerHTML = "";
         mostrarPaso(1);
       });
