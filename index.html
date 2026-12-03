@@ -3058,6 +3058,11 @@
         $("btnPasoAtras").style.display = pasoCaptura === 1 ? "none" : "";
         $("btnPasoSiguiente").style.display = pasoCaptura === 6 ? "none" : "";
         $("btnGuardar").style.display = pasoCaptura === 6 ? "" : "none";
+        /* Paso 2 · Disposición: la cantidad a disponer (lote) es por defecto la QTY del registro; el inspector puede bajarla si dispone solo una parte. */ 
+        if (pasoCaptura === 2) { 
+          var qtyLote = parseInt(valor("qty"), 10); 
+          if (qtyLote > 0 && !$("qtyRecibida").value) $("qtyRecibida").value = qtyLote; 
+        } 
         if (pasoCaptura === 6) resumenRevision();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
