@@ -2848,43 +2848,42 @@
         if (sig === 2) {
           h.textContent = "Continuar: Disposición · Sección 2 de 5";
           sub.textContent = "Anota la disposición y dónde queda el material. Al poner la Fecha retrabajo terminado el registro se cierra solo. Se guarda en la misma fila, sin duplicar el registro. Lo firma " + sesionIdentidad() + ".";
-          var wDis = document.createElement("div");
-          var labDis = document.createElement("label"); labDis.htmlFor = "edDisposicion"; labDis.textContent = "Disposición";
-          var selDis = document.createElement("select"); selDis.id = "edDisposicion";
-          ["", "Retrabajo", "Scrap", "Usar así", "Retornar"].forEach(function (o) {
-            var op = document.createElement("option"); op.value = o; op.textContent = o || "Seleccionar…"; selDis.appendChild(op);
-          });
-          var dispActual = g("Disposicion");
-          if (dispActual && ["Retrabajo", "Scrap", "Usar así", "Retornar"].indexOf(dispActual) < 0) {
-            var opX = document.createElement("option"); opX.value = dispActual; opX.textContent = dispActual; selDis.appendChild(opX);
-          }
-          selDis.value = dispActual || "";
-          wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
           campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
-          campoNum("Buenas", "edDispBuenas", v[29]);
-          campoNum("Malas", "edDispMalas", g("malas 2"));
-          campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
-          campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
-          campoNum("Scrap", "edScrap", g("scrap"));
-          campoNum("Usar así", "edUsarAsi", g("usar asi"));
+  var inRet = campoNum("Retrabajo", "edRetrabajos", g("retrabajos"));
+          inRet.readOnly = true;
+          function actualizarRetrabajo() { var nEd = function (id) { var e = $(id); var x = parseInt((e && e.value) || "0", 10); return isNaN(x) ? 0 : x; }; inRet.value = Math.max(0, nEd("edQtyRecibida") - nEd("edScrap") - nEd("edUsarAsi") - nEd("edRetornarProveedor")); }
+          ["edQtyRecibida", "edScrap", "edUsarAsi", "edRetornarProveedor"].forEach(function (id) { var e = $(id); if (e) e.addEventListener("input", actualizarRetrabajo); });
+          actualizarRetrabajo();
+          campoNum("Scrap (No se pueden retrabajar)", "edScrap", g("scrap"));
+          campoNum("Usar así", "edUsarAsi", g("usar asi")); campoNum("Retornar al proveedor", "edRetornarProveedor", g("Retornar al proveedor"));
           var wF = document.createElement("div");
           var labF = document.createElement("label"); labF.htmlFor = "edFechaRetrabajo"; labF.textContent = "Fecha retrabajo terminado";
           var inpF = document.createElement("input"); inpF.id = "edFechaRetrabajo"; inpF.type = "date";
           var fAct = g("Fecha retrabajo terminado"); if (fAct) inpF.value = fAct.slice(0, 10);
           wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF);
+          campoTexto("Detalle de la disposición", "edDetalleDisposicion", g("Detalle de la disposición"));
           btnTexto = "Guardar disposición";
           camposGuardar = function () {
+            var numEd = function (s) { var n = parseInt(s, 10); return isNaN(n) ? 0 : n; };
+            var qTotal = numEd(String((r.valores && r.valores[4] !== undefined && r.valores[4] !== null ? r.valores[4] : "")));
+            var lote = numEd(valor("edQtyRecibida"));
+            var scrap = numEd(valor("edScrap"));
+            var usarAsi = numEd(valor("edUsarAsi"));
+            var retornar = numEd(valor("edRetornarProveedor"));
+            var retrabajo = Math.max(0, lote - scrap - usarAsi - retornar);
+            var destinos = 0; if (retrabajo > 0) destinos++; if (scrap > 0) destinos++; if (usarAsi > 0) destinos++; if (retornar > 0) destinos++;
+            var disposicion = destinos >= 2 ? "Mixta" : retrabajo > 0 ? "Retrabajo" : scrap > 0 ? "Scrap" : usarAsi > 0 ? "Usar así" : retornar > 0 ? "Retornar" : "";
             return [
-              { idx: 27, nombre: "Disposición", val: valor("edDisposicion") },
+              { idx: 27, nombre: "Disposición", val: disposicion },
               { idx: 28, nombre: "Qty recibida", val: valor("edQtyRecibida") },
-              { idx: 29, nombre: "Buenas", val: valor("edDispBuenas") },
-              { idx: 30, nombre: "Malas", val: valor("edDispMalas") },
-              { idx: 31, nombre: "Pendientes", val: valor("edDispPendientes") },
-              { idx: 32, nombre: "Retrabajos", val: valor("edRetrabajos") },
+              { idx: 29, nombre: "Buenas", val: "0" },
+              { idx: 30, nombre: "Malas", val: String(lote) },
+              { idx: 31, nombre: "Pendientes", val: String(Math.max(0, qTotal - lote)) },
+              { idx: 32, nombre: "Retrabajos", val: String(retrabajo) },
               { idx: 33, nombre: "Scrap", val: valor("edScrap") },
               { idx: 34, nombre: "Usar así", val: valor("edUsarAsi") },
-              { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
-            ];
+              { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }, { idx: 47, nombre: "Retornar al proveedor", val: String(retornar) }, { idx: 48, nombre: "Detalle de la disposición", val: valor("edDetalleDisposicion") }
+              ];
           };
         } else if (sig === 3) {
           h.textContent = "Continuar: Contención · Sección 3 de 5";
@@ -2975,6 +2974,18 @@
         var btnC = document.createElement("button"); btnC.type = "button"; btnC.textContent = "Cancelar";
         btnC.addEventListener("click", function () { ed.remove(); });
         btnG.addEventListener("click", function () {
+          if (sig === 2) {
+            var numEd = function (s) { var n = parseInt(s, 10); return isNaN(n) ? 0 : n; };
+            var qTotal = numEd(String((r.valores && r.valores[4] !== undefined && r.valores[4] !== null ? r.valores[4] : "")));
+            var lote = numEd(valor("edQtyRecibida"));
+            var scrap = numEd(valor("edScrap"));
+            var usarAsi = numEd(valor("edUsarAsi"));
+            var retornar = numEd(valor("edRetornarProveedor"));
+            var detalleDisp = valor("edDetalleDisposicion");
+            if (lote < 0 || lote > qTotal) { msg($("edMsg"), "La cantidad a disponer no puede ser mayor que el QTY.", "bad"); return; }
+            if (scrap + usarAsi + retornar > lote) { msg($("edMsg"), "Scrap, usar así y retorno no pueden sumar más que la cantidad a disponer.", "bad"); return; }
+            if ((scrap > 0 || retornar > 0) && !detalleDisp) { msg($("edMsg"), "El detalle de la disposición es obligatorio cuando hay scrap o retorno.", "bad"); return; }
+          }
           var etiqueta = sig === 2 ? "Disposición guardada" : sig === 3 ? "Contención guardada" : sig === 4 ? "5 porqués guardados" : "Análisis guardado";
           if (sig === 2 && (valor("edFechaRetrabajo") || "").trim()) etiqueta += ". Registro cerrado";
           guardarCambiosEnFila(r, btnG, camposGuardar(), btnTexto, etiqueta);
