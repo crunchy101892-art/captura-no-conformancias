@@ -577,7 +577,11 @@
               <label for="numeroParte">Número de parte</label>
               <input id="numeroParte" list="dl-partes" placeholder="Buscar número de parte…" />
               <datalist id="dl-partes"></datalist>
-            </div>
+    </div>
+    <div>
+      <label for="codigoPlato">Código de plato</label>
+      <input id="codigoPlato" type="text" placeholder="Código de plato" />
+    </div>
             <div>
               <label for="qty">QTY</label>
               <input id="qty" type="number" min="0" step="1" />
@@ -682,7 +686,11 @@
             <div>
               <label for="almacenDefecto">Almacén que origina el defecto</label>
               <select id="almacenDefecto"><option value="">Seleccionar almacén…</option></select>
-            </div>
+    </div>
+    <div>
+      <label for="areaOrigenDefecto">Área que origina el defecto</label>
+      <input id="areaOrigenDefecto" type="text" placeholder="Área que origina el defecto" />
+    </div>
             <div>
               <label for="estampa">Estampa</label>
               <select id="estampa"><option value="">Seleccionar estampa…</option></select>
@@ -792,7 +800,7 @@
           <summary>Cómo funciona, en corto</summary>
           <ol>
             <li>La página manda cada foto a tu Apps Script con la acción <code>guardarFoto</code>; el script la guarda en Drive, en la subcarpeta de su OC dentro de «No Conformancias - Fotos», y devuelve el enlace de la carpeta, que queda en «Carpeta de evidencias».</li>
-            <li>Después manda el registro con la acción <code>guardarRegistro</code> y las 47 columnas de tblRegistros, en orden; el script lo agrega como fila nueva y devuelve su número de fila.</li>
+            <li>Después manda el registro con la acción <code>guardarRegistro</code> y las 51 columnas de tblRegistros, en orden; el script lo agrega como fila nueva y devuelve su número de fila.</li>
             <li>«Consultar registros» le pide al script la acción <code>leerRegistros</code> y muestra los registros de la hoja con su fila, con buscador y detalle completo con su carpeta de evidencias.</li>
             <li>El «Asistente» le pide al script la acción <code>preguntarIA</code>: con la clave de Gemini guardada en el script, sugiere la no conformancia y los 5 porqués para capturar, o responde preguntas sobre los registros guardados.</li>
             <li>La página no pide claves de Google Cloud ni sesión de Google: quien guarda en tu hoja y tu Drive es tu Apps Script, con tu cuenta.</li>
@@ -1386,6 +1394,7 @@
           "Tipo de orden": valor("tipoOrden"),
           "Orden": valor("orden").toUpperCase(),
           "numero de parte": valor("numeroParte"),
+    "Código de plato": valor("codigoPlato"),
           "QTY": valor("qty"),
           "No conformancia": valor("noConformancia"),
           "Fecha etiqueta": valor("fechaEtiqueta"),
@@ -1403,6 +1412,7 @@
           "4 por que": valor("porque4"), "5 por que": valor("porque5"),
           "categoria del defecto": valor("categoriaDefecto"),
           "Almacen que origina el defecto": valor("almacenDefecto"),
+    "Área que origina el defecto": valor("areaOrigenDefecto"),
           "Estampa": valor("estampa"),
           "comentarios": valor("comentarios"),
           "Operador": valor("operador"),
@@ -1426,7 +1436,10 @@
           }
           registro.push(valores[c] != null ? valores[c] : "");
         });
-        return registro;
+          // Contrato v19: la fila lleva 51 valores; 50 = Código de plato y 51 = Área que origina el defecto (48 y 49 quedan vacías).
+  while (registro.length < 49) registro.push("");
+  registro.push(valores["Código de plato"] || "", valores["Área que origina el defecto"] || "");
+  return registro;
       }
       function pintarGuardados() {
         var lista = $("listaRegistros");
@@ -2771,6 +2784,7 @@
       }
       function guardarCambiosEnFila(r, btn, campos, textoBoton, mensajeOk) {
         var nuevos = r.valores.slice();
+  while (nuevos.length < 51) nuevos.push("");
         var cambios = [];
         campos.forEach(function (c) {
           var antes = (r.valores[c.idx] || "").trim();
@@ -2964,7 +2978,8 @@
           campoSelect("Almacén que origina el defecto", "m3AlmacenDefecto",
             [{ v: "", t: "Seleccionar almacén…" }].concat(CATALOGOS.almacenes.map(function (a) { return { v: a.codigo, t: a.codigo + " — " + a.nombre }; })),
             g("Almacen que origina el defecto"));
-          campoSelect("Estampa", "m3Estampa",
+          campoTexto("Área que origina el defecto", "m3AreaOrigenDefecto", (r.valores[50] || "")),
+        campoSelect("Estampa", "m3Estampa",
             [{ v: "", t: "Seleccionar estampa…" }].concat(CATALOGOS.estampas.map(function (c) { return { v: c, t: c }; })),
             g("Estampa"));
           campoTexto("Operador", "m3Operador", g("Operador"));
@@ -2975,6 +2990,7 @@
             return [
               { idx: 21, nombre: "Categoría del defecto", val: valor("m3Categoria") },
               { idx: 22, nombre: "Almacén que origina el defecto", val: valor("m3AlmacenDefecto") },
+          { idx: 50, nombre: "Área que origina el defecto", val: valor("m3AreaOrigenDefecto") },
               { idx: 23, nombre: "Estampa", val: valor("m3Estampa") },
               { idx: 24, nombre: "Comentarios", val: valor("m3Comentarios") },
               { idx: 25, nombre: "Operador", val: valor("m3Operador") },
@@ -3004,7 +3020,7 @@
       var pasoCaptura = 1;
       var CAMPOS_REVISION = [
         { paso: 1, titulo: "1 · Captura", campos: [
-          ["Tipo de orden", "tipoOrden"], ["Orden", "orden"], ["Número de parte", "numeroParte"],
+          ["Tipo de orden", "tipoOrden"], ["Orden", "orden"], ["Número de parte", "numeroParte"], ["Código de plato", "codigoPlato"],
           ["QTY", "qty"], ["No conformancia", "noConformancia"], ["Fecha etiqueta", "fechaEtiqueta"],
           ["Inspector", "inspector"], ["Almacén origen", "almacenOrigen"], ["Nombre almacén", "nombreAlmacen"]
         ]},
@@ -3021,7 +3037,7 @@
           ["3° por qué", "porque3"], ["4° por qué", "porque4"], ["5° por qué", "porque5"]
         ]},
         { paso: 5, titulo: "5 · Análisis", campos: [
-          ["Categoría del defecto", "categoriaDefecto"], ["Almacén que origina el defecto", "almacenDefecto"],
+          ["Categoría del defecto", "categoriaDefecto"], ["Almacén que origina el defecto", "almacenDefecto"], ["Área que origina el defecto", "areaOrigenDefecto"],
           ["Estampa", "estampa"], ["Operador", "operador"], ["Comentarios", "comentarios"], ["Causa raíz", "causaRaiz"]
         ]}
       ];
