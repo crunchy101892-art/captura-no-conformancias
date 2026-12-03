@@ -1734,7 +1734,7 @@
         var est = document.createElement("span"); est.className = "pill" + (cerrada ? " cerrada" : ""); est.textContent = cerrada ? "Cerrada" : "Abierta";
         tit.appendChild(ord); tit.appendChild(est);
         var fec = document.createElement("p"); fec.className = "det-fecha";
-        fec.textContent = "Registrado el " + (g("captura") || g("Fecha etiqueta") || "");
+        var creado = datosCreacion(g("historial cambios"), g("captura")); fec.textContent = creado.quien ? "Registrado por " + creado.quien + " el " + creado.fecha : "Registrado el " + (creado.fecha || g("Fecha etiqueta") || "");
         detalle.appendChild(fol); detalle.appendChild(tit); detalle.appendChild(fec);
         var momDet = document.createElement("div"); momDet.className = "det-momentos"; momDet.textContent = textoSecciones(v);
         detalle.appendChild(momDet);
@@ -2613,7 +2613,7 @@
         var a = new Date();
         return ("0" + a.getDate()).slice(-2) + "/" + ("0" + (a.getMonth() + 1)).slice(-2) + "/" + a.getFullYear() + " " + ("0" + a.getHours()).slice(-2) + ":" + ("0" + a.getMinutes()).slice(-2);
       }
-      function sesionIdentidad() { return identidad.email || identidad.nombre || ""; }
+      function sesionIdentidad() { return identidad.email || identidad.nombre || ""; } /* Historial (columna 16): el sello de creación es "Creado por <correo de Access o nombre> el <fecha y hora>"; al editar se agrega sin borrarlo y nunca queda vacío. */ function selloCreacion() { var quien = sesionIdentidad() || "Usuario sin identificar"; return "Creado por " + quien + " el " + marcaFecha(); } function selloEdicion(cambios) { var quien = sesionIdentidad() || "Usuario sin identificar"; return marcaFecha() + " — " + quien + ": " + cambios.join("; "); } function selloDesdeCaptura(captura) { var f = (captura || "").trim(); return f ? "Creado el " + f : ""; } function agregarAlHistorial(hist, captura, linea) { var NL = String.fromCharCode(10); var h = (hist || "").trim(); if (!h) { var s = selloDesdeCaptura(captura); return s ? s + NL + linea : linea; } if (h.indexOf("Creado") === -1 && h.indexOf("Registro creado") === -1) { var s2 = selloDesdeCaptura(captura); if (s2) h = s2 + NL + h; } return h + NL + linea; } function datosCreacion(hist, captura) { var p = String(hist || "").split(String.fromCharCode(10)).map(function (l) { return l.trim(); }).filter(Boolean)[0] || ""; var m = p.match(/^Creado por (.+) el (\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})/); if (m) return { quien: m[1], fecha: m[2] }; var n = p.match(/^(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}) — (.+): Registro creado/); if (n) return { quien: n[2], fecha: n[1] }; return { quien: "", fecha: (captura || "").trim() }; }
       function actualizarSesionUI() {
         var id = sesionIdentidad();
         $("sesionNombreTxt").textContent = id || "Sin sesión";
@@ -2781,9 +2781,9 @@
           }
         });
         if (!cambios.length) { msg($("edMsg"), "No cambiaste nada.", "info"); return; }
-        var linea = marcaFecha() + " — " + sesionIdentidad() + ": " + cambios.join("; ");
-        var hist = (r.valores[15] || "").trim();
-        nuevos[15] = hist ? hist + "\n" + linea : linea;
+        var linea = selloEdicion(cambios);
+        /* El historial se protege en agregarAlHistorial: nunca se borra ni queda vacío. */
+        nuevos[15] = agregarAlHistorial(r.valores[15], r.valores[0], linea); //\n" + linea : linea;
         btn.disabled = true; btn.textContent = "Guardando…";
         postAppsScript({ accion: "actualizarRegistro", fila: r.fila, registro: nuevos })
           .then(function (res) {
@@ -3098,7 +3098,7 @@
           .then(function () {
             var registro = construirRegistro();
             var hist0 = (registro[15] || "").trim();
-            var lineaCreacion = marcaFecha() + " — " + sesionIdentidad() + ": Registro creado";
+            var lineaCreacion = selloCreacion();
             registro[15] = hist0 ? hist0 + "\n" + lineaCreacion : lineaCreacion;
             return postAppsScript({ accion: "guardarRegistro", registro: registro })
               .then(function (r) { return { registro: registro, respuesta: r }; });
