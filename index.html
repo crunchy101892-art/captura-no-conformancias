@@ -2731,31 +2731,18 @@
           var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
           var inp = document.createElement("input"); inp.id = id; inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.value = valor || "";
           w.appendChild(lab); w.appendChild(inp); grid.appendChild(w);
-        }
-        var wDis = document.createElement("div");
-        var labDis = document.createElement("label"); labDis.htmlFor = "edDisposicion"; labDis.textContent = "Disposición";
-        var selDis = document.createElement("select"); selDis.id = "edDisposicion";
-        ["", "Retrabajo", "Scrap", "Usar así", "Retornar"].forEach(function (o) {
-          var op = document.createElement("option"); op.value = o; op.textContent = o || "Seleccionar…"; selDis.appendChild(op);
-        });
-        var dispActual = g("Disposicion");
-        if (dispActual && ["Retrabajo", "Scrap", "Usar así", "Retornar"].indexOf(dispActual) < 0) {
-          var opX = document.createElement("option"); opX.value = dispActual; opX.textContent = dispActual; selDis.appendChild(opX);
-        }
-        selDis.value = dispActual || "";
-        wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
         campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
-        campoNum("Buenas", "edDispBuenas", v[29]);
-        campoNum("Malas", "edDispMalas", g("malas 2"));
-        campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
-        campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
-        campoNum("Scrap", "edScrap", g("scrap"));
-        campoNum("Usar así", "edUsarAsi", g("usar asi"));
+        
+        
+        
+        campoNum("Retrabajo", "edRetrabajos", g("retrabajos"));
+        campoNum("Scrap (No se pueden retrabajar)", "edScrap", g("scrap"));
+        campoNum("Usar así", "edUsarAsi", g("usar asi")); campoNum("Retornar al proveedor", "edRetornarProveedor", g("Retornar al proveedor"));
         var wF = document.createElement("div");
         var labF = document.createElement("label"); labF.htmlFor = "edFechaRetrabajo"; labF.textContent = "Fecha retrabajo terminado";
         var inpF = document.createElement("input"); inpF.id = "edFechaRetrabajo"; inpF.type = "date";
         var fAct = g("Fecha retrabajo terminado"); if (fAct) inpF.value = fAct.slice(0, 10);
-        wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF);
+        wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF); var wDet = document.createElement("div"); var labDet = document.createElement("label"); labDet.htmlFor = "edDetalleDisposicion"; labDet.textContent = "Detalle de la disposición"; var inpDet = document.createElement("input"); inpDet.id = "edDetalleDisposicion"; inpDet.type = "text"; inpDet.value = g("Detalle de la disposición"); wDet.appendChild(labDet); wDet.appendChild(inpDet); grid.appendChild(wDet); var inpRetEd = grid.querySelector("#edRetrabajos"); if (inpRetEd) inpRetEd.readOnly = true; function actualizarEdRetrabajo() { function nEd(id) { var e = grid.querySelector("#" + id); var x = parseInt((e && e.value) || "0", 10); return isNaN(x) ? 0 : x; } var retEd = Math.max(0, nEd("edQtyRecibida") - nEd("edScrap") - nEd("edUsarAsi") - nEd("edRetornarProveedor")); var elRetEd = grid.querySelector("#edRetrabajos"); if (elRetEd) elRetEd.value = retEd; } ["edQtyRecibida", "edScrap", "edUsarAsi", "edRetornarProveedor"].forEach(function (id) { var e = grid.querySelector("#" + id); if (e) e.addEventListener("input", actualizarEdRetrabajo); }); actualizarEdRetrabajo();
         ed.appendChild(grid);
         var filaBtns = document.createElement("div"); filaBtns.className = "row"; filaBtns.style.marginTop = "12px";
         var btnG = document.createElement("button"); btnG.type = "button"; btnG.className = "primary"; btnG.textContent = "Guardar disposición";
@@ -2796,17 +2783,17 @@
           })
           .finally(function () { btn.disabled = false; btn.textContent = textoBoton; });
       }
-      function guardarDisposicion(r, ed, btn) {
+      function guardarDisposicion(r, ed, btn) { function numEd(s) { var n = parseInt(s, 10); return isNaN(n) ? 0 : n; } var qTotal = numEd(String((r.valores && r.valores[4] !== undefined && r.valores[4] !== null) ? r.valores[4] : "")); var lote = numEd(valor("edQtyRecibida")); var scrap = numEd(valor("edScrap")); var usarAsi = numEd(valor("edUsarAsi")); var retornar = numEd(valor("edRetornarProveedor")); var retrabajo = Math.max(0, lote - scrap - usarAsi - retornar); var detalle = valor("edDetalleDisposicion"); var destinos = 0; if (retrabajo > 0) destinos++; if (scrap > 0) destinos++; if (usarAsi > 0) destinos++; if (retornar > 0) destinos++; var disposicion = (lote === 0 || destinos === 0) ? "" : destinos >= 2 ? "Mixta" : retrabajo > 0 ? "Retrabajo" : scrap > 0 ? "Scrap" : usarAsi > 0 ? "Usar así" : "Retornar"; if (lote < 0 || lote > qTotal) { msg($("edMsg"), "La cantidad a disponer no puede ser mayor que la QTY.", "bad"); return; } if (scrap + usarAsi + retornar > lote) { msg($("edMsg"), "Scrap, usar así y retorno no pueden sumar más que la cantidad a disponer.", "bad"); return; } if ((scrap > 0 || retornar > 0) && !detalle) { msg($("edMsg"), "El detalle de la disposición es obligatorio cuando hay scrap o retorno.", "bad"); return; }
         guardarCambiosEnFila(r, btn, [
-          { idx: 27, nombre: "Disposición", val: valor("edDisposicion") },
+          { idx: 27, nombre: "Disposición", val: disposicion },
           { idx: 28, nombre: "Qty recibida", val: valor("edQtyRecibida") },
-          { idx: 29, nombre: "Buenas", val: valor("edDispBuenas") },
-          { idx: 30, nombre: "Malas", val: valor("edDispMalas") },
-          { idx: 31, nombre: "Pendientes", val: valor("edDispPendientes") },
-          { idx: 32, nombre: "Retrabajos", val: valor("edRetrabajos") },
+          { idx: 29, nombre: "Buenas", val: "0" },
+          { idx: 30, nombre: "Malas", val: String(lote) },
+          { idx: 31, nombre: "Pendientes", val: String(Math.max(0, qTotal - lote)) },
+          { idx: 32, nombre: "Retrabajos", val: String(retrabajo) },
           { idx: 33, nombre: "Scrap", val: valor("edScrap") },
           { idx: 34, nombre: "Usar así", val: valor("edUsarAsi") },
-          { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
+          { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }, { idx: 47, nombre: "Retornar al proveedor", val: String(retornar) }, { idx: 48, nombre: "Detalle de la disposición", val: detalle }
         ], "Guardar disposición", "Disposición guardada");
       }
 
