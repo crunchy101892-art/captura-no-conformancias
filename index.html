@@ -2729,9 +2729,9 @@
         function campoNum(etiqueta, id, valor) {
           var w = document.createElement("div");
           var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
-          var inp = document.createElement("input"); inp.id = id; inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.value = valor || "";
+          ar inp = document.createElement("input"); inp.id = id; inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.value = valor || "";
           w.appendChild(lab); w.appendChild(inp); grid.appendChild(w);
-        campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
+        } campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
         
         
         
