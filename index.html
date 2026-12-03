@@ -139,7 +139,7 @@
       input[readonly] { background: var(--primary-container); color: var(--on-primary-container); }
       textarea { resize: vertical; }
       .hint { font-size: .8rem; color: var(--ink-soft); margin-top: 4px; }
-      .err { font-size: .82rem; color: var(--bad); margin-top: 4px; font-weight: 600; } .rec-status { font-size: .85rem; margin-top: 6px; color: var(--ink-soft); } .rec-status b { color: var(--ink); } .disp-contador{ font-size: .85rem; line-height: 1.5; margin-top: 4px; } .disp-contador .disp-falta{ color: var(--bad); font-weight: 600; } .disp-contador .disp-ok{ color: var(--ok); font-weight: 700; } .disp-contador .disp-detalle{ color: var(--ink-soft); } .disp-contador .disp-malas{ color: var(--ink-soft); font-weight: 700; } .disp-contador .disp-neutro{ color: var(--ink-mute); } #dispMalas[readonly], #dispPendientes[readonly]{ background: var(--field-bg); color: var(--ink-mute); }
+      .err { font-size: .82rem; color: var(--bad); margin-top: 4px; font-weight: 600; }
       .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
       button {
         font: inherit; font-weight: 600; cursor: pointer;
@@ -628,24 +628,24 @@
               <button type="button" id="btnCerrarCam">Cerrar cámara</button>
             </div>
           </div>
-          <div class="msg" id="msgFotos" role="status"></div><div class="msg" id="msgRegistrar" role="alert"></div>
+          <div class="msg" id="msgFotos" role="status"></div>
         </section>
 
         <section class="card paso" data-paso="2">
           <h2><span class="num">2</span> Disposición</h2>
           <div class="grid">
             <div>
-              <label for="qtyRecibida">Cantidad a disponer</label>
-              <input id="qtyRecibida" type="number" min="0" step="1" /><input id="disposicion" type="hidden" />
+              <label for="disposicion">Disposición</label>
+              <select id="disposicion"><option value="">Seleccionar…</option><option>Retrabajo</option><option>Scrap</option><option>Usar así</option><option>Retornar</option></select>
             </div>
-            <div><label for="retornarProveedor">Retornar al proveedor</label><input id="retornarProveedor" type="number" min="0" step="1" /></div>
-            <input id="dispBuenas" type="hidden" />
-            <input id="dispMalas" type="hidden" />
-            <input id="dispPendientes" type="hidden" />
-            <div><label for="retrabajos">Retrabajo</label><input id="retrabajos" type="number" min="0" step="1" readonly /></div>
-            <div><label for="scrap">No se pueden retrabajar (Scrap)</label><input id="scrap" type="number" min="0" step="1" /></div>
+            <div><label for="qtyRecibida">Qty recibida</label><input id="qtyRecibida" type="number" min="0" step="1" /></div>
+            <div><label for="dispBuenas">Buenas</label><input id="dispBuenas" type="number" min="0" step="1" /></div>
+            <div><label for="dispMalas">Malas</label><input id="dispMalas" type="number" min="0" step="1" /></div>
+            <div><label for="dispPendientes">Pendientes</label><input id="dispPendientes" type="number" min="0" step="1" /></div>
+            <div><label for="retrabajos">Retrabajos</label><input id="retrabajos" type="number" min="0" step="1" /></div>
+            <div><label for="scrap">Scrap</label><input id="scrap" type="number" min="0" step="1" /></div>
             <div><label for="usarAsi">Usar así</label><input id="usarAsi" type="number" min="0" step="1" /></div>
-            <div id="dispContador" class="full disp-contador" aria-live="polite"></div><div class="full"><label for="detalleDisposicion">Detalle de la disposición</label><input id="detalleDisposicion" type="text" maxlength="200" /></div><div id="dispErr" class="full err" role="alert" hidden></div>
+            <div><label for="fechaRetrabajoTerminado">Fecha retrabajo terminado</label><input id="fechaRetrabajoTerminado" type="date" /></div>
           </div>
         </section>
 
@@ -693,7 +693,7 @@
               <div class="hint">Se escribe a mano: en esta versión pública la estampa no llena el operador solo.</div>
             </div>
             <div class="full"><label for="comentarios">Comentarios</label><textarea id="comentarios" rows="3"></textarea></div>
-            <div class="full"><label for="causaRaiz">Causa raíz</label><textarea id="causaRaiz" rows="3"></textarea></div><div class="full"><label for="detalleCausaRaiz">Detalle de la causa raíz</label><textarea id="detalleCausaRaiz" rows="3"></textarea></div><div><label for="inspectorDispone">Inspector que dispone</label><select id="inspectorDispone"><option value="">Seleccionar…</option></select></div>
+            <div class="full"><label for="causaRaiz">Causa raíz</label><textarea id="causaRaiz" rows="3"></textarea></div>
           </div>
         </section>
 
@@ -708,7 +708,7 @@
         <div class="actions">
           <div class="row" style="justify-content:space-between">
             <button type="button" id="btnPasoAtras">← Atrás</button>
-            <button type="button" class="primary" id="btnRegistrar">Registrar</button><button type="button" class="primary" id="btnPasoSiguiente">Siguiente →</button>
+            <button type="button" class="primary" id="btnPasoSiguiente">Siguiente →</button>
             <button class="primary big" id="btnGuardar" type="submit" style="display:none">Guardar registro</button>
           </div>
           <div class="row" style="margin-top:10px">
@@ -1092,9 +1092,9 @@
         ACCESS_EQUIPO: "captura-nc" // <-- Equipo de Cloudflare Access (sin .cloudflareaccess.com). Vacío = identificar por nombre.
       };
 
-      var CATALOGOS = {"inspectores": [{"nombre": "Rene Rodriguez", "locacion": "EORWK"}, {"nombre": "Elsa Helmes", "locacion": "HORWK"}, {"nombre": "Angel Cruz", "locacion": "ABS"}, {"nombre": "Angel Esteban", "locacion": "JORWK"}, {"nombre": "Rene Rodriguez", "locacion": "IORWK"}, {"nombre": "Carlos Hdz", "locacion": "F4RWK"}, {"nombre": "Julia Garcia", "locacion": "F4RWK"}, {"nombre": "Adan Vargas", "locacion": "F4RWK"}, {"nombre": "Angel Bocanegra", "locacion": "F4RWK"}], "almacenes": [{"codigo": "204121", "nombre": "Coil Pack  Fabrication"}, {"codigo": "204122", "nombre": "Foundry"}, {"codigo": "204123", "nombre": "Cold Plate Finishing"}, {"codigo": "204124", "nombre": "Pickle/Passivate for Machines"}, {"codigo": "204141", "nombre": "Cold Plate Foaming"}, {"codigo": "204401", "nombre": "Tanks Fabrication"}, {"codigo": "204421", "nombre": "Agitator Fabrication"}, {"codigo": "204441", "nombre": "Sheet Metal Fabrication"}, {"codigo": "205101", "nombre": "Ice Cool Assy High runners"}, {"codigo": "205121", "nombre": "Ice Drink Work Center ED1XX"}, {"codigo": "205122", "nombre": "Ice Drink Assy  ED300"}, {"codigo": "205123", "nombre": "Ice Drink Assembly FF/CF"}, {"codigo": "205124", "nombre": "Ice Drink Kits Assembly"}, {"codigo": "205126", "nombre": "Ice Drink Work Center ED2XX"}, {"codigo": "205127", "nombre": "Ice Drink Work Center IDC2XX"}, {"codigo": "205141", "nombre": "IDC PRO Assembly"}, {"codigo": "205161", "nombre": "ABS 2.0 Assembly"}, {"codigo": "RE1CP1", "nombre": "Reynosa PL1 Cold Plate"}, {"codigo": "RE1CPR", "nombre": "Reynosa PL1 Cold Plate Rack"}, {"codigo": "RE1Q01", "nombre": "Reynosa PL1 Disposition Area"}], "partes": ["29311", "41269", "41285", "41309", "41310", "560001816", "620049561", "620057007", "620057007R", "620063285", "620063286", "620064214", "620064215", "620074373", "620074639", "620401501", "620401601", "620407015", "620407016", "620407044", "620407057", "620407058", "620407062", "620407082", "620407083", "620407084", "620407085", "620407098", "620407099", "620518327", "620709065", "630001124", "630001125", "630901401", "630901402", "630990006", "720000069", "740000268", "740000792", "740002163", "740002227", "740002228", "741000135", "741000136", "741000150", "741000201", "741000202", "741000244", "741000327", "741000344", "741000345", "741000379", "741000380", "741000382", "741000392", "741000393", "741000394", "741000412", "741000544", "741200011", "741200156", "742000007", "742000069", "742000070", "99312X020", "99375X020", "PP41269", "PP620064214", "PP620407057", "PP620407062", "PP630990006", "PP741000327", "PP741000345", "PP741000379", "PP741000393"], "noConformancias": ["Agitador doblado", "Bin con fuga", "cara de hielo fuera de espec", "certificacion ausente", "codigo de rastreabilidad ausente", "Coils Contaminados", "Contaminado con pegamento de cinta", "dañado en proceso", "Dañado por manipulacion", "Daño en cara de hielo", "Daño en transporte", "descontinuado", "Drenaje con mal acabado", "Drenaje con rebaba de aluminio", "Drenaje con rebaba de soldadura", "Drenaje desalineado", "Drenaje obstruido", "Drenaje obstruido por pasta", "DRENAJE POR POROS", "Etiqueta ausente", "Exceso de pasta en drenaje", "Falta de pasta en drenaje", "Falta de pasta en el raiser", "Falta de rebabeo en drenaje", "Fitting  sin soldar", "Fitting dañado", "Fitting desvastado", "fitting quebrado por manipulacion", "Foam encogido", "Foam fuera de espec", "foam inflado", "fomeado incorrecto", "Fuera de especificacion", "fuga en carbonatador", "Fuga en fitting", "Fuga en linea", "Fuga en valvula relief", "Fuga interna", "Golpe en cara de hielo", "Golpe en rizer", "Golpeado", "Grieta", "Hundimiento en cara de hielo", "Insulacion fuera de especificacion", "Linea con agua", "Linea corta", "Linea dañada", "Linea Dañada en Hass", "Linea dañada por herramienta", "Linea danada por manipulacion", "Linea desalineada", "Linea expuesta en drenaje", "linea expuesta en foam", "Linea golpeada", "Linea larga", "Linea mal doblada", "Linea pinchada", "Linea pinchada por inserto", "Linea pinchada por manejo en foam", "Linea pinchada por manejo en Ice Cool", "linea pinchada por montacargas", "Linea pinchada por retrabajo", "Linea quebrada por manipulación", "Lineas contaminadas por químicos", "lineas cruzadas", "Lineas sucias", "Liner fuera de spec", "Manchas en cara de hielo", "maquinado fuera de espec", "No entra en la flecha del motor", "no entran los tornillos en la placa", "Panel fuera de espec", "Pared del plato dañado", "Pasivado faltante", "Pasivado incorrecto", "pasta mal aplicada", "Plato fuera de espec", "Plato no entra en el molde de foam", "Plato sin pasivar", "plato sin prueba de fugas", "plato sucio", "Poro en drenaje", "Poro en rizer", "Poros en cara de hielo", "Raizer Grueso", "Rayon en cara de hielo", "Rebaba", "rebaba de aliminio externa en linea", "Rebaba de aluminio en linea", "Rebaba en bushing", "Rebaba en drenaje", "Rebaba en rizer", "Rebaba en solera", "Rebaba externa en drenaje", "Rebaba interna en drenaje", "Rizer dañado", "Rizer delgado", "rizer fuera de espec", "Rizer grueso", "Rosca ausente", "Rosca del drenaje con pasta", "Rosca del drenaje dañada", "Sin analisis por calidad", "Sin electropulido", "Sin estampa", "Sin texto en transfer", "Tiro corto", "Tiro corto foam", "Unidades desmanteladas para hard plumb"], "estampas": ["5CHICA", "A3CHICA", "C3CHICA", "C4MED", "F2MED", "HMED", "NMED", "N1MED", "N4MED", "PMED", "RMED", "RCHICA", "TMED", "UMED", "XCHICA", "Z", "VCHICA", "4MED", "6MED", "7MED", "A1MED", "B5MED", "C5MED", "LMED", "N2MED", "WMED", "XSIMBOLOMED", "2MED", "6RAYADAMED", "A4MED", "DMED", "KMED", "N3MED", "#VALUE!CHICA", "MED", "1CHICA", "7CHICA", "8CHICA", "&CHICA", "B1CHICA", "B3CHICA", "C4CHICA", "DCHICA", "HCHICA", "KCHICA", "NCHICA", "OCHICA", "PCHICA", "QCHICA", "UCHICA", "ZCHICA", "2CHICA", "3CHICA", "4CHICA", "6CHICA", "A1CHICA", "CCHICA", "D1CHICA", "E2CHICA", "FCHICA", "GCHICA", "LCHICA", "WCHICA", "CHICA", "11MED", "BMED", "E1MED", "CMED", "D1MED", "GMED", "G4MED", "JMED", "M5MED", "N/AMED", "ZMED", "2GRANDE", "3GRANDE", "4GRANDE", "5GRANDE", "6GRANDE", "7GRANDE", "8GRANDE", "&GRANDE", "AGRANDE", "AUXN.A", "CGRANDE", "DGRANDE", "EGRANDE", "MGRANDE", "NGRANDE", "N/AN/A", "SGRANDE", "XGRANDE", "YGRANDE", "ZGRANDE", "GRANDE"]};
+      var CATALOGOS = {"inspectores": [{"nombre": "Rene Rodriguez", "locacion": "EORWK"}, {"nombre": "Elsa Helmes", "locacion": "HORWK"}, {"nombre": "Angel Cruz", "locacion": "ABS"}, {"nombre": "Angel Esteban", "locacion": "JORWK"}, {"nombre": "Rene Rodriguez", "locacion": "IORWK"}, {"nombre": "Carlos Hdz", "locacion": "F4RWK"}, {"nombre": "Julia Garcia", "locacion": "F4RWK"}, {"nombre": "Adan Vargas", "locacion": "F4RWK"}, {"nombre": "Angel Bocanegra", "locacion": "F4RWK"}], "almacenes": [{"codigo": "204121", "nombre": "Coil Pack  Fabrication"}, {"codigo": "204122", "nombre": "Foundry"}, {"codigo": "204123", "nombre": "Cold Plate Finishing"}, {"codigo": "204124", "nombre": "Pickle/Passivate for Machines"}, {"codigo": "204141", "nombre": "Cold Plate Foaming"}, {"codigo": "204401", "nombre": "Tanks Fabrication"}, {"codigo": "204421", "nombre": "Agitator Fabrication"}, {"codigo": "204441", "nombre": "Sheet Metal Fabrication"}, {"codigo": "205101", "nombre": "Ice Cool Assy High runners"}, {"codigo": "205121", "nombre": "Ice Drink Work Center ED1XX"}, {"codigo": "205122", "nombre": "Ice Drink Assy  ED300"}, {"codigo": "205123", "nombre": "Ice Drink Assembly FF/CF"}, {"codigo": "205124", "nombre": "Ice Drink Kits Assembly"}, {"codigo": "205126", "nombre": "Ice Drink Work Center ED2XX"}, {"codigo": "205127", "nombre": "Ice Drink Work Center IDC2XX"}, {"codigo": "205141", "nombre": "IDC PRO Assembly"}, {"codigo": "205161", "nombre": "ABS 2.0 Assembly"}, {"codigo": "RE1CP1", "nombre": "Reynosa PL1 Cold Plate"}, {"codigo": "RE1CPR", "nombre": "Reynosa PL1 Cold Plate Rack"}, {"codigo": "RE1Q01", "nombre": "Reynosa PL1 Disposition Area"}], "partes": ["29311", "41269", "41285", "41309", "41310", "560001816", "620049561", "620057007", "620057007R", "620063285", "620063286", "620064214", "620064215", "620074373", "620074639", "620401501", "620401601", "620407015", "620407016", "620407044", "620407057", "620407058", "620407062", "620407082", "620407083", "620407084", "620407085", "620407098", "620407099", "620518327", "620709065", "630001124", "630001125", "630901401", "630901402", "630990006", "720000069", "740000268", "740000792", "740002163", "740002227", "740002228", "741000135", "741000136", "741000150", "741000201", "741000202", "741000244", "741000327", "741000344", "741000345", "741000379", "741000380", "741000382", "741000392", "741000393", "741000394", "741000412", "741000544", "741200011", "741200156", "742000007", "742000069", "742000070", "99312X020", "99375X020", "PP41269", "PP620064214", "PP620407057", "PP620407062", "PP630990006", "PP741000327", "PP741000345", "PP741000379", "PP741000393"], "noConformancias": ["Agitador doblado", "Bin con fuga", "cara de hielo fuera de espec", "certificacion ausente", "codigo de rastreabilidad ausente", "Coils Contaminados", "Contaminado con pegamento de cinta", "dañado en proceso", "Dañado por manipulacion", "Daño en cara de hielo", "Daño en transporte", "descontinuado", "Drenaje con mal acabado", "Drenaje con rebaba de aluminio", "Drenaje con rebaba de soldadura", "Drenaje desalineado", "Drenaje obstruido", "Drenaje obstruido por pasta", "DRENAJE POR POROS", "Etiqueta ausente", "Exceso de pasta en drenaje", "Falta de pasta en drenaje", "Falta de pasta en el raiser", "Falta de rebabeo en drenaje", "Fitting  sin soldar", "Fitting dañado", "Fitting desvastado", "fitting quebrado por manipulacion", "Foam encogido", "Foam fuera de espec", "foam inflado", "fomeado incorrecto", "Fuera de especificacion", "fuga en carbonatador", "Fuga en fitting", "Fuga en linea", "Fuga en valvula relief", "Fuga interna", "Golpe en cara de hielo", "Golpe en rizer", "Golpeado", "Grieta", "Hundimiento en cara de hielo", "Insulacion fuera de especificacion", "Linea con agua", "Linea corta", "Linea dañada", "Linea Dañada en Hass", "Linea dañada por herramienta", "Linea danada por manipulacion", "Linea desalineada", "Linea expuesta en drenaje", "linea expuesta en foam", "Linea golpeada", "Linea larga", "Linea mal doblada", "Linea pinchada", "Linea pinchada por inserto", "Linea pinchada por manejo en foam", "Linea pinchada por manejo en Ice Cool", "linea pinchada por montacargas", "Linea pinchada por retrabajo", "Linea quebrada por manipulación", "Lineas contaminadas por químicos", "lineas cruzadas", "Lineas sucias", "Liner fuera de spec", "Manchas en cara de hielo", "maquinado fuera de espec", "No entra en la flecha del motor", "no entran los tornillos en la placa", "Panel fuera de espec", "Pared del plato dañado", "Pasivado faltante", "Pasivado incorrecto", "pasta mal aplicada", "Plato fuera de espec", "Plato no entra en el molde de foam", "Plato sin pasivar", "plato sin prueba de fugas", "plato sucio", "Poro en drenaje", "Poro en rizer", "Poros en cara de hielo", "Raizer Grueso", "Rayon en cara de hielo", "Rebaba", "rebaba de aliminio externa en linea", "Rebaba de aluminio en linea", "Rebaba en bushing", "Rebaba en drenaje", "Rebaba en rizer", "Rebaba en solera", "Rebaba externa en drenaje", "Rebaba interna en drenaje", "Rizer dañado", "Rizer delgado", "rizer fuera de espec", "Rizer grueso", "Rosca ausente", "Rosca del drenaje con pasta", "Rosca del drenaje dañada", "Sin analisis por calidad", "Sin electropulido", "Sin estampa", "Sin texto en transfer", "Tiro corto", "Tiro corto foam", "Unidades desmanteladas para hard plumb", "Línea escalonada"], "estampas": ["5CHICA", "A3CHICA", "C3CHICA", "C4MED", "F2MED", "HMED", "NMED", "N1MED", "N4MED", "PMED", "RMED", "RCHICA", "TMED", "UMED", "XCHICA", "Z", "VCHICA", "4MED", "6MED", "7MED", "A1MED", "B5MED", "C5MED", "LMED", "N2MED", "WMED", "XSIMBOLOMED", "2MED", "6RAYADAMED", "A4MED", "DMED", "KMED", "N3MED", "#VALUE!CHICA", "MED", "1CHICA", "7CHICA", "8CHICA", "&CHICA", "B1CHICA", "B3CHICA", "C4CHICA", "DCHICA", "HCHICA", "KCHICA", "NCHICA", "OCHICA", "PCHICA", "QCHICA", "UCHICA", "ZCHICA", "2CHICA", "3CHICA", "4CHICA", "6CHICA", "A1CHICA", "CCHICA", "D1CHICA", "E2CHICA", "FCHICA", "GCHICA", "LCHICA", "WCHICA", "CHICA", "11MED", "BMED", "E1MED", "CMED", "D1MED", "GMED", "G4MED", "JMED", "M5MED", "N/AMED", "ZMED", "2GRANDE", "3GRANDE", "4GRANDE", "5GRANDE", "6GRANDE", "7GRANDE", "8GRANDE", "&GRANDE", "AGRANDE", "AUXN.A", "CGRANDE", "DGRANDE", "EGRANDE", "MGRANDE", "NGRANDE", "N/AN/A", "SGRANDE", "XGRANDE", "YGRANDE", "ZGRANDE", "GRANDE"]};
 
-      // 49 columnas de tblRegistros, en orden (contrato nuevo: la col 11
+      // 47 columnas de tblRegistros, en orden (contrato nuevo: la col 11
       // es "Carpeta de evidencias"; se eliminaron las columnas de fotos
       // individuales y la última columna del contrato anterior)
       var COLUMNAS = ["captura","Tipo de orden","Orden","numero de parte","QTY",
@@ -1106,7 +1106,7 @@
         "pendientes3","retrabajos","scrap","usar asi","Fecha retrabajo terminado",
         "Inspector Entrega","Almacen Destino","Fecha Boleta","Descripcion Parte",
         "Detalle Causa Raiz","Inspector Dispone","Buenas Acumuladas","Malas Acumuladas",
-        "Ultima Causa Raiz","Disposicion Terminada","Status Automatico","Retornar al proveedor","Detalle de la disposición"];
+        "Ultima Causa Raiz","Disposicion Terminada","Status Automatico"];
 
       var $ = function (id) { return document.getElementById(id); };
       var fotos = []; // {blob, url, estado: 'pendiente'|'subiendo'|'ok'|'error', nombre}
@@ -1134,7 +1134,7 @@
         CATALOGOS.inspectores.forEach(function (i) {
           if (vistos[i.nombre]) return; vistos[i.nombre] = 1;
           var o = document.createElement("option"); o.value = i.nombre; o.textContent = i.nombre;
-          selIns.appendChild(o); var selDisp = $("inspectorDispone"); if (selDisp) { var o3 = document.createElement("option"); o3.value = i.nombre; o3.textContent = i.nombre; selDisp.appendChild(o3); }
+          selIns.appendChild(o);
           var o2 = document.createElement("option"); o2.value = i.nombre; o2.textContent = i.nombre;
           $("loginNombre").appendChild(o2);
         });
@@ -1155,7 +1155,7 @@
         });
       }
       $("almacenOrigen").addEventListener("change", function () {
-        var codigo = this.value; var a = CATALOGOS.almacenes.find(function (x) { return x.codigo === codigo; });
+        var a = CATALOGOS.almacenes.find(function (x) { return x.codigo === this.value; });
         $("nombreAlmacen").value = a ? a.nombre : "";
       });
       $("orden").addEventListener("input", function () {
@@ -1169,7 +1169,7 @@
         var m = parseInt(($("contMalas").value || "0"), 10) || 0;
         $("contPendientes").value = q > 0 ? String(Math.max(0, q - b - m)) : "";
       }
-      ["qty", "contBuenas", "contMalas"].forEach(function (id) { $(id).addEventListener("input", actualizarPendientesCaptura); });var modoDesgloseCompleto=false;function disposicionCalculada(){var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var n=(r>0?1:0)+(s>0?1:0)+(u>0?1:0)+(ret>0?1:0);if(lote===0||n===0)return "";if(n>=2)return "Mixta";if(r>0)return "Retrabajo";if(s>0)return "Scrap";if(u>0)return "Usar así";return "Retornar";}function numDis(id){var n=parseInt(($(id).value||"0"),10);return isNaN(n)?0:n;}function actualizarContadorDisposicion(){var el=$("dispContador");if(!el)return;var q=numDis("qty");var lote=numDis("qtyRecibida");var buenas=numDis("dispBuenas");var ret=numDis("retrabajos");var scr=numDis("scrap");var usa=numDis("usarAsi");var rtn=numDis("retornarProveedor");if(!modoDesgloseCompleto){var quedan=Math.max(0,q-lote);var retSimple=Math.max(0,lote-scr-usa-rtn);if(scr+usa+rtn>lote){el.innerHTML='<div class="disp-falta">Scrap + usar así + retornar ('+(scr+usa+rtn)+') supera la cantidad a disponer ('+lote+')</div>';return;}el.innerHTML='<div class="disp-ok">'+retSimple+' a retrabajo + '+scr+' a scrap + '+usa+' usar así + '+rtn+' retornar = '+lote+' de '+lote+' · Quedan '+quedan+' pendientes</div>';return;}var asig=buenas+ret+scr+usa+rtn;var resto=lote-asig;var malas=Math.max(0,lote-buenas);var porClas=malas-(ret+scr+usa+rtn);var h="";if(lote===0){el.innerHTML='<div class="disp-neutro">Sin disposición por ahora — quedan '+q+' pendientes</div>';return;}if(resto>0){h+='<div class="disp-falta">Por asignar: '+resto+' ('+lote+' − '+asig+' = '+resto+')</div>';}else if(resto<0){h+='<div class="disp-falta">Sobran '+(-resto)+' piezas (llevas '+asig+' de '+lote+')</div>';}else{h+='<div class="disp-ok">✓ Desglose completo: '+asig+' de '+lote+'</div>';}h+='<div class="disp-detalle">'+buenas+' buenas + '+ret+' retrabajo + '+scr+' scrap + '+usa+' usar así + '+rtn+' retornar = '+asig+' de '+lote+'</div>';if(porClas>0){h+='<div class="disp-malas">Malas por clasificar: '+porClas+'</div>';}el.innerHTML=h;}function actualizarDisposicionCaptura(){var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var rtn=parseInt(($("retornarProveedor").value||"0"),10)||0;if(!modoDesgloseCompleto){$("dispBuenas").value="0";b=0;$("retrabajos").value=String(Math.max(0,lote-s-u-rtn));}$("dispMalas").value=String(Math.max(0,lote-b));$("dispPendientes").value=q>0?String(Math.max(0,q-lote)):"";$("disposicion").value=disposicionCalculada();var e=$("dispErr");if(e){e.hidden=true;e.textContent="";}actualizarContadorDisposicion();}["qty","qtyRecibida","dispBuenas","retrabajos","scrap","usarAsi","retornarProveedor"].forEach(function(id){$(id).addEventListener("input",actualizarDisposicionCaptura);});actualizarDisposicionCaptura();function validarDisposicion(){var err=$("dispErr");var q=parseInt(($("qty").value||"0"),10)||0;var lote=parseInt(($("qtyRecibida").value||"0"),10)||0;var b=parseInt(($("dispBuenas").value||"0"),10)||0;var r=parseInt(($("retrabajos").value||"0"),10)||0;var s=parseInt(($("scrap").value||"0"),10)||0;var u=parseInt(($("usarAsi").value||"0"),10)||0;var ret=parseInt(($("retornarProveedor").value||"0"),10)||0;var det=($("detalleDisposicion").value||"").trim();var mensaje="";if(!modoDesgloseCompleto){if(lote<0||lote>q)mensaje="La cantidad a disponer debe ser un número entre 0 y la QTY.";else if(s<0||u<0||ret<0||s+u+ret>lote)mensaje="Scrap + usar así + retornar no puede superar la cantidad a disponer.";else if((s>0||ret>0)&&!det)mensaje="El detalle es obligatorio cuando hay Scrap o Retorno al proveedor.";}else if(lote<0||lote>q)mensaje="La cantidad a disponer debe ser un número entre 0 y la QTY.";else if(b+r+s+u+ret!==lote){var asignadas=b+r+s+u+ret;var falta=lote-asignadas;mensaje=falta>0?(falta===1?"Falta 1 por asignar (llevas "+asignadas+" de "+lote+").":"Faltan "+falta+" por asignar (llevas "+asignadas+" de "+lote+")."):"Sobran "+(-falta)+" piezas (llevas "+asignadas+" de "+lote+").";}else if((s>0||ret>0)&&!det)mensaje="El detalle es obligatorio cuando hay Scrap o Retorno al proveedor.";if(err){err.textContent=mensaje;err.hidden=!mensaje;}return !mensaje;}
+      ["qty", "contBuenas", "contMalas"].forEach(function (id) { $(id).addEventListener("input", actualizarPendientesCaptura); });
 
       /* ---------- Conexión con Apps Script ---------- */
       function scriptUrl() { return ($("cfgUrl").value || "").trim(); }
@@ -1369,11 +1369,11 @@
 
       /* ---------- Guardar vía Apps Script (guardarRegistro) ---------- */
       function valor(id) { return ($(id).value || "").trim(); }
-      function calcularStatusRegistro(v) { var p = parseInt(v[31], 10); if (isNaN(p) || p > 0) return "Pendiente por disposición"; var i, falta5 = false; for (i = 16; i <= 20; i++) { if (!String(v[i] || "").trim()) falta5 = true; } if (falta5 || !String(v[26] || "").trim()) return "Pendiente por 5 porqués"; if (!String(v[40] || "").trim() || !String(v[41] || "").trim()) return "Pendiente por análisis"; return "Completado"; } function construirRegistro() {
+      function construirRegistro() {
         var captura = new Date().toLocaleString("es-MX", { hour12: false });
         // Un solo enlace: el de la carpeta de evidencias (col 11). Si no hay
-        // fotos, la columna queda vacía. Las columnas 37-40 y 43-45 no se
-        // capturan en esta página y quedan vacías. Las cols 41, 42, 46 y 47 se capturan o se calculan aquí.
+        // fotos, la columna queda vacía. Las columnas 37-47 no se capturan
+        // en esta página y quedan vacías (las llena la app de Muse).
         // El registro se manda como arreglo en el orden de COLUMNAS.
         // "buenas" se repite en Contención y Disposición dentro de
         // COLUMNAS, así que un objeto no sirve: una sola clave "buenas"
@@ -1414,7 +1414,7 @@
           "retrabajos": valor("retrabajos"),
           "scrap": valor("scrap"),
           "usar asi": valor("usarAsi"),
-          "Fecha retrabajo terminado": "", "Retornar al proveedor": valor("retornarProveedor"), "Detalle de la disposición": valor("detalleDisposicion"), "Detalle Causa Raiz": valor("detalleCausaRaiz"), "Inspector Dispone": valor("inspectorDispone")
+          "Fecha retrabajo terminado": valor("fechaRetrabajoTerminado")
         };
         var registro = [];
         var buenasVistas = 0;
@@ -1426,7 +1426,7 @@
           }
           registro.push(valores[c] != null ? valores[c] : "");
         });
-        var pendReg = parseInt(registro[31], 10); registro[45] = (!isNaN(pendReg) && pendReg === 0) ? "SI" : "NO"; registro[46] = calcularStatusRegistro(registro); return registro;
+        return registro;
       }
       function pintarGuardados() {
         var lista = $("listaRegistros");
@@ -1564,7 +1564,7 @@
         } else imprimir();
       }
       /* ---------- Consultar registros de la hoja (leerRegistros) ---------- */
-      var todosRegistros = []; // [{fila, valores:[49 en orden de COLUMNAS]}]
+      var todosRegistros = []; // [{fila, valores:[47 en orden de COLUMNAS]}]
       var registrosCargados = false;
       function indiceCol(nombre) { return COLUMNAS.indexOf(nombre); }
       function textoRegistro(r) { return r.valores.join(" ").toLowerCase(); }
@@ -1692,7 +1692,7 @@
             d.appendChild(cam);
           }
           var acc = document.createElement("div"); acc.className = "actions"; acc.appendChild(btn); if (btnCont) acc.appendChild(btnCont); acc.appendChild(btnEditar);
-          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(mom); var stEl = document.createElement("div"); stEl.className = "rec-status"; var stB = document.createElement("b"); stB.textContent = v[indiceCol("Status Automatico")] || calcularStatusRegistro(v); stEl.appendChild(document.createTextNode("Status: ")); stEl.appendChild(stB); d.appendChild(stEl);
+          d.appendChild(top); d.appendChild(def); d.appendChild(meta); d.appendChild(mom);
           if (!cerrada) { var chP = chipPendientes(v); if (chP) d.appendChild(chP); }
           d.appendChild(acc); d.appendChild(detalle);
           lista.appendChild(d);
@@ -2731,18 +2731,31 @@
           var lab = document.createElement("label"); lab.htmlFor = id; lab.textContent = etiqueta;
           var inp = document.createElement("input"); inp.id = id; inp.type = "number"; inp.min = "0"; inp.step = "1"; inp.value = valor || "";
           w.appendChild(lab); w.appendChild(inp); grid.appendChild(w);
-        } campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
-        
-        
-        
-        campoNum("Retrabajo", "edRetrabajos", g("retrabajos"));
-        campoNum("Scrap (No se pueden retrabajar)", "edScrap", g("scrap"));
-        campoNum("Usar así", "edUsarAsi", g("usar asi")); campoNum("Retornar al proveedor", "edRetornarProveedor", g("Retornar al proveedor"));
+        }
+        var wDis = document.createElement("div");
+        var labDis = document.createElement("label"); labDis.htmlFor = "edDisposicion"; labDis.textContent = "Disposición";
+        var selDis = document.createElement("select"); selDis.id = "edDisposicion";
+        ["", "Retrabajo", "Scrap", "Usar así", "Retornar"].forEach(function (o) {
+          var op = document.createElement("option"); op.value = o; op.textContent = o || "Seleccionar…"; selDis.appendChild(op);
+        });
+        var dispActual = g("Disposicion");
+        if (dispActual && ["Retrabajo", "Scrap", "Usar así", "Retornar"].indexOf(dispActual) < 0) {
+          var opX = document.createElement("option"); opX.value = dispActual; opX.textContent = dispActual; selDis.appendChild(opX);
+        }
+        selDis.value = dispActual || "";
+        wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
+        campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
+        campoNum("Buenas", "edDispBuenas", v[29]);
+        campoNum("Malas", "edDispMalas", g("malas 2"));
+        campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
+        campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
+        campoNum("Scrap", "edScrap", g("scrap"));
+        campoNum("Usar así", "edUsarAsi", g("usar asi"));
         var wF = document.createElement("div");
         var labF = document.createElement("label"); labF.htmlFor = "edFechaRetrabajo"; labF.textContent = "Fecha retrabajo terminado";
         var inpF = document.createElement("input"); inpF.id = "edFechaRetrabajo"; inpF.type = "date";
         var fAct = g("Fecha retrabajo terminado"); if (fAct) inpF.value = fAct.slice(0, 10);
-        wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF); var wDet = document.createElement("div"); var labDet = document.createElement("label"); labDet.htmlFor = "edDetalleDisposicion"; labDet.textContent = "Detalle de la disposición"; var inpDet = document.createElement("input"); inpDet.id = "edDetalleDisposicion"; inpDet.type = "text"; inpDet.value = g("Detalle de la disposición"); wDet.appendChild(labDet); wDet.appendChild(inpDet); grid.appendChild(wDet); var inpRetEd = grid.querySelector("#edRetrabajos"); if (inpRetEd) inpRetEd.readOnly = true; function actualizarEdRetrabajo() { function nEd(id) { var e = grid.querySelector("#" + id); var x = parseInt((e && e.value) || "0", 10); return isNaN(x) ? 0 : x; } var retEd = Math.max(0, nEd("edQtyRecibida") - nEd("edScrap") - nEd("edUsarAsi") - nEd("edRetornarProveedor")); var elRetEd = grid.querySelector("#edRetrabajos"); if (elRetEd) elRetEd.value = retEd; } ["edQtyRecibida", "edScrap", "edUsarAsi", "edRetornarProveedor"].forEach(function (id) { var e = grid.querySelector("#" + id); if (e) e.addEventListener("input", actualizarEdRetrabajo); }); actualizarEdRetrabajo();
+        wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF);
         ed.appendChild(grid);
         var filaBtns = document.createElement("div"); filaBtns.className = "row"; filaBtns.style.marginTop = "12px";
         var btnG = document.createElement("button"); btnG.type = "button"; btnG.className = "primary"; btnG.textContent = "Guardar disposición";
@@ -2767,7 +2780,7 @@
             nuevos[c.idx] = despues;
           }
         });
-        var pendEdit = parseInt(nuevos[31], 10); var dispTerm = (!isNaN(pendEdit) && pendEdit === 0) ? "SI" : "NO"; var statusEdit = calcularStatusRegistro(nuevos); if ((nuevos[45] || "") !== dispTerm) { cambios.push("Disposición terminada: " + (nuevos[45] || "(vacío)") + " → " + dispTerm); nuevos[45] = dispTerm; } if ((nuevos[46] || "") !== statusEdit) { cambios.push("Status: " + (nuevos[46] || "(vacío)") + " → " + statusEdit); nuevos[46] = statusEdit; } if (!cambios.length) { msg($("edMsg"), "No cambiaste nada.", "info"); return; }
+        if (!cambios.length) { msg($("edMsg"), "No cambiaste nada.", "info"); return; }
         var linea = marcaFecha() + " — " + sesionIdentidad() + ": " + cambios.join("; ");
         var hist = (r.valores[15] || "").trim();
         nuevos[15] = hist ? hist + "\n" + linea : linea;
@@ -2783,17 +2796,17 @@
           })
           .finally(function () { btn.disabled = false; btn.textContent = textoBoton; });
       }
-      function guardarDisposicion(r, ed, btn) { function numEd(s) { var n = parseInt(s, 10); return isNaN(n) ? 0 : n; } var qTotal = numEd(String((r.valores && r.valores[4] !== undefined && r.valores[4] !== null) ? r.valores[4] : "")); var lote = numEd(valor("edQtyRecibida")); var scrap = numEd(valor("edScrap")); var usarAsi = numEd(valor("edUsarAsi")); var retornar = numEd(valor("edRetornarProveedor")); var retrabajo = Math.max(0, lote - scrap - usarAsi - retornar); var detalle = valor("edDetalleDisposicion"); var destinos = 0; if (retrabajo > 0) destinos++; if (scrap > 0) destinos++; if (usarAsi > 0) destinos++; if (retornar > 0) destinos++; var disposicion = (lote === 0 || destinos === 0) ? "" : destinos >= 2 ? "Mixta" : retrabajo > 0 ? "Retrabajo" : scrap > 0 ? "Scrap" : usarAsi > 0 ? "Usar así" : "Retornar"; if (lote < 0 || lote > qTotal) { msg($("edMsg"), "La cantidad a disponer no puede ser mayor que la QTY.", "bad"); return; } if (scrap + usarAsi + retornar > lote) { msg($("edMsg"), "Scrap, usar así y retorno no pueden sumar más que la cantidad a disponer.", "bad"); return; } if ((scrap > 0 || retornar > 0) && !detalle) { msg($("edMsg"), "El detalle de la disposición es obligatorio cuando hay scrap o retorno.", "bad"); return; }
+      function guardarDisposicion(r, ed, btn) {
         guardarCambiosEnFila(r, btn, [
-          { idx: 27, nombre: "Disposición", val: disposicion },
+          { idx: 27, nombre: "Disposición", val: valor("edDisposicion") },
           { idx: 28, nombre: "Qty recibida", val: valor("edQtyRecibida") },
-          { idx: 29, nombre: "Buenas", val: "0" },
-          { idx: 30, nombre: "Malas", val: String(lote) },
-          { idx: 31, nombre: "Pendientes", val: String(Math.max(0, qTotal - lote)) },
-          { idx: 32, nombre: "Retrabajos", val: String(retrabajo) },
+          { idx: 29, nombre: "Buenas", val: valor("edDispBuenas") },
+          { idx: 30, nombre: "Malas", val: valor("edDispMalas") },
+          { idx: 31, nombre: "Pendientes", val: valor("edDispPendientes") },
+          { idx: 32, nombre: "Retrabajos", val: valor("edRetrabajos") },
           { idx: 33, nombre: "Scrap", val: valor("edScrap") },
           { idx: 34, nombre: "Usar así", val: valor("edUsarAsi") },
-          { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }, { idx: 47, nombre: "Retornar al proveedor", val: String(retornar) }, { idx: 48, nombre: "Detalle de la disposición", val: detalle }
+          { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
         ], "Guardar disposición", "Disposición guardada");
       }
 
@@ -2848,42 +2861,43 @@
         if (sig === 2) {
           h.textContent = "Continuar: Disposición · Sección 2 de 5";
           sub.textContent = "Anota la disposición y dónde queda el material. Al poner la Fecha retrabajo terminado el registro se cierra solo. Se guarda en la misma fila, sin duplicar el registro. Lo firma " + sesionIdentidad() + ".";
+          var wDis = document.createElement("div");
+          var labDis = document.createElement("label"); labDis.htmlFor = "edDisposicion"; labDis.textContent = "Disposición";
+          var selDis = document.createElement("select"); selDis.id = "edDisposicion";
+          ["", "Retrabajo", "Scrap", "Usar así", "Retornar"].forEach(function (o) {
+            var op = document.createElement("option"); op.value = o; op.textContent = o || "Seleccionar…"; selDis.appendChild(op);
+          });
+          var dispActual = g("Disposicion");
+          if (dispActual && ["Retrabajo", "Scrap", "Usar así", "Retornar"].indexOf(dispActual) < 0) {
+            var opX = document.createElement("option"); opX.value = dispActual; opX.textContent = dispActual; selDis.appendChild(opX);
+          }
+          selDis.value = dispActual || "";
+          wDis.appendChild(labDis); wDis.appendChild(selDis); grid.appendChild(wDis);
           campoNum("Qty recibida", "edQtyRecibida", g("qty recibida"));
-  var inRet = campoNum("Retrabajo", "edRetrabajos", g("retrabajos"));
-          inRet.readOnly = true;
-          function actualizarRetrabajo() { var nEd = function (id) { var e = $(id); var x = parseInt((e && e.value) || "0", 10); return isNaN(x) ? 0 : x; }; inRet.value = Math.max(0, nEd("edQtyRecibida") - nEd("edScrap") - nEd("edUsarAsi") - nEd("edRetornarProveedor")); }
-          ["edQtyRecibida", "edScrap", "edUsarAsi", "edRetornarProveedor"].forEach(function (id) { var e = $(id); if (e) e.addEventListener("input", actualizarRetrabajo); });
-          actualizarRetrabajo();
-          campoNum("Scrap (No se pueden retrabajar)", "edScrap", g("scrap"));
-          campoNum("Usar así", "edUsarAsi", g("usar asi")); campoNum("Retornar al proveedor", "edRetornarProveedor", g("Retornar al proveedor"));
+          campoNum("Buenas", "edDispBuenas", v[29]);
+          campoNum("Malas", "edDispMalas", g("malas 2"));
+          campoNum("Pendientes", "edDispPendientes", g("pendientes3"));
+          campoNum("Retrabajos", "edRetrabajos", g("retrabajos"));
+          campoNum("Scrap", "edScrap", g("scrap"));
+          campoNum("Usar así", "edUsarAsi", g("usar asi"));
           var wF = document.createElement("div");
           var labF = document.createElement("label"); labF.htmlFor = "edFechaRetrabajo"; labF.textContent = "Fecha retrabajo terminado";
           var inpF = document.createElement("input"); inpF.id = "edFechaRetrabajo"; inpF.type = "date";
           var fAct = g("Fecha retrabajo terminado"); if (fAct) inpF.value = fAct.slice(0, 10);
           wF.appendChild(labF); wF.appendChild(inpF); grid.appendChild(wF);
-          campoTexto("Detalle de la disposición", "edDetalleDisposicion", g("Detalle de la disposición"));
           btnTexto = "Guardar disposición";
           camposGuardar = function () {
-            var numEd = function (s) { var n = parseInt(s, 10); return isNaN(n) ? 0 : n; };
-            var qTotal = numEd(String((r.valores && r.valores[4] !== undefined && r.valores[4] !== null ? r.valores[4] : "")));
-            var lote = numEd(valor("edQtyRecibida"));
-            var scrap = numEd(valor("edScrap"));
-            var usarAsi = numEd(valor("edUsarAsi"));
-            var retornar = numEd(valor("edRetornarProveedor"));
-            var retrabajo = Math.max(0, lote - scrap - usarAsi - retornar);
-            var destinos = 0; if (retrabajo > 0) destinos++; if (scrap > 0) destinos++; if (usarAsi > 0) destinos++; if (retornar > 0) destinos++;
-            var disposicion = destinos >= 2 ? "Mixta" : retrabajo > 0 ? "Retrabajo" : scrap > 0 ? "Scrap" : usarAsi > 0 ? "Usar así" : retornar > 0 ? "Retornar" : "";
             return [
-              { idx: 27, nombre: "Disposición", val: disposicion },
+              { idx: 27, nombre: "Disposición", val: valor("edDisposicion") },
               { idx: 28, nombre: "Qty recibida", val: valor("edQtyRecibida") },
-              { idx: 29, nombre: "Buenas", val: "0" },
-              { idx: 30, nombre: "Malas", val: String(lote) },
-              { idx: 31, nombre: "Pendientes", val: String(Math.max(0, qTotal - lote)) },
-              { idx: 32, nombre: "Retrabajos", val: String(retrabajo) },
+              { idx: 29, nombre: "Buenas", val: valor("edDispBuenas") },
+              { idx: 30, nombre: "Malas", val: valor("edDispMalas") },
+              { idx: 31, nombre: "Pendientes", val: valor("edDispPendientes") },
+              { idx: 32, nombre: "Retrabajos", val: valor("edRetrabajos") },
               { idx: 33, nombre: "Scrap", val: valor("edScrap") },
               { idx: 34, nombre: "Usar así", val: valor("edUsarAsi") },
-              { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }, { idx: 47, nombre: "Retornar al proveedor", val: String(retornar) }, { idx: 48, nombre: "Detalle de la disposición", val: valor("edDetalleDisposicion") }
-              ];
+              { idx: 35, nombre: "Fecha retrabajo terminado", val: valor("edFechaRetrabajo") }
+            ];
           };
         } else if (sig === 3) {
           h.textContent = "Continuar: Contención · Sección 3 de 5";
@@ -2955,7 +2969,7 @@
             g("Estampa"));
           campoTexto("Operador", "m3Operador", g("Operador"));
           campoArea("Comentarios", "m3Comentarios", g("comentarios"));
-          campoArea("Causa raíz", "m3CausaRaiz", g("Causa raiz")); campoArea("Detalle causa raíz", "m3DetalleCausaRaiz", g("Detalle Causa Raiz")); campoSelect("Inspector que dispone", "m3InspectorDispone", [{ v: "", t: "Seleccionar…" }].concat(CATALOGOS.inspectores.filter(function (x, i, a) { return a.map(function (y) { return y.nombre; }).indexOf(x.nombre) === i; }).map(function (i) { return { v: i.nombre, t: i.nombre }; })), g("Inspector Dispone"));
+          campoArea("Causa raíz", "m3CausaRaiz", g("Causa raiz"));
           btnTexto = "Guardar análisis";
           camposGuardar = function () {
             return [
@@ -2964,7 +2978,7 @@
               { idx: 23, nombre: "Estampa", val: valor("m3Estampa") },
               { idx: 24, nombre: "Comentarios", val: valor("m3Comentarios") },
               { idx: 25, nombre: "Operador", val: valor("m3Operador") },
-              { idx: 26, nombre: "Causa raíz", val: valor("m3CausaRaiz") }, { idx: 40, nombre: "Detalle Causa Raiz", val: valor("m3DetalleCausaRaiz") }, { idx: 41, nombre: "Inspector Dispone", val: valor("m3InspectorDispone") }
+              { idx: 26, nombre: "Causa raíz", val: valor("m3CausaRaiz") }
             ];
           };
         }
@@ -2974,18 +2988,6 @@
         var btnC = document.createElement("button"); btnC.type = "button"; btnC.textContent = "Cancelar";
         btnC.addEventListener("click", function () { ed.remove(); });
         btnG.addEventListener("click", function () {
-          if (sig === 2) {
-            var numEd = function (s) { var n = parseInt(s, 10); return isNaN(n) ? 0 : n; };
-            var qTotal = numEd(String((r.valores && r.valores[4] !== undefined && r.valores[4] !== null ? r.valores[4] : "")));
-            var lote = numEd(valor("edQtyRecibida"));
-            var scrap = numEd(valor("edScrap"));
-            var usarAsi = numEd(valor("edUsarAsi"));
-            var retornar = numEd(valor("edRetornarProveedor"));
-            var detalleDisp = valor("edDetalleDisposicion");
-            if (lote < 0 || lote > qTotal) { msg($("edMsg"), "La cantidad a disponer no puede ser mayor que el QTY.", "bad"); return; }
-            if (scrap + usarAsi + retornar > lote) { msg($("edMsg"), "Scrap, usar así y retorno no pueden sumar más que la cantidad a disponer.", "bad"); return; }
-            if ((scrap > 0 || retornar > 0) && !detalleDisp) { msg($("edMsg"), "El detalle de la disposición es obligatorio cuando hay scrap o retorno.", "bad"); return; }
-          }
           var etiqueta = sig === 2 ? "Disposición guardada" : sig === 3 ? "Contención guardada" : sig === 4 ? "5 porqués guardados" : "Análisis guardado";
           if (sig === 2 && (valor("edFechaRetrabajo") || "").trim()) etiqueta += ". Registro cerrado";
           guardarCambiosEnFila(r, btnG, camposGuardar(), btnTexto, etiqueta);
@@ -3007,9 +3009,9 @@
           ["Inspector", "inspector"], ["Almacén origen", "almacenOrigen"], ["Nombre almacén", "nombreAlmacen"]
         ]},
         { paso: 2, titulo: "2 · Disposición", campos: [
-          ["Disposición", "disposicion"], ["Cantidad a disponer", "qtyRecibida"], ["Buenas", "dispBuenas"],
-          ["Malas", "dispMalas"], ["Retrabajo", "retrabajos"],
-          ["Scrap", "scrap"], ["Usar así", "usarAsi"], ["Retornar al proveedor", "retornarProveedor"], ["Detalle de la disposición", "detalleDisposicion"], ["Pendientes para el siguiente", "dispPendientes"]
+          ["Disposición", "disposicion"], ["Qty recibida", "qtyRecibida"], ["Buenas", "dispBuenas"],
+          ["Malas", "dispMalas"], ["Pendientes", "dispPendientes"], ["Retrabajos", "retrabajos"],
+          ["Scrap", "scrap"], ["Usar así", "usarAsi"], ["Fecha retrabajo terminado", "fechaRetrabajoTerminado"]
         ]},
         { paso: 3, titulo: "3 · Contención", campos: [
           ["Qty rack", "qtyRack"], ["Buenas", "contBuenas"], ["Malas", "contMalas"], ["Pendientes", "contPendientes"]
@@ -3020,7 +3022,7 @@
         ]},
         { paso: 5, titulo: "5 · Análisis", campos: [
           ["Categoría del defecto", "categoriaDefecto"], ["Almacén que origina el defecto", "almacenDefecto"],
-          ["Estampa", "estampa"], ["Operador", "operador"], ["Comentarios", "comentarios"], ["Causa raíz", "causaRaiz"], ["Detalle de la causa raíz", "detalleCausaRaiz"], ["Inspector que dispone", "inspectorDispone"]
+          ["Estampa", "estampa"], ["Operador", "operador"], ["Comentarios", "comentarios"], ["Causa raíz", "causaRaiz"]
         ]}
       ];
       function resumenRevision() {
@@ -3038,13 +3040,13 @@
           html += '<div class="rev-grupo" data-ir-paso="' + g.paso + '"><h3>' + g.titulo + '</h3>' +
             (filas ? "<dl>" + filas + "</dl>" : '<p class="rev-vacio">Sin datos.</p>') + "</div>";
         });
-        var regRev = construirRegistro(); html += '<div class="rev-grupo" data-ir-paso="6"><h3>Status al guardar: ' + escapeHtml(regRev[46] || "") + '</h3></div>'; box.innerHTML = html;
+        box.innerHTML = html;
         box.querySelectorAll(".rev-grupo").forEach(function (el) {
           el.addEventListener("click", function () { mostrarPaso(+el.dataset.irPaso); });
         });
       }
       function mostrarPaso(n) {
-        if (pasoCaptura === 2 && n > 2 && !validarDisposicion()) return; pasoCaptura = Math.max(1, Math.min(6, n));
+        pasoCaptura = Math.max(1, Math.min(6, n));
         document.querySelectorAll("#form .paso").forEach(function (s) {
           s.classList.toggle("activo", +s.dataset.paso === pasoCaptura);
         });
@@ -3055,23 +3057,23 @@
         });
         $("btnPasoAtras").style.display = pasoCaptura === 1 ? "none" : "";
         $("btnPasoSiguiente").style.display = pasoCaptura === 6 ? "none" : "";
-        $("btnGuardar").style.display = pasoCaptura === 6 ? "" : "none"; $("btnRegistrar").style.display = pasoCaptura === 1 ? "" : "none"; if (pasoCaptura === 2) actualizarContadorDisposicion();
+        $("btnGuardar").style.display = pasoCaptura === 6 ? "" : "none";
         if (pasoCaptura === 6) resumenRevision();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       $("btnPasoAtras").addEventListener("click", function () { mostrarPaso(pasoCaptura - 1); });
-      $("btnPasoSiguiente").addEventListener("click", function () { mostrarPaso(pasoCaptura + 1); }); $("btnRegistrar").addEventListener("click", function () { registrarRapido(); });
+      $("btnPasoSiguiente").addEventListener("click", function () { mostrarPaso(pasoCaptura + 1); });
       document.querySelectorAll("#pasosCaptura .paso-chip").forEach(function (c) {
         c.addEventListener("click", function () { mostrarPaso(+c.dataset.irPaso); });
       });
       mostrarPaso(1);
 
-      function registrarRapido() { limpiarMsg($("msgRegistrar")); var faltan = []; if (!valor("numeroParte")) faltan.push("número de parte"); var q = parseInt(valor("qty"), 10); if (isNaN(q) || q <= 0) faltan.push("QTY mayor que 0"); if (!valor("noConformancia")) faltan.push("no conformancia"); if (!valor("inspector")) faltan.push("inspector"); if (!valor("almacenOrigen")) faltan.push("almacén origen"); var ord = valor("orden").toUpperCase(); if (valor("tipoOrden") === "Cliente interno" && !ord) faltan.push("orden (obligatoria para Cliente interno)"); if (ord && !/^OC\d{7}$/.test(ord)) faltan.push("orden con formato OC + 7 números"); if (faltan.length) { msg($("msgRegistrar"), "Falta: " + faltan.join(", ") + ".", "bad"); return; } $("qtyRecibida").value = "0"; $("dispBuenas").value = "0"; $("retrabajos").value = "0"; $("scrap").value = "0"; $("usarAsi").value = "0"; $("retornarProveedor").value = "0"; $("detalleDisposicion").value = ""; modoDesgloseCompleto=false; actualizarDisposicionCaptura(); $("form").requestSubmit(); } $("form").addEventListener("submit", function (ev) {
+      $("form").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var orden = valor("orden").toUpperCase();
-        if ((valor("tipoOrden") === "Cliente interno" && !orden) || (orden && !/^OC\d{7}$/.test(orden))) {
+        if (!/^OC\d{7}$/.test(orden)) {
           $("ordenErr").hidden = false;
-          msg($("msgGuardar"), "Revisa la orden: para Cliente interno es obligatoria y debe ser OC + 7 números.", "bad");
+          msg($("msgGuardar"), "Revisa la orden: debe ser OC + 7 números.", "bad");
           $("orden").focus();
           return;
         }
@@ -3106,7 +3108,7 @@
             cargarRegistros(true);
             msg($("msgGuardar"), "Registro guardado en tblRegistros" + (fila ? " (fila " + fila + ")" : "") + ". Las fotos quedaron en Drive, en la carpeta de la OC.", "ok");
             var qrBox = $("qrGuardado"); qrBox.innerHTML = ""; qrBox.appendChild(bloqueQR(res.registro, fila));
-            $("form").reset();actualizarDisposicionCaptura();
+            $("form").reset();
             $("nombreAlmacen").value = "";
             fotos = []; carpetaEvidencias = ""; pintarFotos(); detenerCamara();
             mostrarPaso(1);
@@ -3120,10 +3122,10 @@
           });
       });
       $("btnLimpiar").addEventListener("click", function () {
-        $("form").reset();actualizarDisposicionCaptura();
+        $("form").reset();
         $("nombreAlmacen").value = "";
         fotos = []; carpetaEvidencias = ""; pintarFotos(); detenerCamara();
-        limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos")); limpiarMsg($("msgRegistrar"));
+        limpiarMsg($("msgGuardar")); limpiarMsg($("msgFotos"));
         $("qrGuardado").innerHTML = "";
         mostrarPaso(1);
       });
@@ -3147,7 +3149,7 @@
 
       /* ---------- Arranque ---------- */
       $("cfgUrl").value = CONFIG.APPS_SCRIPT_URL;
-      llenarCatalogos(); $("fechaEtiqueta").value = (function () { var a = new Date(); var b = new Date(a.getTime() - a.getTimezoneOffset() * 60000); return b.toISOString().slice(0, 10); })();
+      llenarCatalogos();
       pintarFotos();
       aplicarTema(temaActual());
       resolverIdentidad();
