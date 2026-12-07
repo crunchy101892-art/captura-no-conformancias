@@ -20,7 +20,9 @@
    - Disposición simple: retrabajo = lote − scrap − usar así − retornar (solo
      lectura); buenas de disposición = 0; malas 2 = lote − buenas; pendientes3 =
      QTY − lote; Disposición = tipo único o «Mixta» si hay dos o más.
-   - Contención: pendientes = QTY − buenas − malas (0 si la suma supera QTY).
+   - Contención: pendientes = qty rack − buenas − malas (0 si la suma supera el rack).
+     Si el rack es 0, buenas, malas y pendientes quedan en 0: la contención es
+     aparte de lo recibido (QTY).
    - Status (col 47), primera parte que falte en orden: pendientes3 > 0 →
      «Pendiente por disposición»; falta algún porqué (1–5) o la causa raíz →
      «Pendiente por 5 porqués»; falta el detalle de causa raíz o el inspector
@@ -146,7 +148,8 @@
     var malas2 = Math.max(0, lote - dispBuenas);
     var pendientes3 = Math.max(0, qty - lote);
     var contBuenas = num(f.contBuenas), contMalas = num(f.contMalas);
-    var contPendientes = Math.max(0, qty - contBuenas - contMalas);
+    var qtyRack = num(f.qtyRack);
+    var contPendientes = Math.max(0, qtyRack - contBuenas - contMalas);
     var status = statusFor(f);
     var valores = {
       "captura": txt(f.captura) || fechaCapturaActual(),

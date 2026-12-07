@@ -420,10 +420,10 @@
     subtituloPaso("paso2-sub", leerFormulario());
   }
   function actualizarCont() {
-    var qty = num($("input-qty").value);
+    var rack = Math.max(0, num($("cont-rack").value));
     var b = Math.max(0, num($("cont-buenas").value));
     var m = Math.max(0, num($("cont-malas").value));
-    $("cont-pendientes").value = Math.max(0, qty - b - m);
+    $("cont-pendientes").value = Math.max(0, rack - b - m);
   }
 
   /* ---------------- fotos ---------------- */
@@ -688,7 +688,7 @@
   function gruposDeFormulario(f, fila) {
     var retrabajo = Math.max(0, num(f.qtyRecibida) - num(f.scrap) - num(f.usarAsi) - num(f.retornar));
     var pendDisp = Math.max(0, num(f.qty) - num(f.qtyRecibida));
-    var pendCont = Math.max(0, num(f.qty) - num(f.contBuenas) - num(f.contMalas));
+    var pendCont = Math.max(0, num(f.qtyRack) - num(f.contBuenas) - num(f.contMalas));
     var tipo = f.tipoOrden || "";
     var almacen = txt(f.almacenOrigen)
       ? txt(f.almacenOrigen) + (txt(f.nombreAlmacen) ? " — " + txt(f.nombreAlmacen) : "")
@@ -1003,11 +1003,10 @@
       var v = $("input-oc").value.toUpperCase();
       if (v !== $("input-oc").value) $("input-oc").value = v;
     });
-    $("input-qty").addEventListener("input", actualizarCont);
     ["disp-lote", "disp-scrap", "disp-usar-asi", "disp-retornar"].forEach(function (id) {
       $(id).addEventListener("input", actualizarDisp);
     });
-    ["cont-buenas", "cont-malas"].forEach(function (id) {
+    ["cont-rack", "cont-buenas", "cont-malas"].forEach(function (id) {
       $(id).addEventListener("input", actualizarCont);
     });
     $("select-6m").addEventListener("change", actualizar6m);
