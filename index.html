@@ -1149,10 +1149,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-4 pb-24 md:pb-8 flex flex-col gap-4">
 
     
-    <section class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-row items-center justify-between gap-4">
-      <div class="flex flex-col gap-1 min-w-0" id="det-qr-box">
+    <section class="bg-light-surface border border-light-outline-variant rounded-md p-4 flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex flex-col gap-1 min-w-0 w-full" id="det-qr-box">
         <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Seguimiento por QR</span>
-        <span class="font-mono text-headline-md text-light-on-surface" data-design-text-token="headline-md" id="det-qr-folio">—</span>
+        <span class="font-mono text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md" id="det-qr-folio">—</span>
         <span class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Escanear para abrir y editar este registro.</span>
         <span class="mt-1 inline-flex items-center gap-1 text-label-sm font-label text-light-primary" data-design-text-token="label-sm">
           <span class="material-symbols-outlined text-label-md" aria-hidden="true">route</span>
@@ -1161,7 +1161,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       
-      <div class="p-2 bg-light-surface border border-light-outline-variant rounded shrink-0" aria-label="Código QR"><canvas id="det-qr-canvas" width="200" height="200" class="mx-auto"></canvas><p id="det-qr-url" class="font-mono text-label-sm text-light-on-surface-variant break-all text-center"></p></div>
+      <div class="p-2 bg-light-surface border border-light-outline-variant rounded shrink-0 max-w-full" aria-label="Código QR"><canvas id="det-qr-canvas" width="200" height="200" class="mx-auto max-w-full h-auto"></canvas><p id="det-qr-url" class="font-mono text-label-sm text-light-on-surface-variant break-all text-center max-w-full"></p></div>
     </section>
 
     
