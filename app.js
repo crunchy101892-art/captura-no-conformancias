@@ -621,6 +621,16 @@
     if (m) return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
     return "";
   }
+  /* Fecha del registro para Tableros: la del folio (marca de tiempo de
+     creación). La captura (col. 1) se sobrescribe al sincronizar/editar
+     —p. ej. folio 20261202-165000 con captura 11/12/2026—, así que
+     filtrar por captura dejaba el día 2 en cero. Sin folio válido se
+     usa la captura. */
+  function fechaISODeRegistro(r) {
+    var m = String((r && r.folio) || "").match(/^(\d{4})(\d{2})(\d{2})-\d{6}$/);
+    if (m) return m[1] + "-" + m[2] + "-" + m[3];
+    return fechaISODeCaptura((r && r.valores) || []);
+  }
   function isoWeek(fechaISO) {
     var p = fechaISO.split("-");
     var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
@@ -920,7 +930,7 @@
     CATALOGOS.almacenes.forEach(function (a) { almOrig[a.codigo] = true; });
     state.registros.forEach(function (r) {
       var v = r.valores;
-      var fecha = fechaISODeCaptura(v);
+      var fecha = fechaISODeRegistro(r);
       if (fecha) anios[fecha.slice(0, 4)] = true;
       if (txt(v[2])) ordenes[txt(v[2])] = true;
       if (txt(v[26])) causas[txt(v[26])] = true;
@@ -960,7 +970,7 @@
     var hoy = NCR51.fechaHoyISO();
     var regs = state.registros.filter(function (r) {
       var v = r.valores;
-      var fecha = fechaISODeCaptura(v);
+      var fecha = fechaISODeRegistro(r);
       if (periodo === "semana" && fecha && isoWeek(fecha) !== isoWeek(hoy)) return false;
       if (periodo === "semana" && !fecha) return false;
       if (periodo === "mes" && fecha.slice(0, 7) !== hoy.slice(0, 7)) return false;
