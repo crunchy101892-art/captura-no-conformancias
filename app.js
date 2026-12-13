@@ -47,6 +47,7 @@
     tipoOrden: "Cliente interno",
     identidad: { email: "", nombre: "" },
     vistaActual: "inicio",
+    tableroStatus: "",   // filtro por tarjeta KPI: "", "Pendiente", "Completado", "Scrap"
     extra: {}             // campos que el asistente no captura (se conservan al editar)
   };
 
@@ -571,8 +572,12 @@
   function cargarRegistros() {
     return postAppsScript({ accion: "leerRegistros" }).then(function (d) {
       var regs = (d.registros || []).slice().sort(function (a, b) { return a.fila - b.fila; });
-      state.registros = regs.map(function (r, i) {
-        return { fila: r.fila, valores: r.valores, folio: NCR51.folioFor(i + 1) };
+      var usados = {};
+      state.registros = regs.map(function (r) {
+        var folio = NCR51.folioFor(r.valores);
+        while (usados[folio]) folio = NCR51.folioMasSegundos(folio, 1);
+        usados[folio] = true;
+        return { fila: r.fila, valores: r.valores, folio: folio };
       });
       return state.registros;
     });
@@ -586,7 +591,7 @@
   }
   function folioDeFila(fila) {
     var r = registroPorFila(fila);
-    return r ? r.folio : NCR51.folioFor(state.registros.length + 1);
+    return r ? r.folio : NCR51.folioAhora();
   }
   function creadorDe(valores) {
     var hist = String(valores[15] || "");
@@ -634,7 +639,7 @@
       if (location.protocol.indexOf("http") === 0) base = location.origin + location.pathname;
     } catch (e) { /* file:// */ }
     if (!base) base = FALLBACK_URL;
-    return base + "?fila=" + fila;
+    return base + "?fila=" + fila + "&folio=" + encodeURIComponent(folioDeFila(fila));
   }
   function dibujarQR(canvas, texto) {
     if (!canvas || !window.QRious) return false;
@@ -839,8 +844,8 @@
   function renderRevision() {
     var form = leerFormulario();
     var esNuevo = !state.editFila;
-    var folio = esNuevo ? NCR51.folioFor(state.registros.length + 1) : folioDeFila(state.editFila);
-    $("rev-folio-sub").textContent = "Folio consecutivo: " + folio;
+    var folio = esNuevo ? NCR51.folioAhora() : folioDeFila(state.editFila);
+    $("rev-folio-sub").textContent = "Folio por marca de tiempo: " + folio;
     $("rev-folio").textContent = folio;
     var status = NCR51.statusFor(form);
     var rs = $("rev-status");
@@ -853,11 +858,105 @@
       return { k: k, c: counter[k] };
     }).sort(function (a, b) { return b.c - a.c; }).slice(0, n);
   }
+
+  /* ---------------- Tableros: filtros ----------------
+     Año, mes, día 1-31, tipo de orden, orden, defecto, almacenes
+     (origen y que origina), parte y causa raíz. Los controles nuevos se
+     agregan al panel existente; periodo/tipo/almacén/6M se conservan. */
+  var T_FILTROS = ["t-periodo", "t-tipo", "t-almacen", "t-6m", "t-anio",
+    "t-mes", "t-dia", "t-orden", "t-defecto", "t-almacen-origina",
+    "t-parte", "t-causa"];
+  function asegurarFiltrosTablero() {
+    var panel = $("tablero-filters");
+    if (!panel || $("t-anio")) return;
+    var meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                 "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    var dias = [];
+    for (var d = 1; d <= 31; d++) dias.push({ v: String(d), t: "Día " + d });
+    var defs = [
+      ["t-anio", "Año", [], "Todos los años"],
+      ["t-mes", "Mes", meses.map(function (m, i) { return { v: String(i + 1), t: m }; }), "Todos los meses"],
+      ["t-dia", "Día", dias, "Todos los días"],
+      ["t-orden", "Orden", [], "Todas las órdenes"],
+      ["t-defecto", "Defecto", CATALOGOS.noConformancias, "Todos los defectos"],
+      ["t-almacen-origina", "Almacén que origina",
+        CATALOGOS.almacenes.map(function (a) { return { v: a.codigo, t: a.codigo }; }),
+        "Todos los almacenes"],
+      ["t-parte", "Parte", CATALOGOS.partes, "Todas las partes"],
+      ["t-causa", "Causa raíz", [], "Todas las causas"]
+    ];
+    defs.forEach(function (def) {
+      var lab = document.createElement("label");
+      lab.className = "flex flex-col gap-1 font-label text-label-sm text-light-on-surface-variant";
+      lab.textContent = def[1];
+      var sel = document.createElement("select");
+      sel.id = def[0];
+      sel.className = "min-h-[44px] px-2 rounded bg-light-surface border border-light-outline-variant text-body-md text-light-on-surface";
+      sel.setAttribute("aria-label", def[1]);
+      lab.appendChild(sel);
+      panel.appendChild(lab);
+      llenarSelect(sel, def[2], def[3]);
+    });
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "t-limpiar";
+    btn.className = "min-h-[44px] px-3 py-2 rounded bg-safety text-on-safety font-label text-label-md self-end";
+    btn.textContent = "Quitar filtros";
+    panel.appendChild(btn);
+    T_FILTROS.forEach(function (id) {
+      var el = $(id);
+      if (el) el.style.minHeight = "44px";
+    });
+  }
+  /* Opciones que salen de los registros (años, órdenes, causas raíz),
+     conservando el valor elegido. */
+  function refrescarOpcionesTablero() {
+    var anios = {}, ordenes = {}, causas = {};
+    // Defecto, parte y almacenes: catálogo más valores reales de los
+    // registros (un valor fuera de catálogo también se puede filtrar).
+    var defectos = {}, partes = {}, almOrig = {};
+    CATALOGOS.noConformancias.forEach(function (x) { defectos[x] = true; });
+    CATALOGOS.partes.forEach(function (x) { partes[x] = true; });
+    CATALOGOS.almacenes.forEach(function (a) { almOrig[a.codigo] = true; });
+    state.registros.forEach(function (r) {
+      var v = r.valores;
+      var fecha = fechaISODeCaptura(v);
+      if (fecha) anios[fecha.slice(0, 4)] = true;
+      if (txt(v[2])) ordenes[txt(v[2])] = true;
+      if (txt(v[26])) causas[txt(v[26])] = true;
+      if (txt(v[5])) defectos[txt(v[5])] = true;
+      if (txt(v[3])) partes[txt(v[3])] = true;
+      if (txt(v[22])) almOrig[txt(v[22])] = true;
+    });
+    [["t-anio", anios, "Todos los años"], ["t-orden", ordenes, "Todas las órdenes"],
+     ["t-causa", causas, "Todas las causas"],
+     ["t-defecto", defectos, "Todos los defectos"],
+     ["t-parte", partes, "Todas las partes"],
+     ["t-almacen-origina", almOrig, "Todos los almacenes"]].forEach(function (cfg) {
+      var sel = $(cfg[0]);
+      if (!sel) return;
+      var actual = sel.value;
+      llenarSelect(sel, Object.keys(cfg[1]).sort(), cfg[2]);
+      sel.value = actual;
+    });
+  }
+  function limpiarFiltrosTablero() {
+    T_FILTROS.forEach(function (id) { var el = $(id); if (el) el.value = ""; });
+    state.tableroStatus = "";
+    renderTableros();
+  }
   function renderTableros() {
-    var periodo = $("t-periodo").value;
-    var tipo = $("t-tipo").value;
-    var almacen = $("t-almacen").value;
-    var cat6m = $("t-6m").value;
+    asegurarFiltrosTablero();
+    refrescarOpcionesTablero();
+    var val = function (id) { var el = $(id); return el ? el.value : ""; };
+    var periodo = val("t-periodo");
+    var tipo = val("t-tipo");
+    var almacen = val("t-almacen");
+    var cat6m = val("t-6m");
+    var anio = val("t-anio"), mes = val("t-mes"), dia = val("t-dia");
+    var orden = val("t-orden"), defecto = val("t-defecto");
+    var almacenOrigina = val("t-almacen-origina");
+    var parte = val("t-parte"), causa = val("t-causa");
     var hoy = NCR51.fechaHoyISO();
     var regs = state.registros.filter(function (r) {
       var v = r.valores;
@@ -868,6 +967,19 @@
       if (tipo && String(v[1] || "") !== tipo) return false;
       if (almacen && String(v[8] || "") !== almacen) return false;
       if (cat6m && String(v[21] || "") !== cat6m) return false;
+      if (anio && fecha.slice(0, 4) !== anio) return false;
+      if (mes && (!fecha || +fecha.slice(5, 7) !== +mes)) return false;
+      if (dia && (!fecha || +fecha.slice(8, 10) !== +dia)) return false;
+      if (orden && txt(v[2]) !== orden) return false;
+      if (defecto && String(v[5] || "") !== defecto) return false;
+      if (almacenOrigina && String(v[22] || "") !== almacenOrigina) return false;
+      if (parte && String(v[3] || "") !== parte) return false;
+      if (causa && txt(v[26]) !== causa) return false;
+      if (state.tableroStatus === "Pendiente" &&
+          statusDe(v).indexOf("Pendiente") !== 0) return false;
+      if (state.tableroStatus === "Completado" &&
+          statusDe(v) !== "Completado") return false;
+      if (state.tableroStatus === "Scrap" && num(v[33]) <= 0) return false;
       return true;
     });
     var total = regs.length;
@@ -888,16 +1000,19 @@
     var topNC = topN(cNC, 1)[0], topParte = topN(cParte, 1)[0], topAlm = topN(cAlm, 1)[0];
     var rep = $("repite-box");
     if (rep) {
+      var tarjetaRep = function (etiqueta, texto, filtro, valor) {
+        return '<button type="button" data-tf="' + filtro + '" data-tv="' + esc(valor || "") + '" ' +
+          'class="p-3 min-h-[44px] text-left rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1">' +
+          '<span class="font-label text-label-sm text-light-on-surface-variant">' + etiqueta + '</span>' +
+          '<p class="font-mono text-mono-md text-light-on-surface">' + esc(texto) + '</p></button>';
+      };
       rep.innerHTML =
-        '<div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1">' +
-        '<span class="font-label text-label-sm text-light-on-surface-variant">Defecto #1</span>' +
-        '<p class="font-mono text-mono-md text-light-on-surface">' + esc(topNC ? topNC.k + " (" + topNC.c + ")" : "—") + '</p></div>' +
-        '<div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1">' +
-        '<span class="font-label text-label-sm text-light-on-surface-variant">Parte #1</span>' +
-        '<p class="font-mono text-mono-md text-light-on-surface">' + esc(topParte ? topParte.k + " (" + topParte.c + " folios)" : "—") + '</p></div>' +
-        '<div class="p-3 rounded bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-1">' +
-        '<span class="font-label text-label-sm text-light-on-surface-variant">Almacén origen #1</span>' +
-        '<p class="font-mono text-mono-md text-light-on-surface">' + esc(topAlm ? topAlm.k + " (" + topAlm.c + " folios)" : "—") + '</p></div>';
+        tarjetaRep("Defecto #1 · toca para filtrar",
+          topNC ? topNC.k + " (" + topNC.c + ")" : "—", "t-defecto", topNC && topNC.k) +
+        tarjetaRep("Parte #1 · toca para filtrar",
+          topParte ? topParte.k + " (" + topParte.c + " folios)" : "—", "t-parte", topParte && topParte.k) +
+        tarjetaRep("Almacén origen #1 · toca para filtrar",
+          topAlm ? topAlm.k + " (" + topAlm.c + " folios)" : "—", "t-almacen", topAlm && topAlm.k);
     }
     // Contención y pendientes.
     var buenas = regs.reduce(function (a, r) { return a + num(r.valores[12]); }, 0);
@@ -919,9 +1034,33 @@
     }
     var accBM = $("acc-buenas-malas");
     if (accBM) {
+      // Buenas y malas como porcentaje por orden, desde el QTY de la orden.
+      // Buenas/malas de Contención (cols 13-14); si la orden no trae
+      // contención, las de Disposición (cols 30-31).
+      var porOrden = {};
+      regs.forEach(function (r) {
+        var v = r.valores;
+        var oc = txt(v[2]) || "(sin orden)";
+        var g = porOrden[oc] || (porOrden[oc] = { qty: 0, b: 0, m: 0, bd: 0, md: 0 });
+        g.qty += num(v[4]);
+        g.b += num(v[12]); g.m += num(v[13]);
+        g.bd += num(v[29]); g.md += num(v[30]);
+      });
+      var filasBM = Object.keys(porOrden).sort().map(function (oc) {
+        var g = porOrden[oc];
+        var b = (g.b + g.m) > 0 ? g.b : g.bd;
+        var m = (g.b + g.m) > 0 ? g.m : g.md;
+        var pb = g.qty ? Math.round(b * 100 / g.qty) : 0;
+        var pm = g.qty ? Math.round(m * 100 / g.qty) : 0;
+        return '<div class="flex flex-wrap items-center justify-between gap-x-3 text-body-md">' +
+          '<span class="font-mono text-mono-md">' + esc(oc) + '</span>' +
+          '<span>Buenas ' + b + ' (' + pb + '% de QTY ' + g.qty + ')</span>' +
+          '<span>Malas ' + m + ' (' + pm + '%)</span></div>';
+      }).join("");
       accBM.innerHTML =
         '<div class="flex items-center justify-between text-body-md"><span>Buenas: ' + pctB + '%</span><span class="font-mono text-mono-md tabular-nums">' + buenas + '</span></div>' +
-        '<div class="flex items-center justify-between text-body-md"><span>Malas: ' + pctM + '%</span><span class="font-mono text-mono-md tabular-nums">' + malas + '</span></div>';
+        '<div class="flex items-center justify-between text-body-md"><span>Malas: ' + pctM + '%</span><span class="font-mono text-mono-md tabular-nums">' + malas + '</span></div>' +
+        (filasBM || '<p class="text-body-md text-light-on-surface-variant">Sin órdenes en este corte.</p>');
     }
     var accNC = $("acc-top5-nc");
     if (accNC) {
@@ -1096,9 +1235,33 @@
       });
     }
     // Tableros: filtros y toggle.
-    ["t-periodo", "t-tipo", "t-almacen", "t-6m"].forEach(function (id) {
+    asegurarFiltrosTablero();
+    T_FILTROS.forEach(function (id) {
       var el = $(id);
       if (el) el.addEventListener("change", renderTableros);
+    });
+    var btnLimpiar = $("t-limpiar");
+    if (btnLimpiar) btnLimpiar.addEventListener("click", limpiarFiltrosTablero);
+    // Tarjetas KPI de resumen: tocar filtra a ese corte; Total limpia estatus.
+    [["t-total", ""], ["t-pendientes", "Pendiente"],
+     ["t-completados", "Completado"], ["t-scrap", "Scrap"]].forEach(function (cfg) {
+      var numEl = $(cfg[0]);
+      var card = numEl && numEl.closest ? numEl.closest("button") : null;
+      if (!card) return;
+      card.addEventListener("click", function () {
+        state.tableroStatus = cfg[1];
+        renderTableros();
+      });
+    });
+    // Tarjetas «Lo que se repite»: tocar filtra a ese valor.
+    var repBox = $("repite-box");
+    if (repBox) repBox.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-tf]") : null;
+      if (!b) return;
+      var sel = $(b.getAttribute("data-tf"));
+      if (!sel) return;
+      sel.value = b.getAttribute("data-tv") || "";
+      renderTableros();
     });
     var tgl = $("btn-toggle-filters");
     if (tgl) tgl.addEventListener("click", function () {
@@ -1115,11 +1278,11 @@
     });
     $("btn-go-qr").addEventListener("click", function () {
       var val = ($("qr-folio-input").value || "").trim().toUpperCase();
-      if (!val) { toast("Escribe un folio (NCR-0001) o una fila."); return; }
+      if (!val) { toast("Escribe un folio (20261202-165000) o una fila."); return; }
       if (modal) modal.classList.add("hidden");
       var r = registroPorFolio(val);
       if (r) { abrirDetalle(r.fila); return; }
-      var fila = parseInt(val.replace(/\D/g, ""), 10);
+      var fila = /^\d+$/.test(val) ? parseInt(val, 10) : 0;
       if (fila) abrirDetalle(fila);
       else toast("No se encontró el folio " + val + ".");
     });

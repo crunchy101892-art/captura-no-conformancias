@@ -116,8 +116,47 @@
     return 5; /* Completado */
   }
 
-  function folioFor(indice1) {
-    return "NCR-" + String(indice1).padStart(4, "0");
+  /* Folio por marca de tiempo 24 h: yyyymmdd-hhmmss, único por registro.
+     Estable: folio SharePoint en historial (col 16) o enlace Evidencias
+     (col 11) si existe; si no, fecha/hora de captura (col 1); para un
+     registro nuevo, ahora (America/Matamoros). */
+  function pad2(n) { return ("0" + n).slice(-2); }
+  function folioDeFecha(y, mo, d, h, mi, se) {
+    return y + pad2(mo) + pad2(d) + "-" + pad2(h) + pad2(mi) + pad2(se || 0);
+  }
+  function folioAhora() {
+    var p = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Matamoros", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+    }).formatToParts(new Date());
+    var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+    return folioDeFecha(o.year, +o.month, +o.day, +o.hour % 24, +o.minute, +o.second);
+  }
+  function folioFor(valores) {
+    if (Array.isArray(valores)) {
+      var fuentes = [valores[15], valores[10]];
+      for (var i = 0; i < fuentes.length; i++) {
+        var m = String(fuentes[i] || "").match(/\b(20\d{6}-\d{6})\b/);
+        if (m) return m[1];
+      }
+      var cap = String(valores[0] || "");
+      var m2 = cap.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (m2) return folioDeFecha(m2[1], +m2[2], +m2[3], +m2[4], +m2[5], +(m2[6] || 0));
+      m2 = cap.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (m2) return folioDeFecha(m2[3], +m2[2], +m2[1], +m2[4], +m2[5], +(m2[6] || 0));
+      /* Historial «Creado el YYYY-MM-DD HH:MM» como respaldo. */
+      m2 = String(valores[15] || "").match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (m2) return folioDeFecha(m2[1], +m2[2], +m2[3], +m2[4], +m2[5], +(m2[6] || 0));
+    }
+    return folioAhora();
+  }
+  /* Suma segundos a un folio para desduplicar sin perder el formato. */
+  function folioMasSegundos(folio, segundos) {
+    var m = String(folio).match(/^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/);
+    if (!m) return folio;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6] + segundos));
+    return folioDeFecha(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(),
+      d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
   }
 
   /* Tipo de disposición (col 28): tipo único o «Mixta» si hay dos o más.
@@ -240,6 +279,7 @@
     COLUMNAS51: COLUMNAS51, MAP6M: MAP6M,
     buildRegistro51: buildRegistro51, formDesdeFila: formDesdeFila,
     statusFor: statusFor, seccionFor: seccionFor, folioFor: folioFor,
+    folioAhora: folioAhora, folioMasSegundos: folioMasSegundos,
     selloCreacion: selloCreacion, agregarAlHistorial: agregarAlHistorial,
     fechaHoraActual: fechaHoraActual, fechaHoyISO: fechaHoyISO,
     fechaCapturaActual: fechaCapturaActual, num: num, txt: txt

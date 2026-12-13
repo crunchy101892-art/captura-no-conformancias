@@ -265,7 +265,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <p class="text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Apunta la cámara al código QR de la etiqueta amarilla o ingresa el folio manualmente.</p>
       <label class="flex flex-col gap-1.5">
         <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Folio</span>
-        <input id="qr-folio-input" type="text" placeholder="NCR-0004" class="min-h-[48px] px-3 rounded bg-light-surface border border-light-outline-variant font-mono text-mono-lg text-light-on-surface">
+        <input id="qr-folio-input" type="text" placeholder="20261202-165000" class="min-h-[48px] px-3 rounded bg-light-surface border border-light-outline-variant font-mono text-mono-lg text-light-on-surface">
       </label>
       <button type="button" id="btn-go-qr" class="min-h-[48px] w-full rounded bg-safety text-on-safety font-label text-label-lg">
         <span data-design-text-token="label-lg">Abrir registro</span>
@@ -410,7 +410,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <label class="min-h-[72px] rounded border-2 border-dashed border-light-primary bg-safety-container/40 text-light-primary flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-safety-container">
             <span class="material-symbols-outlined text-headline-md" aria-hidden="true">photo_camera</span>
             <span class="font-label text-label-sm" data-design-text-token="label-sm">Tomar foto</span>
-            <input id="input-fotos" type="file" accept="image/*" capture="environment" class="hidden">
+            <input id="input-fotos" type="file" accept="image/*" capture="environment" multiple="None" class="hidden">
           </label>
           <div id="photo-slots" class="col-span-2 sm:col-span-5 flex items-center gap-2 overflow-x-auto">
             <div class="h-[72px] w-[72px] rounded bg-light-surface-container border border-light-outline-variant flex items-center justify-center text-light-outline shrink-0">
@@ -929,7 +929,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </a>
         <div class="min-w-0">
           <h1 class="font-headline text-headline-sm text-light-on-primary truncate" data-design-text-token="headline-sm">Revisión antes de guardar</h1>
-          <p class="font-mono text-label-sm text-safety truncate" data-design-text-token="label-sm" id="rev-folio-sub">Folio consecutivo: —</p>
+          <p class="font-mono text-label-sm text-safety truncate" data-design-text-token="label-sm" id="rev-folio-sub">Folio por marca de tiempo: —</p>
         </div>
       </div>
       <span class="px-2.5 py-1 rounded-sm bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Listo</span>
@@ -1032,7 +1032,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-col sm:flex-row gap-2">
         <div class="relative flex-1 flex items-center">
           <span class="material-symbols-outlined absolute left-3 text-light-outline" aria-hidden="true">search</span>
-          <input id="search-folio-oc" type="search" placeholder="Buscar por folio (NCR-0001) u OC (OC0000002)" class="w-full min-h-[48px] pl-10 pr-3 py-2.5 rounded bg-light-surface border border-light-outline-variant text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          <input id="search-folio-oc" type="search" placeholder="Buscar por folio (20261202-165000) u OC (OC0000002)" class="w-full min-h-[48px] pl-10 pr-3 py-2.5 rounded bg-light-surface border border-light-outline-variant text-body-lg text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
         </div>
         <button type="button" id="btn-ver-todos" class="min-h-[48px] px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md shrink-0 hover:bg-light-primary-container">
           <span data-design-text-token="label-md">Ver todos los registros</span>
