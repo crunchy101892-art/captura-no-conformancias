@@ -5,7 +5,7 @@ var SP='https://marmonfoodservice.sharepoint.com/sites/QualityNCRManagement';
 var EV=SP+'/Evidencias%20NCR/';
 function $(id){return document.getElementById(id);}
 function visible(el){return !!el&&getComputedStyle(el).display!=='none';}
-function datosListos(){return !!document.querySelector('#lista-consultar article,#lista-hoy article')||(($('kpi-hoy')||{}).textContent||'0').trim()!=='0'||(visible($('view-detalle'))&&!!(($('detalle-folio')||{}).textContent||'').trim());}
+function datosListos(){return !!document.querySelector('#lista-consultar article,#lista-hoy article')||(($('kpi-hoy')||{}).textContent||'0').trim()!=='0'||(visible($('view-detalle'))&&!!document.querySelector('#view-detalle h1'));}
 var banner=document.createElement('div');
 banner.id='cargando-registros';
 banner.textContent='Cargando registros… la hoja puede tardar unos segundos.';
@@ -31,7 +31,7 @@ function evidencias(folio){
  return sec;
 }
 function ponerFotos(){
- var det=$('view-detalle'),folioEl=$('detalle-folio'),grupos=$('detalle-grupos');
+ var det=$('view-detalle'),grupos=$('detalle-grupos'),folioEl=det?det.querySelector('h1'):null;
  if(!visible(det)||!folioEl||!grupos)return;
  var folio=(folioEl.textContent||'').trim();
  if(!folio||grupos.querySelector('#evidencias-sp'))return;
@@ -49,7 +49,7 @@ function detalleExterno(){
  externoHecho=true;
  document.querySelectorAll('.view').forEach(function(v){v.hidden=true;});
  var det=$('view-detalle');if(!det)return;det.hidden=false;
- if($('detalle-folio'))$('detalle-folio').textContent=folioParam;
+ var h1=det.querySelector('h1');if(h1)h1.textContent=folioParam;
  if($('detalle-estatus'))$('detalle-estatus').textContent='En SharePoint';
  var grupos=$('detalle-grupos');
  if(grupos){grupos.innerHTML='';var p=document.createElement('p');p.textContent='Este folio está en la lista Registro NCR de SharePoint, pero todavía no baja a la hoja de captura de esta página. Se muestran sus fotos de Evidencias NCR.';p.style.cssText='font:15px system-ui;background:#FFF7E0;border:1px solid #F7BE1D;border-radius:12px;padding:14px';grupos.appendChild(p);grupos.appendChild(evidencias(folioParam));}
