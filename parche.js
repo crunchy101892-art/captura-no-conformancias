@@ -4,8 +4,8 @@
 var SP='https://marmonfoodservice.sharepoint.com/sites/QualityNCRManagement';
 var EV=SP+'/Evidencias%20NCR/';
 function $(id){return document.getElementById(id);}
-function visible(el){return el&&!el.hidden&&el.offsetParent!==null;}
-function datosListos(){var l=$('lista-hoy');return !!(l&&l.querySelector('.tarjeta'))||!!document.querySelector('#consultar-lista .tarjeta');}
+function visible(el){return !!el&&getComputedStyle(el).display!=='none';}
+function datosListos(){return !!document.querySelector('#lista-consultar article,#lista-hoy article')||(($('kpi-hoy')||{}).textContent||'0').trim()!=='0'||(visible($('view-detalle'))&&!!(($('detalle-folio')||{}).textContent||'').trim());}
 var banner=document.createElement('div');
 banner.id='cargando-registros';
 banner.textContent='Cargando registros… la hoja puede tardar unos segundos.';
